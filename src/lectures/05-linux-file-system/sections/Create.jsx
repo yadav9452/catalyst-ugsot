@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useRef, useState } from 'react'
 import { Callout, Reveal, Section, Step } from '../../../design-system'
+import TermWin, { Cmd, Out } from './TermWin'
 
 const now = () => new Date().toTimeString().slice(0, 8)
 
@@ -135,10 +136,14 @@ function RedirectLab() {
           </ol>
         </div>
         {out && (
-          <pre className="l5-mini-out">
-            <span className="l5-p">$</span> cat file.txt{'\n'}
-            {out.join('\n')}
-          </pre>
+          <TermWin compact>
+            <Cmd>cat file.txt</Cmd>
+            {out.map((l, i) => (
+              <Out key={i} kind={l.startsWith('cat:') ? 'err' : 'out'}>
+                {l}
+              </Out>
+            ))}
+          </TermWin>
         )}
         <p className="l5-redir-say" aria-live="polite">
           {say}
@@ -172,7 +177,7 @@ const ways = [
   [
     'touch app.log',
     'Creates an empty file. Several at once: touch a.log b.log c.log',
-    ['$ touch app.log', '$ ls -l', '-rw-r--r-- 1 student student 0 Nov 19 09:30 app.log'],
+    ['$ touch app.log', '$ ls -l app.log', '-rw-r--r-- 1 student student 0 Nov 19 09:30 app.log'],
   ],
   [
     'cat > notes.txt',
@@ -187,7 +192,7 @@ export default function Create() {
     <>
       <Section
         id="create"
-        eyebrow="Part 6 · Creating files"
+        eyebrow="Part 8 · Now the files"
         title="Three ways to make a file"
         intro="Each one has its own job. Then we’ll look at the one trap that catches everybody: > versus >>."
         steps={3}
@@ -197,21 +202,27 @@ export default function Create() {
             <Reveal key={c} className="l5-way" delay={i * 0.1}>
               <code className="l5-big">{c}</code>
               <p>{d}</p>
-              <pre>
-                {lines.map((l, k) => (
-                  <span key={k} className={l.startsWith('$') ? 'l5-cmdline' : l === '^D' ? 'l5-ctrl' : ''}>
-                    {l}
-                    {'\n'}
-                  </span>
-                ))}
-              </pre>
+              <TermWin compact className="l5-card-term">
+                {lines.map((l, k) =>
+                  l.startsWith('$ ') ? (
+                    <Cmd key={k}>{l.slice(2)}</Cmd>
+                  ) : l === '^D' ? (
+                    <Out key={k} kind="dim">
+                      ^D ← Ctrl + D: save and finish
+                    </Out>
+                  ) : (
+                    <Out key={k}>{l}</Out>
+                  ),
+                )}
+              </TermWin>
             </Reveal>
           ))}
         </div>
+        <div className="l5-asks">
         <Step n={1}>
           <Ask q="What happens if you touch a file that already exists?">
             <p>
-              <strong>Nothing bad.</strong> The content stays exactly the same; touch only updates the file’s “last modified” time. Try it in the lab below.
+              <strong>Nothing bad.</strong> The content stays exactly the same; touch only updates the file’s “last modified” time. Try it below.
             </p>
           </Ask>
         </Step>
@@ -222,6 +233,7 @@ export default function Create() {
             </p>
           </Ask>
         </Step>
+        </div>
         <Step n={3}>
           <div className="l5-gtgt">
             <div>
@@ -239,7 +251,7 @@ export default function Create() {
       </Section>
       <Section
         id="redirect"
-        eyebrow="Lab"
+        eyebrow="Part 8 · Try it"
         title="> vs >>: watch the file"
         intro="Click the commands in order: Version 1, Version 2, then Version 3. Watch what survives."
         tone="alt"

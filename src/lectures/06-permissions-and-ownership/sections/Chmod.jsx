@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { Callout, Code, PauseBadge, Reveal, Section, Step } from '../../../design-system'
-import { img } from '../images'
-import { applyChmod, modeToString, octal } from './permSim'
+import { Callout, Reveal, Section, Step } from '../../../design-system'
+import { applyChmod, HOME, modeToString, node, octal, ran } from './permSim'
+import Terminal from './Terminal'
+import TermWin, { Cmd } from './TermWin'
 
 /* ---------- Symbolic mode builder ---------- */
 
@@ -97,11 +98,13 @@ function SymbolicBuilder() {
         </div>
       </div>
       <div className="l6-sym-out">
-        <div className="l6-cmd">
-          <span className="l6-prompt">$</span> chmod <b>{who || '?'}</b>
-          <b className="op">{op}</b>
-          <b>{perms}</b> deploy.sh
-        </div>
+        <TermWin compact className="l6-cmdwin">
+          <Cmd>
+            chmod <b className="l6-hl">{who || '?'}</b>
+            <b className="l6-hl op">{op}</b>
+            <b className="l6-hl">{perms}</b> deploy.sh
+          </Cmd>
+        </TermWin>
         <StringDiff before={mode} after={after} />
         <div className="l6-sym-btns">
           <button type="button" className="btn btn-primary btn-sm" onClick={() => setMode(after)} disabled={!who || !valid || after === mode}>
@@ -113,6 +116,46 @@ function SymbolicBuilder() {
         </div>
         {op === '=' && <p className="small">= wipes that class first, then sets only what you picked.</p>}
       </div>
+    </div>
+  )
+}
+
+/* ---------- The book's examples (Table 9-6) ---------- */
+
+const bookSpecs = [
+  ['u+x', 0o644, 'Add execute for the owner'],
+  ['u-x', 0o755, 'Remove execute from the owner'],
+  ['+x', 0o644, 'Add execute for everyone (same as a+x)'],
+  ['o-rw', 0o666, 'Take read and write away from others'],
+  ['go=rw', 0o755, 'Group and others get exactly rw. Their x is wiped.'],
+  ['u+x,go=rx', 0o600, 'Two changes at once, split by a comma (no spaces!)'],
+]
+
+function BookSpecs() {
+  const [i, setI] = useState(0)
+  const [spec, start, meaning] = bookSpecs[i]
+  const after = applyChmod(start, spec)
+  return (
+    <div className="l6-bookspec">
+      <div className="l6-bookspec-btns" role="group" aria-label="Examples from the book">
+        {bookSpecs.map(([sp], k) => (
+          <button key={sp} type="button" className={`l6-chip ${i === k ? 'is-on' : ''}`} onClick={() => setI(k)} aria-pressed={i === k}>
+            {sp}
+          </button>
+        ))}
+      </div>
+      <p className="l6-bookspec-say">
+        <strong>{spec}</strong> · {meaning}
+      </p>
+      <TermWin
+        lines={[
+          '$ ls -l foo.txt',
+          `-${modeToString(start)} 1 student student 0 Nov 29 10:00 foo.txt`,
+          `$ chmod ${spec} foo.txt`,
+          '$ ls -l foo.txt',
+          `-${modeToString(after)} 1 student student 0 Nov 29 10:00 foo.txt`,
+        ]}
+      />
     </div>
   )
 }
@@ -275,82 +318,159 @@ function Challenge3() {
   )
 }
 
+const file = (st, name) => node(st, `${HOME}/${name}`)
+
+const chmodTasks = [
+  { label: 'See the permissions of everything here, hidden files too', hint: 'ls -la', done: (st) => ran(st, /^ls\s+-(la|al)\b/) },
+  { label: 'Try to run deploy.sh', hint: './deploy.sh', done: (st) => ran(st, /^\.\/deploy\.sh$/, false) },
+  { label: 'Permission denied! Let the owner run it (letters)', hint: 'chmod u+x deploy.sh', done: (st) => (file(st, 'deploy.sh')?.mode & 0o100) !== 0 },
+  { label: 'Run deploy.sh again, successfully', hint: './deploy.sh', done: (st) => ran(st, /^\.\/deploy\.sh$/) },
+  { label: 'Make .env private: only you may read and write it (numbers)', hint: 'chmod 600 .env', done: (st) => file(st, '.env')?.mode === 0o600 },
+  { label: 'Stop others from reading notes.txt (letters)', hint: 'chmod o-r notes.txt', done: (st) => file(st, 'notes.txt') && (file(st, 'notes.txt').mode & 0o004) === 0 },
+]
+
 export default function Chmod() {
   return (
     <>
       <Section
         id="chmod"
-        eyebrow="Part 4 · Changing permissions"
+        eyebrow="Part 3 · chmod with letters"
         title="chmod in letters: who, add or remove, what"
         intro="chmod means change mode. Symbolic mode is perfect for small changes: chmod u+x deploy.sh lets the owner run the script."
-        steps={2}
+        steps={3}
       >
+        <p className="l6-main">Build a chmod command in three clicks: who → add or remove → which letter. Run it and watch the string change.</p>
         <Reveal>
           <SymbolicBuilder />
         </Reveal>
-        <Step n={1} className="l6-two">
-          <Code
-            lines={['$ chmod u+x backup.sh', '$ ls -l backup.sh', '-rwxrw-r-- 1 ubuntu ubuntu 0 Feb 20 09:31 backup.sh']}
-            caption="u+x: owner (u), add (+), execute (x)"
-          />
-          <figure className="l6-shot">
-            <img src={img['chmod-ux-out']} alt="ls -l backup.sh now shows -rwxrw-r--" />
-            <figcaption className="small">The deck’s real output: the owner now has x.</figcaption>
-          </figure>
+        <Step n={1}>
+          <p className="l6-main">Run it for real: chmod u+x switches on x for the owner, and nothing else changes.</p>
+          <div className="l6-two l6-two-top">
+            <TermWin lines={['$ ls -l backup.sh', '-rw-rw-r-- 1 student student 0 Nov 29 09:31 backup.sh', '$ chmod u+x backup.sh', '$ ls -l backup.sh', '-rwxrw-r-- 1 student student 0 Nov 29 09:31 backup.sh']} />
+            <ol className="l6-steps-list">
+              <li>
+                <code>u</code> picks the owner’s three letters: <code>rw-</code>.
+              </li>
+              <li>
+                <code>+x</code> switches x on there: <code>rwx</code>.
+              </li>
+              <li>The group and others letters don’t change at all.</li>
+            </ol>
+          </div>
         </Step>
         <Step n={2}>
-          <Callout label="Shortcuts">
-            Leave out who and it means all: chmod +x deploy.sh. Change several classes at once with a comma: chmod g+w,o-r notes.txt. Only the file’s owner (or
-            root) can chmod it.
-          </Callout>
+          <p className="l6-main">Two shortcuts: leave out who to mean everyone, and use a comma to make several changes at once.</p>
+          <div className="l6-two l6-two-top">
+            <div>
+              <TermWin compact lines={['$ chmod +x deploy.sh', '# same as chmod a+x: owner, group and others all get x']} />
+            </div>
+            <div>
+              <TermWin compact lines={['$ chmod g+w,o-r notes.txt', '# group gets w, others lose r (no space after the comma)']} />
+            </div>
+          </div>
+          <p className="small">Only the file’s owner (or root) can chmod a file.</p>
+        </Step>
+        <Step n={3}>
+          <p className="l6-main">Six examples from the book: tap one to see what it does to foo.txt, before and after.</p>
+          <BookSpecs />
         </Step>
       </Section>
 
       <Section
         id="numeric"
-        eyebrow="chmod in numbers"
+        eyebrow="Part 4 · chmod with numbers"
         title="r = 4, w = 2, x = 1. Add them up."
         intro="Numeric (also called octal or absolute) mode sets everything at once with three digits: one each for user, group and others. Click the cells."
         tone="alt"
         steps={3}
       >
+        <p className="l6-main">Tap the cells: each class adds up to one digit.</p>
         <Reveal>
           <NumericPlay />
         </Reveal>
         <Step n={1}>
+          <p className="l6-main">To remove a permission, leave it out of the sum. You only ever need five digits.</p>
           <Callout label="To remove a permission">
             Just leave it out of the sum. chmod with a number replaces the whole setting, so 644 turns any x off.
           </Callout>
+          <div className="l6-digits">
+            {[
+              ['7', 'rwx', 'read, write, run'],
+              ['6', 'rw-', 'read, write'],
+              ['5', 'r-x', 'read, run'],
+              ['4', 'r--', 'read only'],
+              ['0', '---', 'nothing'],
+            ].map(([n, str, say]) => (
+              <div key={n} className="l6-digit">
+                <b>{n}</b>
+                <code>{str}</code>
+                <small>{say}</small>
+              </div>
+            ))}
+          </div>
+          <div className="l6-two">
+            <TermWin
+              lines={[
+                '$ > foo.txt',
+                '$ ls -l foo.txt',
+                '-rw-rw-r-- 1 student student 0 Nov 29 14:52 foo.txt',
+                '$ chmod 600 foo.txt',
+                '$ ls -l foo.txt',
+                '-rw------- 1 student student 0 Nov 29 14:52 foo.txt',
+              ]}
+            />
+            <p className="l6-lead">
+              The book’s example: <code>&gt; foo.txt</code> makes an empty file. <code>chmod 600</code> means 6 (rw-) for the owner, 0 (---) for the group, 0
+              for others.
+            </p>
+          </div>
         </Step>
         <Step n={2}>
-          <h3 className="sub">The values you’ll actually use</h3>
+          <p className="l6-main">Tap the values you’ll actually use, like 644 for web pages and 600 for secrets.</p>
           <CommonValues />
         </Step>
         <Step n={3}>
-          <h3 className="sub">Challenge 3: write the command</h3>
-          <PauseBadge />
+          <p className="l6-main">Challenge 3: write the chmod command for each task, then show the answer.</p>
           <Challenge3 />
         </Step>
       </Section>
 
       <Section
         id="exercise"
-        eyebrow="Worked example from the deck"
+        eyebrow="Part 4 · Worked example"
         title="reports.txt: user execute only, group read, others read + execute"
         intro="Work out each digit, then check: 1 · 4 · 5."
       >
+        <p className="l6-main">Work out each digit for reports.txt, then check it in the terminal.</p>
         <div className="l6-two">
           <Reveal>
             <OctalGrid mode={0o145} setMode={() => {}} readOnly />
           </Reveal>
-          <Reveal delay={0.1} className="l6-shot">
-            <img src={img['chmod145-out']} alt="ls -l reports.txt shows ---xr--r-x after chmod 145" />
-            <p className="small">After chmod 145 reports.txt</p>
+          <Reveal delay={0.1}>
+            <TermWin lines={['$ chmod 145 reports.txt', '$ ls -l reports.txt', '---xr--r-x 1 student student 9 Nov 29 10:00 reports.txt']} />
           </Reveal>
         </div>
         <Callout label="Real life">
           145 is decoding practice only. A script’s owner needs r as well as x to run it. In real projects you’ll use the values above: 644, 755, 600, 700.
         </Callout>
+      </Section>
+
+      <Section
+        id="chmod-try"
+        eyebrow="Part 4 · Try it"
+        title="Fix the files in your project folder"
+        intro="This terminal really checks permissions, just like Linux. Do one task per command; each one ticks itself."
+        tone="red"
+      >
+        <p className="l6-main">Type the commands yourself: each task ticks when it’s done.</p>
+        <Reveal>
+          <Terminal
+            tasks={chmodTasks}
+            welcome={['Type help to see the commands. Tab completes names, ↑ repeats, Ctrl + L clears.', 'You are student, in your home folder. Start with: ls -la']}
+            label="chmod practice terminal: type a command"
+            win="🎉 All done. Your files are under control!"
+          />
+        </Reveal>
       </Section>
     </>
   )

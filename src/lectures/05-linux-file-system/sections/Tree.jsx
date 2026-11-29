@@ -1,15 +1,34 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
-import { Callout, Reveal, Section, Step } from '../../../design-system'
+import { Reveal, Section, Step } from '../../../design-system'
 import { img } from '../images'
 
 function FlipTree() {
   const [flipped, setFlipped] = useState(false)
   return (
     <div className="l5-flip">
-      <motion.figure className="l5-flip-fig" animate={{ rotate: flipped ? 180 : 0 }} transition={{ type: 'spring', stiffness: 60, damping: 14 }}>
-        <img src={img['tree-sketch']} alt="A sketch of a tree: the root, the branches (sub-directories) and the leaves (files)" />
-      </motion.figure>
+      {/* The picture with its words never moves. Only the tree (a see-through cut-out laid exactly on top) flips top to bottom. */}
+      <figure className="l5-flip-fig">
+        <div className="l5-flip-pic">
+          <img
+            src={img['tree-base']}
+            alt={
+              flipped
+                ? 'Linux file system is just like a tree, shown upside down: the root is at the top, branches (sub-directories) and leaves (files) hang below'
+                : 'A sketch of a tree: the root, the branches (sub-directories) and the leaves (files). Linux file system is just like a tree'
+            }
+          />
+          <motion.img
+            className="l5-flip-tree"
+            src={img['tree-flip']}
+            alt=""
+            aria-hidden="true"
+            style={{ transformPerspective: 900 }}
+            animate={{ rotateX: flipped ? 180 : 0 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          />
+        </div>
+      </figure>
       <div className="l5-flip-side">
         <button type="button" className="btn btn-primary" onClick={() => setFlipped((f) => !f)}>
           {flipped ? '↺ Turn it back' : '↻ Turn the tree upside down'}
@@ -128,7 +147,6 @@ export default function Tree() {
         <Step n={2}>
           <h3 className="sub">Three words that sound the same. Tap each card.</h3>
           <Trio />
-          <Callout label="Interview favourite">“What’s the difference between /, root and /root?” comes up a lot. Now you know.</Callout>
         </Step>
       </Section>
     </>

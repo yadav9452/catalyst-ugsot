@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
-import { Callout, PauseBadge, Reveal, Section, Step } from '../../../design-system'
+import { Callout, Reveal, Section, Step } from '../../../design-system'
 
 /* ---------- Trace the system calls of one command ---------- */
 
@@ -144,9 +144,9 @@ export default function Syscalls() {
       <Reveal>
         <Tracer />
       </Reveal>
-      <PauseBadge>
-        On Linux or WSL, try it yourself: sudo apt install strace, then strace ls (strace is Linux-only, so Mac users just watch this one)
-      </PauseBadge>
+      <Callout label="On your laptop">
+        On Linux or WSL you can watch this yourself: sudo apt install strace, then strace ls. strace is Linux-only, so Mac users just watch this one.
+      </Callout>
       <Callout>Your JavaScript, Python or Java code makes the same system calls underneath, every time it reads a file or opens a network connection.</Callout>
     </Section>
   )

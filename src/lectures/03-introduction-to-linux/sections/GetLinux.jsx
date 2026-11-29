@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { Code, CopyButton, PauseBadge, Section, Step } from '../../../design-system'
+import { Callout, Code, CopyButton, Section, Step } from '../../../design-system'
 import { img } from '../images'
 
 const ways = [
@@ -191,7 +191,7 @@ export default function GetLinux() {
         tone="alt"
       >
         <Setup />
-        <PauseBadge>Set this up before Lecture 4: we start typing commands there</PauseBadge>
+        <Callout label="Before Lecture 4">Set this up before Lecture 4: we start typing commands there.</Callout>
       </Section>
     </>
   )

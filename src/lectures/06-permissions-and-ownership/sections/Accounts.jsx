@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { Callout, Code, Reveal, Section, Step } from '../../../design-system'
-import { img } from '../images'
+import { Callout, Reveal, Section, Step } from '../../../design-system'
+import { node, ran } from './permSim'
+import Terminal from './Terminal'
+import TermWin, { Cmd, Out } from './TermWin'
 
 /* ---------- A tiny admin console: run account commands, watch the system change ---------- */
 
@@ -148,17 +150,15 @@ function AdminConsole() {
           {noHome && <p className="l6-warn">newUser has no home folder. Next time add -m.</p>}
           {orphan && <p className="l6-warn">The user is gone but /home/newUser is still there. Use -r to remove it too.</p>}
         </div>
-        <div className="l6-tty is-static">
-          <div className="l6-tty-body is-static l6-admin-log">
-            {s.log.length === 0 && <p className="l6k-dim"># Click a command on the left. Most of these print nothing when they work.</p>}
-            {s.log.map((l, i) => (
-              <div key={i}>
-                <p className="l6k-cmd">$ {l.line}</p>
-                {l.out && <p className="l6k-out">{l.out}</p>}
-              </div>
-            ))}
-          </div>
-        </div>
+        <TermWin compact className="l6-admin-log">
+          {s.log.length === 0 && <Out kind="dim"># Click a command on the left. Most of these print nothing when they work.</Out>}
+          {s.log.map((l, i) => (
+            <div key={i}>
+              <Cmd>{l.line}</Cmd>
+              {l.out && <Out>{l.out}</Out>}
+            </div>
+          ))}
+        </TermWin>
       </div>
     </div>
   )
@@ -190,9 +190,9 @@ function GTrap() {
           </button>
         ))}
       </div>
-      <div className="l6-cmd">
-        <span className="l6-prompt">$</span> sudo usermod {flag} web newUser
-      </div>
+      <TermWin compact className="l6-cmdwin">
+        <Cmd>sudo usermod {flag} web newUser</Cmd>
+      </TermWin>
       <div className="l6-trap-groups">
         <span className="small">groups newUser →</span>
         <AnimatePresence mode="popLayout">
@@ -229,78 +229,125 @@ function GTrap() {
   )
 }
 
+const accountTasks = [
+  { label: 'Try to add a user without sudo', hint: 'useradd -m john', done: (st) => ran(st, /^useradd\b/, false) },
+  { label: 'Now add john properly, with a home folder', hint: 'sudo useradd -m john', done: (st) => !!st.users.john && !!node(st, '/home/john') },
+  { label: 'Give john a password', hint: 'sudo passwd john', done: (st) => !!st.users.john?.pw },
+  { label: 'Check john’s UID and groups', hint: 'id john', done: (st) => ran(st, /^id\s+john$/) },
+  { label: 'Look at john’s new home folder', hint: 'ls -ld /home/john', done: (st) => ran(st, /^ls\s+-l?d\S*\s+\/home\/john\/?$/) },
+  { label: 'Delete john, and his home folder too', hint: 'sudo userdel -r john', done: (st) => !st.users.john && !node(st, '/home/john') && ran(st, /userdel/, false) },
+]
+
+const groupTasks = [
+  { label: 'Create a group called design', hint: 'sudo groupadd design', done: (st) => 'design' in st.groups },
+  { label: 'Add demo to it (keep demo’s other groups!)', hint: 'sudo usermod -aG design demo', done: (st) => st.users.demo?.groups.includes('design') },
+  { label: 'Check demo’s groups', hint: 'groups demo', done: (st) => ran(st, /^groups\s+demo$/) },
+  { label: 'Add yourself too', hint: 'sudo usermod -aG design student', done: (st) => st.users.student?.groups.includes('design') },
+  {
+    label: 'Compare id with id student: which one shows design?',
+    hint: 'id   then   id student',
+    done: (st) => ran(st, /^id$/) && ran(st, /^id\s+student$/) && st.users.student?.groups.includes('design'),
+  },
+  { label: 'Find the design line in /etc/group', hint: 'grep design /etc/group', done: (st) => ran(st, /^(grep\s+design\s+\/etc\/group|cat\s+\/etc\/group\s*\|\s*grep\s+design)$/) },
+]
+
 export default function Accounts() {
   return (
     <>
       <Section
         id="accounts"
-        eyebrow="Part 6 · Managing users"
+        eyebrow="Part 7 · Accounts"
         title="Create, change and delete accounts"
         intro="These four commands change the system for everyone, so they all need sudo. Click them in order and watch what happens."
         tone="alt"
-        steps={2}
+        steps={3}
       >
+        <p className="l6-main">Click the commands in order and watch users and home folders appear and disappear.</p>
         <Reveal>
           <AdminConsole />
         </Reveal>
-        <Step n={1} className="l6-two">
-          <Code
-            lines={[
-              '$ sudo useradd -u 1006 -d /home/newUser -m -s /bin/bash newUser',
-              '$ id newUser',
-              'uid=1006(newUser) gid=1010(newUser) groups=1010(newUser)',
-            ]}
-            caption="-u sets the UID, -d the home folder path, -m creates it, -s the shell"
+        <Step n={1}>
+          <p className="l6-main">useradd options let you choose the UID, the home folder and the shell yourself.</p>
+          <div className="l6-two">
+          <TermWin
+            lines={['$ sudo useradd -u 1006 -d /home/newUser -m -s /bin/bash newUser', '$ id newUser', 'uid=1006(newUser) gid=1010(newUser) groups=1010(newUser)']}
           />
-          <figure className="l6-shot">
-            <img src={img['useradd-out']} alt="Terminal: sudo useradd -u 1006 -d /home/newUser -s /bin/bash newUser, then id newUser shows uid=1006" />
-            <figcaption className="small">From the deck: the new user has UID 1006.</figcaption>
-          </figure>
-        </Step>
+          <ul className="l6-forms">
+            {[
+              ['-u 1006', 'pick the UID yourself'],
+              ['-d /home/newUser', 'where the home folder goes'],
+              ['-m', 'actually make that home folder'],
+              ['-s /bin/bash', 'which shell the user gets'],
+            ].map(([o, t]) => (
+              <li key={o}>
+                <code>{o}</code>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+                  </div>
+</Step>
         <Step n={2}>
+          <p className="l6-main">Two easier commands: adduser and passwd.</p>
           <Callout label="Good to know">
             On Ubuntu, sudo adduser john is a friendlier version that asks questions and creates the home folder and password for you. To change your own
             password, just type passwd (no sudo). Mac: these commands don’t exist on macOS; use an Ubuntu VM or watch.
           </Callout>
         </Step>
+        <Step n={3}>
+          <p className="l6-main">Try it: create one account, set it up, then delete it.</p>
+          <p className="small">userdel -r also says “mail spool not found”. That’s normal: john never got any mail.</p>
+          <Terminal
+            tasks={accountTasks}
+            welcome={['You are student, and you’re in the sudo group. Start with: useradd -m john (without sudo, to see what happens)']}
+            label="Accounts practice terminal: type a command"
+            win="🎉 You created, set up and removed a user!"
+          />
+        </Step>
       </Section>
 
       <Section
         id="groups"
-        eyebrow="Groups"
+        eyebrow="Part 8 · Groups"
         title="Give access to a team, not one person at a time"
-        intro="A group is a collection of users. Give the group access to a folder, then add people to the group."
+        intro="You met groups in Part 1. Now make one: give the group access to a folder, then add people to the group."
         steps={2}
       >
-        <div className="card-grid two">
-          <Reveal className="card">
-            <span className="card-icon" aria-hidden="true">
-              🏠
-            </span>
-            <h4>Primary group (exactly one)</h4>
-            <p>Created with the user, usually with the same name. New files you create belong to it.</p>
-          </Reveal>
-          <Reveal className="card" delay={0.08}>
-            <span className="card-icon" aria-hidden="true">
-              🎟
-            </span>
-            <h4>Secondary groups (any number)</h4>
-            <p>Optional extra memberships that give extra access, like sudo or a project team.</p>
-          </Reveal>
-        </div>
-        <Step n={1} className="l6-two">
-          <Code
-            lines={['$ sudo groupadd new_group', '$ cat /etc/group | grep new_group', 'new_group:x:1004:']}
-            caption="Each group has a name and a GID. They live in /etc/group."
-          />
-          <figure className="l6-shot">
-            <img src={img['groupadd-out']} alt="Terminal: cat /etc/group | grep new_group shows new_group:x:1004:" />
-          </figure>
-        </Step>
-        <Step n={2}>
-          <h3 className="sub">Add a user to a group: always -aG</h3>
+        <p className="l6-main">Make a group, then read its line in /etc/group.</p>
+        <Reveal className="l6-two">
+          <TermWin lines={['$ sudo groupadd new_group', '$ cat /etc/group | grep new_group', 'new_group:x:1004:']} />
+          <ul className="l6-forms">
+            <li>
+              <code>new_group</code>
+              <span>the group’s name</span>
+            </li>
+            <li>
+              <code>x</code>
+              <span>an old password field, not used</span>
+            </li>
+            <li>
+              <code>1004</code>
+              <span>the GID: the group’s ID number</span>
+            </li>
+            <li>
+              <code>(empty)</code>
+              <span>the members. Nobody yet!</span>
+            </li>
+          </ul>
+        </Reveal>
+        <Step n={1}>
+          <p className="l6-main">Add a user to a group with -aG. Switch to -G and see what goes wrong.</p>
           <GTrap />
           <Callout label="After joining a group">Log out and back in (on WSL: close and reopen Ubuntu) before the new group takes effect for you.</Callout>
+        </Step>
+        <Step n={2}>
+          <p className="l6-main">Try it: make a design team and add people to it.</p>
+          <Terminal
+            tasks={groupTasks}
+            welcome={['You are student. Let’s make a design team. Start with: sudo groupadd design']}
+            label="Groups practice terminal: type a command"
+            win="🎉 Team made! Notice: id still showed your old groups until a new login."
+          />
         </Step>
       </Section>
     </>

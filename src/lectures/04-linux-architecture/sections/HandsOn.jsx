@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { OsKeys, PauseBadge, Reveal, Section, Step } from '../../../design-system'
+import { Callout, OsKeys, Reveal, Section, Step } from '../../../design-system'
 import { terminalKeys } from '../../../course/shortcuts'
 import { HOME, complete, makeFs, run, shortPath } from './shellSim'
 
@@ -329,7 +329,7 @@ export default function HandsOn() {
         <Reveal>
           <Practice />
         </Reveal>
-        <PauseBadge>Mac users: uname prints Darwin, not Linux. That’s expected: it’s macOS’s own UNIX-based kernel.</PauseBadge>
+        <Callout label="Mac users">uname prints Darwin, not Linux. That’s expected: it’s macOS’s own UNIX-based kernel.</Callout>
       </Section>
     </>
   )

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { PauseBadge, Reveal, Section } from '../../../design-system'
+import { Reveal, Section } from '../../../design-system'
 
 const CMDS = ['sudo apt update', 'sudo apt install', 'sudo apt upgrade', 'sudo apt full-upgrade', 'sudo apt remove', 'sudo apt purge', 'sudo apt autoremove', 'apt search', 'apt show']
 
@@ -30,7 +30,6 @@ export default function Challenge() {
 
   return (
     <Section id="challenge" eyebrow="Try it" title="Which command would you run?" intro="Eight real situations. Pick the command for each one." tone="red">
-      <PauseBadge>Pause the video and try all eight</PauseBadge>
       <Reveal className="l7-chal">
         {done ? (
           <div className="l7-chal-end" aria-live="polite">

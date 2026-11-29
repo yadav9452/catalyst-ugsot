@@ -1,5 +1,5 @@
 // import './lecture.css'            // optional: styles only this lecture needs
-import { Callout, Code, Figure, PauseBadge, Reveal, Section, Step } from '../../design-system'
+import { Callout, Code, Figure, Reveal, Section, Step } from '../../design-system'
 import { Cpu, Laptop } from '../../design-system/illustrations'
 
 export default function Lecture() {
@@ -26,7 +26,6 @@ export default function Lecture() {
           </Step>
         </div>
         <Callout step={3}>Connect it to their work as developers.</Callout>
-        <PauseBadge />
       </Section>
     </>
   )

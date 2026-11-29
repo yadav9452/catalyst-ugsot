@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { Callout, Reveal, Section, Step } from "../../../design-system";
 import { img } from "../images";
+import { Prompt } from './TermWin'
 
 /* ---------- Digital filing cabinet: click a drawer to open it ---------- */
 
@@ -122,94 +123,164 @@ function Jobs() {
   );
 }
 
-/* ---------- Extensions: rename photo.png to photo.txt ---------- */
+/* ---------- Extensions: change the label, the inside stays the same ---------- */
+
+const webExts = [
+  [".html", "a web page"],
+  [".css", "styles"],
+  [".js", "code"],
+  [".png  .jpg", "a picture"],
+  [".txt", "plain text"],
+];
+
+const labels = {
+  ".png": { ok: true, app: "🖼 Opens in Photos" },
+  ".txt": { ok: false, app: "📝 Opens in Notepad: ‰PNG▯▯IHDR▯… gibberish" },
+  ".mp3": { ok: false, app: "🎵 Music player: “Can’t play this file”" },
+};
+
+const devPoints = [
+  [
+    "🧑‍💻",
+    "Your editor reads it",
+    "VS Code sees .js and colours the code as JavaScript.",
+    ["App.js", "index.html"],
+  ],
+  [
+    "🌐",
+    "The browser reads it",
+    "The server sends .css as styles. A style.txt won’t be used as styles.",
+    ["style.css ✓", "style.txt ✗"],
+  ],
+  [
+    "⚠️",
+    "Watch for double extensions",
+    "With extensions hidden, both of these look normal.",
+    ["index.html.txt", "invoice.pdf.exe"],
+  ],
+  [
+    "👀",
+    "Turn extensions on",
+    "So you always see the real name.",
+    [
+      "Windows: File Explorer › View › Show › File name extensions",
+      "Mac: Finder › Settings › Advanced › Show all filename extensions",
+    ],
+  ],
+];
 
 function Extensions() {
-  const [name, setName] = useState("photo.png");
-  const renamed = name !== "photo.png";
+  const [ext, setExt] = useState(".png");
+  const changed = ext !== ".png";
   return (
     <div className="l5-ext">
-      <div className="l5-ext-file">
-        <motion.div
-          className="l5-ext-icon"
-          animate={{ rotate: renamed ? [0, -6, 6, 0] : 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <span>{renamed ? "TXT" : "PNG"}</span>
-          {renamed ? "📝" : "🖼"}
-        </motion.div>
-        <code>{name}</code>
-        <div className="l5-ext-btns">
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={() => setName("photo.txt")}
-            disabled={renamed}
-          >
-            mv photo.png photo.txt
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={() => setName("photo.png")}
-            disabled={!renamed}
-          >
-            ↺ Undo
-          </button>
+      <div className="l5-ext-top">
+        <div className="l5-ext-file" aria-live="polite">
+          <span className="l5-ext-pic" aria-hidden="true">
+            🌄
+          </span>
+          <code>
+            photo<b>{ext}</b>
+          </code>
+        </div>
+        <div>
+          <p className="eyebrow">Change the label</p>
+          <div className="l5-seg" role="group" aria-label="Extension">
+            {Object.keys(labels).map((e) => (
+              <button
+                key={e}
+                type="button"
+                aria-pressed={ext === e}
+                className={ext === e ? "is-on" : ""}
+                onClick={() => setExt(e)}
+              >
+                {e}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-      <div className="l5-ext-views">
-        <div className="l5-ext-view">
-          <p className="eyebrow">Windows Explorer</p>
-          <p>
-            {renamed
-              ? "Opens it in Notepad and shows gibberish. Windows trusts the extension."
-              : "Opens it in Photos."}
-          </p>
+      <div className="l5-ext-views" aria-live="polite">
+        <div className={`l5-ext-view ${labels[ext].ok ? "is-ok" : "is-bad"}`}>
+          <p className="eyebrow">Windows &amp; Mac read the label</p>
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={ext}
+              className="l5-ext-res"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+            >
+              {labels[ext].app}
+            </motion.p>
+          </AnimatePresence>
         </div>
         <div className="l5-ext-view is-linux">
-          <p className="eyebrow">Linux terminal</p>
+          <p className="eyebrow">Linux looks inside</p>
           <pre>
-            <span className="l5-p">$</span> file {name}
+            <Prompt /> file photo{ext}
             {"\n"}
-            {name}: PNG image data, 1280 x 720
+            <b>PNG image</b> ✓
           </pre>
-          <p>
-            Linux looks inside the file. To Linux, the extension is just part of
-            the name.
-          </p>
         </div>
       </div>
-      <Callout label="As a developer">
-        <ul className="l5-bullets">
-          <li>
-            <strong>What an extension is:</strong> the part after the dot in a
-            file name, e.g. <code>.js</code>, <code>.html</code>,{" "}
-            <code>.png</code>.
-          </li>
-          <li>
-            <strong>Linux doesn’t care:</strong> it checks the actual contents
-            of the file, not the name. Rename <code>photo.png</code> to{" "}
-            <code>photo.txt</code> and Linux still knows it’s an image.
-          </li>
-          <li>
-            <strong>Windows/Mac do care:</strong> they use the extension to pick
-            which app opens the file. That’s why a renamed picture “opens as
-            text”.
-          </li>
-          <li>
-            <strong>Extensions still matter:</strong> editors colour{" "}
-            <code>.js</code> files, web servers serve <code>.html</code> as
-            pages, and tools like <code>npm</code> rely on them. Keep using
-            them.
-          </li>
-          <li>
-            <strong>Show hidden extensions:</strong> File Explorer → View → Show
-            → File name extensions; Mac: Finder → Settings → Advanced → Show all
-            filename extensions.
-          </li>
-        </ul>
-      </Callout>
+      <AnimatePresence>
+        {changed && (
+          <motion.p
+            className="l5-ext-moral"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+          >
+            The label changed. The picture inside did not.
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ---------- Does the extension mean anything to Linux? Files with no extension ---------- */
+
+const noExt = [
+  { n: "photo", inside: "🌄", what: "A picture" },
+  { n: "notes", inside: "Buy milk\nPay fees\nCall Riya", what: "Text", text: true },
+  { n: "ls", inside: "⚙️", what: "A program: the ls command!" },
+];
+
+function NoExt() {
+  const [open, setOpen] = useState([]);
+  return (
+    <div className="l5-noext">
+      {noExt.map(({ n, inside, what, text }) => {
+        const on = open.includes(n);
+        return (
+          <button
+            key={n}
+            type="button"
+            className={`l5-card3 ${on ? "is-on" : ""}`}
+            onClick={() =>
+              setOpen((o) => (on ? o.filter((x) => x !== n) : [...o, n]))
+            }
+            aria-pressed={on}
+            aria-label={on ? `${n} is ${what}` : `${n}: tap to look inside`}
+          >
+            <span className="l5-card3-in" aria-hidden="true">
+              <span className="l5-card3-face">
+                <span className="l5-noext-icon">📄</span>
+                <code>{n}</code>
+                <small>Tap to look inside</small>
+              </span>
+              <span className="l5-card3-back">
+                <span className={text ? "l5-noext-text" : "l5-noext-big"}>
+                  {inside}
+                </span>
+                <strong>{what}</strong>
+              </span>
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -259,13 +330,66 @@ export default function Basics() {
       <Section
         id="extensions"
         eyebrow="File extensions"
-        title="The .png in photo.png: does Linux care?"
-        intro="What an extension really is, and why Linux doesn’t care about it."
+        title="photo.png: what is the .png?"
+        intro="The part after the dot is the extension. It’s a label that says what’s inside."
         tone="alt"
+        steps={3}
       >
-        <Reveal>
+        <div className="l5-ext-intro">
+          <Reveal className="l5-ext-fig">
+            <img
+              src={img.extensions}
+              alt="File icons, each with its extension on top: DOC, PNG, JPG, ZIP, TXT, SVG, PSD, CSS and PHP"
+            />
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="eyebrow">The ones you’ll use most</p>
+            <ul className="l5-ext-list">
+              {webExts.map(([e, t]) => (
+                <li key={e}>
+                  <code>{e}</code>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
+        <Step n={1}>
+          <h3 className="sub">Change the label. Does the file change?</h3>
           <Extensions />
-        </Reveal>
+        </Step>
+        <Step n={2}>
+          <h3 className="sub">So does the extension mean anything to Linux?</h3>
+          <p className="l5-noext-answer">
+            <strong>No.</strong> It’s just part of the name. Linux looks inside
+            the file instead.
+          </p>
+          <p className="l5-noext-answer">
+            These files have <strong>no extension</strong>. Tap to look inside:
+          </p>
+          <NoExt />
+        </Step>
+        <Step n={3}>
+          <div className="l5-devext">
+            <p className="l5-devext-label">As a developer</p>
+            <div className="l5-devext-grid">
+              {devPoints.map(([icon, t, d, eg]) => (
+                <div key={t} className="l5-devext-card">
+                  <span className="l5-devext-icon" aria-hidden="true">
+                    {icon}
+                  </span>
+                  <h4>{t}</h4>
+                  <p>{d}</p>
+                  <div className="l5-devext-eg">
+                    {eg.map((e) => (
+                      <code key={e}>{e}</code>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Step>
       </Section>
     </>
   );

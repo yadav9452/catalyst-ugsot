@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
-import { Callout, PauseBadge, Reveal, Section, useStep } from '../../../design-system'
+import { Callout, Reveal, Section, useStep } from '../../../design-system'
 import { img, photos } from '../images'
 
 /* ---------- Small visuals for each job ---------- */
@@ -260,7 +260,6 @@ export default function Jobs() {
         <Reveal>
           <TimeSlice />
         </Reveal>
-        <PauseBadge>Pause the video: drag the slider yourself and watch the CPU switch</PauseBadge>
         <Callout>Your laptop has a few CPU cores, but dozens of programs running. The OS switches between them thousands of times a second.</Callout>
       </Section>
     </>

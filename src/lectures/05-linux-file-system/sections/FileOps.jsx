@@ -1,238 +1,294 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useRef, useState } from 'react'
-import { Callout, Reveal, Section, Step } from '../../../design-system'
+import { useState } from 'react'
+import { Reveal, Section, Step } from '../../../design-system'
+import { HOME, makeFs, run } from './fsSim'
+import TermWin, { Cmd, Out, Prompt } from './TermWin'
 
-/* ---------- The copy / move / delete lab (the Challenge 6 project) ---------- */
+/* ---------- The book’s classic rm trap: rm *.html vs rm * .html ---------- */
 
-const start = () => ({
-  project: [
-    { id: 1, n: 'report.txt', v: 'Latest version' },
-    { id: 2, n: 'draft.txt', v: 'Work in progress' },
-  ],
-  archive: [
-    { id: 3, n: 'report.txt', v: 'Old version' },
-    { id: 4, n: 'draft.txt', v: 'Important old draft' },
-  ],
-})
+const site = ['about.html', 'app.js', 'index.html', 'logo.png', 'style.css']
+const trapCmds = [
+  ['rm *.html', 'what you meant'],
+  ['rm * .html', 'one extra space'],
+  ['ls *.html', 'check first'],
+]
 
-const optInfo = {
-  '': 'no option',
-  '-i': 'interactive: ask first',
-  '-n': 'no-clobber: never overwrite',
-  '-f': 'force: no questions',
-}
-
-function OpsLab() {
-  const nextId = useRef(10)
-  const [fs, setFs] = useState(start)
-  const [cmd, setCmd] = useState('mv')
-  const [opt, setOpt] = useState('-i')
-  const [name, setName] = useState('report.txt')
-  const [ask, setAsk] = useState(null) // { q, yes: () => void }
-  const [say, setSay] = useState({ t: 'Pick a command, an option and a file, then press Run.', k: 'dim' })
-  const [boom, setBoom] = useState(null)
-
-  const line = cmd === 'rm' ? `rm ${opt ? opt + ' ' : ''}${name}` : `${cmd} ${opt ? opt + ' ' : ''}${name} archive/`
-
-  function doIt() {
-    const src = fs.project.find((f) => f.n === name)
-    if (cmd === 'rm') {
-      setBoom(src.id)
-      setTimeout(() => setBoom(null), 500)
-      setFs((s) => ({ ...s, project: s.project.filter((f) => f.n !== name) }))
-      setSay({ t: `${name} is gone for good. There is no Trash or Recycle Bin in the terminal.`, k: 'err' })
-      return
-    }
-    setFs((s) => {
-      const moved = { ...src, id: nextId.current++ }
-      return {
-        project: cmd === 'mv' ? s.project.filter((f) => f.n !== name) : s.project,
-        archive: [...s.archive.filter((f) => f.n !== name), moved],
-      }
-    })
-    const replaced = fs.archive.some((f) => f.n === name)
-    setSay({
-      t:
-        cmd === 'cp'
-          ? `Copied. ${replaced ? `The old archive/${name} was replaced. ` : ''}The original stays in project/.`
-          : `Moved. ${replaced ? `The old archive/${name} was replaced. ` : ''}It’s no longer in project/.`,
-      k: replaced ? 'warn' : 'ok',
-    })
-  }
-
-  function runIt() {
-    setAsk(null)
-    const src = fs.project.find((f) => f.n === name)
-    if (cmd === 'rm' && opt === '-n') return setSay({ t: "rm: invalid option -- 'n'   (rm has no -n; use -i to be asked)", k: 'err' })
-    if (!src) return setSay({ t: `${cmd}: cannot ${cmd === 'rm' ? 'remove' : 'stat'} '${name}': No such file or directory`, k: 'err' })
-    if (cmd === 'rm') {
-      if (opt === '-i') return setAsk({ q: `rm: remove regular file '${name}'?` })
-      return doIt()
-    }
-    const clash = fs.archive.some((f) => f.n === name)
-    if (clash && opt === '-n') return setSay({ t: `archive/${name} already exists, so -n left everything as it was. Nothing was overwritten.`, k: 'ok' })
-    if (clash && opt === '-i') return setAsk({ q: `${cmd}: overwrite 'archive/${name}'?` })
-    doIt()
-  }
-
+function SpaceTrap() {
+  const [cmd, setCmd] = useState(null)
+  const gone = cmd === 'rm *.html' ? site.filter((f) => f.endsWith('.html')) : cmd === 'rm * .html' ? site : []
+  const shown = cmd === 'ls *.html' ? site.filter((f) => f.endsWith('.html')) : []
   return (
-    <div className="l5-ops">
-      <div className="l5-ops-ctl">
-        <div>
-          <p className="eyebrow">Command</p>
-          <div className="l5-seg" role="group" aria-label="Command">
-            {[
-              ['cp', 'copy'],
-              ['mv', 'move'],
-              ['rm', 'delete'],
-            ].map(([c, t]) => (
-              <button key={c} type="button" className={cmd === c ? 'is-on' : ''} onClick={() => setCmd(c)}>
-                {c} <small>{t}</small>
-              </button>
-            ))}
-          </div>
-        </div>
-        <div>
-          <p className="eyebrow">Option</p>
-          <div className="l5-seg" role="group" aria-label="Option">
-            {Object.keys(optInfo).map((o) => (
-              <button key={o || 'none'} type="button" className={opt === o ? 'is-on' : ''} onClick={() => setOpt(o)} title={optInfo[o]}>
-                {o || 'none'}
-              </button>
-            ))}
-          </div>
-          <small className="l5-muted">{optInfo[opt]}</small>
-        </div>
-        <div>
-          <p className="eyebrow">File</p>
-          <div className="l5-seg" role="group" aria-label="File">
-            {['report.txt', 'draft.txt'].map((n) => (
-              <button key={n} type="button" className={name === n ? 'is-on' : ''} onClick={() => setName(n)}>
-                {n}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-      <div className="l5-ops-line">
-        <code>
-          <span className="l5-p">~/project$</span> {line}
-        </code>
-        <button type="button" className="btn btn-primary btn-sm" onClick={runIt}>
-          Run ▶
-        </button>
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm"
-          onClick={() => {
-            setFs(start())
-            setAsk(null)
-            setSay({ t: 'Reset to the starting files.', k: 'dim' })
-          }}
-        >
+    <div className="l5-trap">
+      <div className="l5-trap-btns" role="group" aria-label="Pick a command">
+        {trapCmds.map(([c, d]) => (
+          <button key={c} type="button" aria-pressed={cmd === c} className={`l5-cmdbtn ${cmd === c ? 'is-on' : ''}`} onClick={() => setCmd(c)}>
+            <span>
+              {c.split(' ').map((w, i) => (
+                <span key={i}>
+                  {i > 0 && <b className={c === 'rm * .html' && i === 2 ? 'l5-trap-space' : ''}>{' '}</b>}
+                  {w}
+                </span>
+              ))}
+            </span>
+            <small>{d}</small>
+          </button>
+        ))}
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setCmd(null)} disabled={!cmd}>
           ↺ Reset
         </button>
       </div>
-      <AnimatePresence>
-        {ask && (
-          <motion.div className="l5-ops-ask" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <code>{ask.q}</code>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => {
-                setAsk(null)
-                doIt()
-              }}
-            >
-              y (yes)
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => {
-                setAsk(null)
-                setSay({ t: 'You answered n, so nothing changed. That’s what -i is for.', k: 'ok' })
-              }}
-            >
-              n (no)
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <div className="l5-ops-cols">
-        {[
-          ['project', 'project/'],
-          ['archive', 'project/archive/'],
-        ].map(([k, t]) => (
-          <div key={k} className={`l5-ops-col c-${k}`}>
-            <p className="l5-ops-head">📁 {t}</p>
-            <ul>
-              <AnimatePresence>
-                {fs[k].map((f) => (
-                  <motion.li
-                    key={f.id}
-                    layout
-                    className={`l5-ops-file ${boom === f.id ? 'is-boom' : ''}`}
-                    initial={{ opacity: 0, x: k === 'archive' ? -60 : 0, scale: 0.9 }}
-                    animate={{ opacity: 1, x: 0, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.3, rotate: cmd === 'rm' ? -20 : 0 }}
-                    transition={{ type: 'spring', stiffness: 160, damping: 20 }}
-                  >
-                    <span aria-hidden="true">📄</span>
-                    <strong>{f.n}</strong>
-                    <small>{f.v}</small>
-                  </motion.li>
-                ))}
-              </AnimatePresence>
-              {!fs[k].length && <li className="l5-muted">(empty)</li>}
-            </ul>
-          </div>
+      <TermWin cwd="~/site" className="l5-trap-term">
+        {cmd && <Cmd cwd="~/site">{cmd}</Cmd>}
+        {cmd === 'ls *.html' && <Out>about.html  index.html</Out>}
+        {cmd === 'rm * .html' && <Out kind="err">rm: cannot remove &apos;.html&apos;: No such file or directory</Out>}
+        {cmd === 'rm *.html' && <Out kind="dim"># no message: the 2 .html files are deleted</Out>}
+        {cmd && cmd.startsWith('rm') && <Cmd cwd="~/site">ls</Cmd>}
+        {cmd &&
+          cmd.startsWith('rm') &&
+          (gone.length === site.length ? <Out kind="dim"># nothing left: every file is gone</Out> : <Out>{site.filter((f) => !gone.includes(f)).join('  ')}</Out>)}
+        <Cmd cwd="~/site" cursor />
+      </TermWin>
+      <ul className="l5-trap-files" aria-label="Files in the folder">
+        {site.map((f) => (
+          <motion.li
+            key={f}
+            className={`${gone.includes(f) ? 'is-gone' : ''} ${shown.includes(f) ? 'is-shown' : ''}`}
+            animate={{ opacity: gone.includes(f) ? 0.25 : 1, scale: gone.includes(f) ? 0.92 : 1 }}
+          >
+            {gone.includes(f) ? '🗑 ' : '📄 '}
+            {f}
+          </motion.li>
         ))}
-      </div>
-      <p className={`l5-ops-say s-${say.k}`} aria-live="polite">
-        {say.t}
+      </ul>
+      <p className={`l5-trap-say ${cmd === 'rm * .html' ? 'is-bad' : ''}`} aria-live="polite">
+        {cmd === 'rm *.html' && 'Deleted the 2 .html files. Exactly what you wanted.'}
+        {cmd === 'rm * .html' && (
+          <>
+            The space split it in two: <code>*</code> (every file) and <code>.html</code>. All 5 files are gone, then: <code>rm: cannot remove '.html': No such file or directory</code>
+          </>
+        )}
+        {cmd === 'ls *.html' && 'ls shows what would be deleted. Looks right? Press ↑, change ls to rm, press Enter.'}
+        {!cmd && 'Pick a command. Look closely at the second one.'}
       </p>
     </div>
   )
 }
 
-const tasks6 = [
-  ['Safe move', 'Move report.txt into archive/, but decide yourself before anything is overwritten.', 'mv -i report.txt archive/'],
-  ['Force move', 'You are 100% sure. Overwrite with no question asked.', 'mv -f report.txt archive/'],
-  ['Protect the old draft', 'Move draft.txt into archive/, but never overwrite the important old draft.', 'mv -n draft.txt archive/'],
+/* ---------- Practice terminal: one story, one task per command ---------- */
+
+const f = (text, v) => ({ text, ...(v ? { v } : {}) })
+const at = (n) => `${HOME}/${n}`
+// Start every exercise from a tidy home folder: only the files the exercise needs.
+const homeOnly = (fs) => Object.fromEntries(Object.entries(fs).filter(([p]) => !p.startsWith(HOME + '/') || p === `${HOME}/.bashrc`))
+
+// “How to type them”: each row runs in its own little terminal. before/after = commands shown around it.
+const syntax = [
+  {
+    c: 'cp source destination',
+    d: 'Copy: the original stays.',
+    files: { 'notes.txt': f('Buy milk'), backup: { dir: true } },
+    before: ['ls', 'ls backup'],
+    cmd: 'cp notes.txt backup/',
+    after: ['ls', 'ls backup'],
+    note: 'notes.txt is now in two places: home and backup/.',
+  },
+  {
+    c: 'cp -r folder destination',
+    d: 'Copy a folder and everything in it (-r = recursive).',
+    files: { project: { dir: true }, 'project/index.html': f('<h1>Hi</h1>'), 'project/style.css': f('body {}') },
+    before: ['ls'],
+    cmd: 'cp -r project project-backup',
+    after: ['ls', 'ls project-backup'],
+    note: 'A whole new folder with the same files inside. Without -r, cp says: “-r not specified; omitting directory”.',
+  },
+  {
+    c: 'cp -u source destination',
+    d: 'Copy only files that are new or newer. Skips the rest.',
+    files: {
+      'index.html': f('<h1>New homepage</h1>', 2),
+      'about.html': f('<h1>About</h1>', 1),
+      backup: { dir: true },
+      'backup/index.html': f('<h1>Old homepage</h1>', 1),
+      'backup/about.html': f('<h1>About</h1>', 1),
+    },
+    before: ['ls', 'ls backup'],
+    cmd: 'cp -u -v *.html backup/',
+    after: [],
+    note: 'You edited index.html, so it is newer and gets copied. about.html didn’t change, so cp skips it. (-v was added so you can see what was copied.)',
+  },
+  {
+    c: 'cp -v source destination',
+    d: 'Say what was copied (-v = verbose). mv and rm have -v too.',
+    files: { 'notes.txt': f('Buy milk'), backup: { dir: true } },
+    before: ['ls backup'],
+    cmd: 'cp -v notes.txt backup/',
+    after: ['ls backup'],
+    note: 'Normally cp prints nothing. With -v it tells you each copy it made.',
+  },
+  {
+    c: 'mv source destination',
+    d: 'Move: the original disappears from its old place.',
+    files: { 'notes.txt': f('Buy milk'), archive: { dir: true } },
+    before: ['ls', 'ls archive'],
+    cmd: 'mv notes.txt archive/',
+    after: ['ls', 'ls archive'],
+    note: 'notes.txt has left home and now lives only in archive/.',
+  },
+  {
+    c: 'mv old-name new-name',
+    d: 'Rename: just “move” it to a new name. Folders too, no -r needed.',
+    files: { 'draft.txt': f('My essay'), 'notes.txt': f('Buy milk') },
+    before: ['ls'],
+    cmd: 'mv draft.txt final.txt',
+    after: ['ls'],
+    note: 'Same file, same content, new name.',
+  },
+  {
+    c: 'rm file',
+    d: 'Delete a file. Several at once: rm a.log b.log',
+    files: { 'notes.txt': f('Buy milk'), 'old.log': f('old') },
+    before: ['ls'],
+    cmd: 'rm old.log',
+    after: ['ls'],
+    note: 'old.log is gone for good. No Recycle Bin, no undo.',
+  },
+  {
+    c: 'rm -r folder',
+    d: 'Delete a folder with everything inside. Careful!',
+    files: { 'notes.txt': f('Buy milk'), 'old-project': { dir: true }, 'old-project/app.js': f('x'), 'old-project/README.md': f('x') },
+    before: ['ls', 'ls old-project'],
+    cmd: 'rm -r old-project',
+    after: ['ls'],
+    note: 'The folder and both files inside it are deleted in one go.',
+  },
+  {
+    c: 'rmdir folder',
+    d: 'Delete a folder only if it’s empty. The safe choice.',
+    files: { temp: { dir: true }, site: { dir: true }, 'site/index.html': f('x') },
+    before: ['ls'],
+    cmd: 'rmdir temp site',
+    after: ['ls'],
+    note: 'temp/ was empty, so it’s removed. site/ still has a file, so rmdir refuses and keeps it safe.',
+  },
 ]
 
-function Tasks6() {
-  const [open, setOpen] = useState([])
+const sceneFs = (files) => ({ ...homeOnly(makeFs()), ...Object.fromEntries(Object.entries(files).map(([n, v]) => [at(n), v])) })
+const words = (out) => out.flatMap((l) => l.t.split(/\s{2,}/)).filter(Boolean)
+
+/** Run a scene with the pretend shell and return the transcript lines. */
+function transcript(x, ran) {
+  let st = { cwd: HOME, prev: HOME, fs: sceneFs(x.files) }
+  const lines = []
+  const seen = {}
+  const exec = (cmd) => {
+    const r = run(cmd, st)
+    st = { ...st, cwd: r.cwd, fs: r.fs, prev: r.prev }
+    return r.out
+  }
+  for (const c of x.before) {
+    const out = exec(c)
+    seen[c] = words(out)
+    lines.push({ cmd: c, out })
+  }
+  lines.push({ cmd: x.cmd, main: true, pending: !ran })
+  if (!ran) return lines
+  lines.push({ out: exec(x.cmd), fromMain: true })
+  for (const c of x.after) lines.push({ cmd: c, out: exec(c), old: seen[c] })
+  return lines
+}
+
+function OutLine({ l, old }) {
+  if (l.k === 'err') return <span className="l5-te-err">{l.t}</span>
+  if (!old) return <span>{l.t}</span>
+  // ls output: mark names that weren't there before.
+  return l.t.split(/(\s{2,})/).map((w, i) => (w.trim() && !old.includes(w) ? <mark key={i}>{w}</mark> : <span key={i}>{w}</span>))
+}
+
+function TryEach() {
+  const [on, setOn] = useState(0)
+  const [ran, setRan] = useState(false)
+  const x = syntax[on]
+  const lines = transcript(x, ran)
   return (
-    <div className="l5-t6">
-      {tasks6.map(([t, d, a], i) => (
-        <div key={t} className="l5-t6-card">
-          <p className="eyebrow">Task {i + 1}</p>
-          <h3>{t}</h3>
-          <p>{d}</p>
-          {open.includes(i) ? (
-            <code className="l5-hint">{a}</code>
+    <div className="l5-te">
+      <div className="l5-te-list" role="tablist" aria-label="Pick a command to run">
+        {syntax.map((r, i) => (
+          <button
+            key={r.c}
+            type="button"
+            role="tab"
+            aria-selected={on === i}
+            className={`l5-te-row ${on === i ? 'is-on' : ''}`}
+            onClick={() => {
+              setOn(i)
+              setRan(false)
+            }}
+          >
+            <code>{r.c}</code>
+            <span>{r.d}</span>
+          </button>
+        ))}
+      </div>
+      <div className="l5-te-side" role="tabpanel">
+        <div className="l5-te-term">
+          <p className="l5-te-bar">
+            <span className="l5-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            student@laptop: ~
+          </p>
+          <div className="l5-te-body" aria-live="polite">
+            {lines.map((ln, i) => (
+              <div key={i} className={ln.main ? 'l5-te-main' : ''}>
+                {ln.cmd !== undefined && (
+                  <p>
+                    <Prompt /> {ln.cmd}
+                    {ln.pending && <span className="l5-caret" />}
+                  </p>
+                )}
+                {ln.out?.map((l, k) => (
+                  <p key={k}>
+                    <OutLine l={l} old={ln.old} />
+                  </p>
+                ))}
+                {ln.out && !ln.out.length && ln.cmd?.startsWith('ls') && <p className="l5-te-dim"># empty folder: ls prints nothing</p>}
+                {ln.fromMain && !ln.out.length && <p className="l5-te-dim"># no message means it worked</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="l5-te-act">
+          {ran ? (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setRan(false)}>
+              ↺ Run it again
+            </button>
           ) : (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen((o) => [...o, i])}>
-              Show solution
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => setRan(true)}>
+              ▶ Run <code>{x.cmd}</code>
             </button>
           )}
         </div>
-      ))}
+        <AnimatePresence>
+          {ran && (
+            <motion.p className="l5-te-note" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              {x.note}
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   )
 }
 
-const syntax = [
-  ['cp source destination', 'Copy: the original stays.', 'cp notes.txt backup/'],
-  ['cp -r folder destination', 'Copy a folder and everything in it (-r = recursive).', 'cp -r project/ project-backup/'],
-  ['mv source destination', 'Move: the original disappears from its old place.', 'mv notes.txt archive/'],
-  ['mv old-name new-name', 'Rename: just “move” it to a new name. Folders too, no -r needed.', 'mv draft.txt final.txt'],
-  ['rm file', 'Delete a file. Several at once: rm a.log b.log', 'rm file.txt'],
-  ['rm -r folder', 'Delete a folder with everything inside. Careful!', 'rm -r old-project/'],
-  ['rmdir folder', 'Delete a folder only if it’s empty. The safe choice.', 'rmdir -p temp/old'],
+
+// One line per command: what it does, with a tiny before → after picture.
+const whatEach = [
+  ['cp', 'copy', 'Makes a second copy. The original stays.', '📄', '📄 📄'],
+  ['mv', 'move', 'Moves a file to a new place, or gives it a new name.', '📄', '📁'],
+  ['rm', 'remove', 'Deletes files for good (folders need -r).', '📄', '✖'],
+  ['rmdir', 'remove directory', 'Deletes a folder, but only if it’s empty.', '📁', '✖'],
 ]
 
 export default function FileOps() {
@@ -240,20 +296,27 @@ export default function FileOps() {
     <>
       <Section
         id="file-ops"
-        eyebrow="Part 9 · Copy, move, rename, delete"
+        eyebrow="Part 11 · Copy, move, rename, delete"
         title="cp, mv and rm"
         intro="Source first, destination last. That’s the whole pattern for cp and mv."
-        steps={1}
+        tone="alt"
+        steps={2}
       >
-        <div className="l5-syntax">
-          {syntax.map(([c, d, eg], i) => (
-            <Reveal key={c} className="l5-syntax-row" delay={i * 0.05}>
-              <code>{c}</code>
-              <span>{d}</span>
-              <code className="l5-muted">{eg}</code>
+        <div className="l5-what4">
+          {whatEach.map(([c, word, d, from, to], i) => (
+            <Reveal key={c} className="l5-what4-card" delay={i * 0.08}>
+              <code className="l5-big">{c}</code>
+              <small>= {word}</small>
+              <span className="l5-what4-pic" aria-hidden="true">
+                {from} <b>→</b> {to}
+              </span>
+              <p>{d}</p>
             </Reveal>
           ))}
         </div>
+        <h3 className="sub">How to type them</h3>
+        <p>Tap a command, then press Run. New names are highlighted.</p>
+        <TryEach />
         <Step n={1}>
           <div className="l5-norm">
             <span className="l5-norm-icon" aria-hidden="true">
@@ -276,20 +339,10 @@ export default function FileOps() {
             </div>
           </div>
         </Step>
-      </Section>
-      <Section
-        id="ops-lab"
-        eyebrow="Lab · Challenge 6"
-        title="Overwrite or not? You decide"
-        intro="project/ has the latest files; archive/ has older copies with the same names. Try every option and watch what survives."
-        tone="alt"
-      >
-        <Reveal>
-          <OpsLab />
-        </Reveal>
-        <h3 className="sub">Now solve Challenge 6</h3>
-        <Tasks6 />
-        <Callout>Deploy scripts copy new code over old files all day. Knowing -i, -n and -f is how you avoid wiping the wrong thing.</Callout>
+        <Step n={2}>
+          <h3 className="sub">One space can delete everything</h3>
+          <SpaceTrap />
+        </Step>
       </Section>
     </>
   )

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { Callout, OsKeys, Reveal, Section, Step } from '../../../design-system'
+import { Reveal, Section, Step } from '../../../design-system'
 
 /* ---------- Hook: who may see your diary? ---------- */
 
@@ -119,36 +119,31 @@ const rules = [
   ['👑', 'Root only when needed', 'One wrong rm or chmod as root can break the whole system.'],
 ]
 
-const practiceRows = [
-  ['Where to practise', 'Ubuntu (WSL): stay in your Linux home, type cd ~', 'Terminal: any folder in your home works'],
-  ['Folders to avoid for chmod', '/mnt/c/… (Windows drives ignore most Linux permissions)', 'None, but don’t experiment in system folders'],
-  ['sudo asks for…', 'the Linux password you set when you installed Ubuntu', 'your Mac login password (admin accounts only)'],
-  ['Typing a password', 'Nothing appears, not even ••• : that’s normal. Type it and press [Enter]', 'Same: type it blind and press [Return]'],
-  ['ls -l, chmod, chown, id, groups, umask', 'Work exactly as shown', 'Work exactly as shown'],
-  ['useradd, usermod, groupadd, userdel', 'Work with sudo', 'Not on macOS: watch that part, or use an Ubuntu virtual machine'],
-]
 
 export default function Intro() {
   return (
     <>
       <Section
         id="intro"
-        eyebrow="Part 1 · Why permissions?"
+        eyebrow="Warm-up"
         title="Can you share your secrets with fifty others?"
         intro="Of course not. You choose who may read your diary, and who may write in it. Try it."
         steps={2}
       >
+        <p className="l6-main">Tap the buttons: choose who may read or write your diary.</p>
         <Reveal>
           <Diary />
         </Reveal>
         <Step n={1}>
-          <h3 className="sub">A computer has the same problem</h3>
+          <p className="l6-main">A computer has the same problem: many people and programs share one machine.</p>
           <p className="l6-lead">
-            Many users and programs share one Linux machine. The system must decide <strong>who can open a file</strong>, <strong>who can change it</strong>,
+            The system must decide <strong>who can open a file</strong>, <strong>who can change it</strong>,
             and <strong>who can’t even see what’s inside</strong>. That control is called permissions.
           </p>
         </Step>
-        <Step n={2} className="l6-rwx3">
+        <Step n={2}>
+          <p className="l6-main">There are only three permissions: r (read), w (write) and x (execute).</p>
+          <div className="l6-rwx3">
           {[
             ['r', 'Read', 'Open it and look inside', '👀'],
             ['w', 'Write', 'Change it, add to it, empty it', '✏️'],
@@ -164,7 +159,8 @@ export default function Intro() {
               <small>Permission {k + 1} of 3</small>
             </motion.div>
           ))}
-        </Step>
+                  </div>
+</Step>
       </Section>
 
       <Section
@@ -175,10 +171,13 @@ export default function Intro() {
         tone="alt"
         steps={1}
       >
+        <p className="l6-main">Switch who the hacked app runs as, and see how much an attacker can reach.</p>
         <Reveal>
           <BlastRadius />
         </Reveal>
-        <Step n={1} className="card-grid four">
+        <Step n={1}>
+          <p className="l6-main">Four rules that keep a server safe.</p>
+          <div className="card-grid four">
           {rules.map(([icon, t, d]) => (
             <div key={t} className="card">
               <span className="card-icon" aria-hidden="true">
@@ -188,23 +187,10 @@ export default function Intro() {
               <p>{d}</p>
             </div>
           ))}
-        </Step>
+                  </div>
+</Step>
       </Section>
 
-      <Section
-        id="setup"
-        eyebrow="Before you practise"
-        title="Your computer: Windows or Mac"
-        intro="Most of you are on Windows with Ubuntu (WSL). Mac users have a Terminal that understands almost everything today."
-      >
-        <Reveal>
-          <OsKeys rows={practiceRows} title="Practising permissions on your laptop" winLabel="Windows (Ubuntu / WSL)" macLabel="Mac (Terminal)" />
-        </Reveal>
-        <Callout label="Watch out">
-          On WSL, your Windows files live under /mnt/c. Windows doesn’t store Linux permissions there, so chmod seems to do nothing. Always practise in your
-          Linux home: cd ~
-        </Callout>
-      </Section>
     </>
   )
 }

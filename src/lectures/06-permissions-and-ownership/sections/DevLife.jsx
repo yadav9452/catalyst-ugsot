@@ -56,10 +56,11 @@ export default function DevLife() {
   return (
     <Section
       id="dev"
-      eyebrow="Permissions in a developer’s life"
+      eyebrow="Developer life"
       title="Errors you will meet, and their fixes"
       intro="Every one of these happens to real developers. Read the error, guess the fix, then flip the card."
     >
+      <p className="l6-main">Read each error, guess the fix, then tap the card to check.</p>
       <div className="l6-flips">
         {cases.map((c, i) => (
           <Flip key={c[0]} c={c} i={i} />

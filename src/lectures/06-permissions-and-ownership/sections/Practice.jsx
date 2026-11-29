@@ -1,49 +1,71 @@
-import { Callout, PauseBadge, Reveal, Section } from '../../../design-system'
-import { HOME } from './permSim'
+import { Callout, Reveal, Section } from '../../../design-system'
+import { node, ran } from './permSim'
 import Terminal from './Terminal'
 
-const node = (st, name) => st.fs[`${HOME}/${name}`]
-const ran = (st, test) => st.events.some(test)
+/*
+ * The book's "Exercising our privileges" (TLCL ch. 9): janet and tony share a Music folder.
+ * Web version: you and demo build a website together in /var/www/site, through the group webdev.
+ */
+const SITE = '/var/www/site'
+const site = (st) => node(st, SITE)
 
 const tasks = [
+  { label: 'Create a group for the web team: webdev', hint: 'sudo groupadd webdev', done: (st) => 'webdev' in st.groups },
   {
-    label: 'Look at the permissions of everything here (include hidden files)',
-    hint: 'ls -la',
-    done: (st) => ran(st, (e) => e.cmd === 'ls' && e.flags.includes('l')),
+    label: 'Add yourself (student) and demo to webdev',
+    hint: 'sudo usermod -aG webdev student   then the same for demo',
+    done: (st) => st.users.student?.groups.includes('webdev') && st.users.demo?.groups.includes('webdev'),
   },
-  { label: 'Try to run deploy.sh', hint: './deploy.sh', done: (st) => ran(st, (e) => e.cmd === './deploy.sh') },
-  { label: 'It said Permission denied. Let the owner run it', hint: 'chmod u+x deploy.sh', done: (st) => (node(st, 'deploy.sh')?.mode & 0o100) !== 0 },
-  { label: 'Run deploy.sh again, successfully', hint: './deploy.sh', done: (st) => ran(st, (e) => e.cmd === './deploy.sh' && e.ok) },
-  { label: 'Make .env private: only you may read and write it', hint: 'chmod 600 .env', done: (st) => node(st, '.env')?.mode === 0o600 },
+  { label: 'Make the website folder', hint: `sudo mkdir ${SITE}`, done: (st) => !!site(st)?.dir },
+  { label: 'Look at it: who owns it, and can the team write?', hint: `ls -ld ${SITE}`, done: (st) => ran(st, /^ls\s+-(ld|dl)\s+\/var\/www\/site\/?$/) },
+  { label: 'Give the folder to the webdev group', hint: `sudo chown :webdev ${SITE}`, done: (st) => site(st)?.group === 'webdev' },
   {
-    label: 'Stop others from reading notes.txt',
-    hint: 'chmod o-r notes.txt',
-    done: (st) => node(st, 'notes.txt') && (node(st, 'notes.txt').mode & 0o004) === 0,
+    label: 'Let the group write, and turn on setgid so new files join webdev',
+    hint: `sudo chmod 2775 ${SITE}`,
+    done: (st) => site(st) && (site(st).mode & 0o2070) === 0o2070,
   },
-  { label: 'Give report.txt to the user demo', hint: 'sudo chown demo report.txt', done: (st) => node(st, 'report.txt')?.owner === 'demo' },
-  { label: 'Check your umask', hint: 'umask', done: (st) => ran(st, (e) => e.cmd === 'umask') },
+  {
+    label: 'Start a fresh login so your new group counts (check with id)',
+    hint: 'su - student   then   id',
+    done: (st) => st.user === 'student' && st.sgroups.includes('webdev') && ran(st, /^id$/),
+  },
+  { label: 'Make sure your umask lets the group write: 0002', hint: 'umask 0002', done: (st) => ran(st, /^umask/) && st.umask === '0002' },
+  {
+    label: 'Create index.html and a css folder in the site',
+    hint: `> ${SITE}/index.html   then   mkdir ${SITE}/css`,
+    done: (st) => node(st, `${SITE}/index.html`)?.group === 'webdev' && node(st, `${SITE}/css`)?.group === 'webdev',
+  },
+  {
+    label: 'Prove it works: become demo and add a line to index.html',
+    hint: `su - demo   then   echo "<p>Hi from demo</p>" >> ${SITE}/index.html`,
+    done: (st) => st.events.some((e) => e.user === 'demo' && e.ok && /index\.html$/.test(e.line) && />>|>/.test(e.line)),
+  },
 ]
 
 export default function Practice() {
   return (
     <Section
-      id="practice"
-      eyebrow="Practice lab"
-      title="Your turn: take control of a project folder"
-      intro="This terminal really checks permissions, just like Linux. Work through the list; it ticks itself."
-      tone="alt"
+      id="lab"
+      eyebrow="Part 11 · Team folder lab"
+      title="Set up a folder your whole team can work in"
+      intro="You and demo are building a website together in /var/www/site. Use everything from today: a group, chown, chmod with setgid, a fresh login and umask."
+      tone="red"
     >
-      <PauseBadge>Pause the video and do all eight tasks</PauseBadge>
+      <p className="l6-main">Type the commands to set up a shared website folder. Each task ticks when it works.</p>
       <Reveal>
         <Terminal
           tasks={tasks}
-          welcome={['Type help to see the commands. Tab completes names, ↑ repeats, Ctrl + L clears.', 'You are student. Try: ls -l']}
-          label="Practice terminal: type a command"
+          welcome={[
+            'You are student (in the sudo group). demo is your teammate.',
+            'Goal: both of you can create and change files in /var/www/site. Start with: sudo groupadd webdev',
+          ]}
+          label="Team folder lab: type a command"
+          win="🎉 Your team folder works: both of you can edit the website, and nobody else can!"
         />
       </Reveal>
-      <Callout label="Also try">
-        cat /root/secret.txt, then sudo cat /root/secret.txt. Or cd /home/demo: demo’s home folder is 750, so you can’t get in. Then do the same on your own
-        laptop, in your Linux home folder.
+      <Callout label="Why each step">
+        The group says who is on the team. 2775 lets the group write (the 7 in the middle) and setgid (the 2 in front) makes every new file join webdev
+        automatically. umask 0002 keeps new files writable for the group. And a new group only counts after you log in again.
       </Callout>
     </Section>
   )

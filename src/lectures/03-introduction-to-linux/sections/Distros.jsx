@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { PauseBadge, Section, Step } from '../../../design-system'
+import { Section, Step } from '../../../design-system'
 import { img } from '../images'
 
 const parts = [
@@ -160,7 +160,6 @@ export default function Distros() {
       </Section>
       <Section id="distro-picker" eyebrow="Commonly used distros" title="Ubuntu, Mint, Debian or Fedora?" tone="alt">
         <Picker />
-        <PauseBadge>Pause and pick: which one would you suggest to a friend switching from Windows?</PauseBadge>
       </Section>
     </>
   )

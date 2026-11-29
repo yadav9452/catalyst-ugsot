@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useMemo, useState } from 'react'
-import { Callout, OsKeys, PauseBadge, Reveal, Section } from '../../../design-system'
+import { Callout, OsKeys, Reveal, Section } from '../../../design-system'
 import { freshState, run } from './aptSim'
 import { img } from '../images'
 
@@ -137,7 +137,6 @@ export default function Commands() {
         <Reveal>
           <Explorer />
         </Reveal>
-        <PauseBadge>Pause the video: in Ubuntu, run sudo apt update, then apt show tree</PauseBadge>
       </Section>
     </>
   )

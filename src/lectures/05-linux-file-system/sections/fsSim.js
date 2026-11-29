@@ -48,7 +48,7 @@ export function makeFs() {
   }
 }
 
-export const COMMANDS = ['cat', 'cd', 'clear', 'cp', 'echo', 'help', 'history', 'ls', 'mkdir', 'mv', 'pwd', 'rm', 'rmdir', 'touch', 'tree']
+export const COMMANDS = ['cat', 'cd', 'clear', 'cp', 'echo', 'help', 'history', 'less', 'ls', 'mkdir', 'mv', 'nano', 'pwd', 'rm', 'rmdir', 'touch', 'tree', 'vim']
 
 export const isDir = (fs, p) => !!fs[p]?.dir
 export const exists = (fs, p) => p in fs
@@ -83,7 +83,10 @@ export function resolve(cwd, arg) {
   return '/' + base.join('/')
 }
 
-/** Convert a wildcard pattern (*, ?, [abc], [a-z], [!x]) to a regular expression. */
+// Character classes from the book (Table 4-2): [[:upper:]] and friends.
+const CLASSES = { upper: 'A-Z', lower: 'a-z', digit: '0-9', alpha: 'a-zA-Z', alnum: 'a-zA-Z0-9' }
+
+/** Convert a wildcard pattern (*, ?, [abc], [a-z], [!x], [[:upper:]]) to a regular expression. */
 export function globToRegex(pattern) {
   let re = ''
   for (let i = 0; i < pattern.length; i++) {
@@ -91,15 +94,29 @@ export function globToRegex(pattern) {
     if (c === '*') re += '[^/]*'
     else if (c === '?') re += '[^/]'
     else if (c === '[') {
-      const end = pattern.indexOf(']', i + 1)
-      if (end === -1) {
+      // Find the closing ] (a class like [:upper:] inside does not close it).
+      let j = i + 1
+      if (pattern[j] === '!' || pattern[j] === '^') j++
+      if (pattern[j] === ']') j++
+      while (j < pattern.length && pattern[j] !== ']') {
+        if (pattern.startsWith('[:', j)) {
+          const k = pattern.indexOf(':]', j + 2)
+          j = k === -1 ? j + 1 : k + 2
+        } else j++
+      }
+      if (j >= pattern.length) {
         re += '\\['
         continue
       }
-      let set = pattern.slice(i + 1, end).replace(/\\/g, '\\\\')
-      if (set.startsWith('!')) set = '^' + set.slice(1)
-      re += `[${set}]`
-      i = end
+      let set = pattern.slice(i + 1, j)
+      const neg = set.startsWith('!') || set.startsWith('^')
+      if (neg) set = set.slice(1)
+      set = set
+        .replace(/\[:(\w+):\]/g, (m, name) => CLASSES[name] ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\]/g, '\\]')
+      re += `[${neg ? '^' : ''}${set}]`
+      i = j
     } else re += c.replace(/[.+^${}()|\\]/g, '\\$&')
   }
   return new RegExp(`^${re}$`)
@@ -140,16 +157,45 @@ function stamp() {
   return `Nov 19 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
-function longLine(fs, p, name) {
+/** Time fields for something just made or changed: the date ls -l shows, and m for sorting with ls -t. */
+export const now = () => ({ time: stamp(), m: Date.now() })
+
+/** 2483112 → 2.4M, the way ls -h shows sizes. */
+function human(n) {
+  if (n < 1024) return String(n)
+  const units = ['K', 'M', 'G']
+  let v = n
+  let u = -1
+  while (v >= 1024 && u < units.length - 1) {
+    v /= 1024
+    u++
+  }
+  return (v < 10 ? (Math.ceil(v * 10) / 10).toFixed(1) : String(Math.ceil(v))) + units[u]
+}
+
+const sizeOf = (fs, p) => (fs[p]?.dir ? 4096 : (fs[p]?.size ?? (fs[p]?.text ?? '').length))
+
+/** One ls -l line. parts lets the terminal colour folder names blue, like Ubuntu does. */
+function longLine(fs, p, name, flags = '') {
   const node = fs[p]
-  const size = node?.dir ? 4096 : (node?.text ?? '').length
-  return `${node?.dir ? 'drwxr-xr-x' : '-rw-r--r--'} 1 student student ${String(size).padStart(5)} ${node?.time ?? 'Nov 19 09:30'} ${name}`
+  const dir = !!node?.dir
+  const sz = sizeOf(fs, p)
+  const shownSize = flags.includes('h') ? human(sz).padStart(5) : String(sz).padStart(8)
+  const pre = `${dir ? 'drwxr-xr-x' : '-rw-r--r--'} 1 student student ${shownSize} ${node?.time ?? 'Nov 19 09:30'} `
+  const nm = name + (dir && flags.includes('F') && !/^\.\.?$/.test(name) ? '/' : '')
+  return { t: pre + nm, k: 'out', parts: [{ t: pre }, { t: nm, dir }] }
+}
+
+/** Short ls output: names side by side, folders marked so the terminal can colour them. */
+function nameRow(items) {
+  const parts = items.flatMap((x, i) => (i ? [{ t: '  ' }, x] : [x]))
+  return { t: items.map((x) => x.t).join('  '), k: 'out', parts }
 }
 
 function copyTree(fs, from, to) {
   const next = { ...fs }
   for (const p of Object.keys(fs)) {
-    if (p === from || p.startsWith(from + '/')) next[to + p.slice(from.length)] = { ...fs[p], time: stamp() }
+    if (p === from || p.startsWith(from + '/')) next[to + p.slice(from.length)] = { ...fs[p], ...now() }
   }
   return next
 }
@@ -162,8 +208,9 @@ function removeTree(fs, target) {
 
 const HELP = [
   'Commands that work here:',
-  '  pwd  cd  ls [-l -a -R]  tree  cat  touch  echo "text" > file  echo "text" >> file',
-  '  mkdir [-p]  rmdir  cp [-r]  mv  rm [-r]  history  clear',
+  '  pwd  cd  ls [-l -a -h -t -S -r -F -R]  tree  cat  less  touch  echo "text" > file  echo "text" >> file',
+  '  nano file  vim file  (they open right here)',
+  '  mkdir [-p]  rmdir  cp [-r -i -n -u -v]  mv [-i -n -v]  rm [-r -i -v]  history  clear',
   'Wildcards (*, ?, [0-9]) and braces {a,b} work too.',
 ]
 
@@ -207,7 +254,7 @@ export function run(line, state) {
     if (!isDir(fs, parentOf(p))) return res([e(`bash: ${redirect.target}: No such file or directory`)])
     const old = fs[p]?.text
     const body = redirect.op === '>>' && old ? old + '\n' + text : text
-    return res([], { fs: { ...fs, [p]: { text: body, time: stamp() } } })
+    return res([], { fs: { ...fs, [p]: { text: body, ...now() } } })
   }
 
   switch (cmd) {
@@ -234,14 +281,21 @@ export function run(line, state) {
     case 'ls': {
       const targets = args.length ? args : ['.']
       const out = []
+      const F = flags.includes('F')
       const listOne = (d, label) => {
-        const names = children(fs, d).filter((n) => flags.includes('a') || !n.startsWith('.'))
-        const all = flags.includes('a') ? ['.', '..', ...names] : names
+        let names = children(fs, d).filter((n) => flags.includes('a') || !n.startsWith('.'))
+        if (flags.includes('t')) names = [...names].sort((x, y) => (fs[join(d, y)]?.m ?? 0) - (fs[join(d, x)]?.m ?? 0))
+        else if (flags.includes('S')) names = [...names].sort((x, y) => sizeOf(fs, join(d, y)) - sizeOf(fs, join(d, x)))
+        if (flags.includes('r')) names = [...names].reverse()
+        const all = flags.includes('a') ? (flags.includes('r') ? [...names, '..', '.'] : ['.', '..', ...names]) : names
+        const pathOf = (n) => (n === '.' ? d : n === '..' ? parentOf(d) : join(d, n))
         if (label) out.push(o(label + ':'))
         if (flags.includes('l')) {
           out.push({ t: `total ${all.length * 4}`, k: 'dim' })
-          all.forEach((n) => out.push(o(longLine(fs, n === '.' ? d : n === '..' ? parentOf(d) : join(d, n), n))))
-        } else if (all.length) out.push(o(all.map((n) => (isDir(fs, join(d, n)) && !/^\.\.?$/.test(n) ? n + '/' : n)).join('   ')))
+          all.forEach((n) => out.push(longLine(fs, pathOf(n), n, flags)))
+        } else if (all.length) {
+          out.push(nameRow(all.map((n) => ({ t: n + (F && isDir(fs, pathOf(n)) && !/^\.\.?$/.test(n) ? '/' : ''), dir: isDir(fs, pathOf(n)) }))))
+        }
         if (flags.includes('R'))
           names
             .filter((n) => isDir(fs, join(d, n)))
@@ -251,7 +305,7 @@ export function run(line, state) {
             })
       }
       const plain = targets.filter((a) => exists(fs, resolve(cwd, a)) && !isDir(fs, resolve(cwd, a)))
-      if (plain.length && !flags.includes('l')) out.push(o(plain.join('   ')))
+      if (plain.length && !flags.includes('l')) out.push(o(plain.join('  ')))
       for (const a of targets) {
         const p = resolve(cwd, a)
         if (plain.includes(a) && !flags.includes('l')) continue
@@ -260,7 +314,7 @@ export function run(line, state) {
           continue
         }
         if (!exists(fs, p)) out.push(e(`ls: cannot access '${a}': No such file or directory`))
-        else if (!isDir(fs, p)) out.push(o(flags.includes('l') ? longLine(fs, p, a) : a))
+        else if (!isDir(fs, p)) out.push(flags.includes('l') ? longLine(fs, p, a, flags) : o(a))
         else listOne(p, flags.includes('R') ? (a === '.' ? '.' : a.replace(/\/$/, '')) : targets.length > 1 ? a : '')
       }
       return res(out)
@@ -299,7 +353,7 @@ export function run(line, state) {
       for (const a of args) {
         const p = resolve(cwd, a)
         if (!isDir(next, parentOf(p))) out.push(e(`touch: cannot touch '${a}': No such file or directory`))
-        else next = { ...next, [p]: { ...(next[p] ?? { text: '' }), time: stamp() } }
+        else next = { ...next, [p]: { ...(next[p] ?? { text: '' }), ...now() } }
       }
       return res(out, { fs: next })
     }
@@ -317,11 +371,11 @@ export function run(line, state) {
           const parts = p.split('/').filter(Boolean)
           parts.forEach((_, i) => {
             const sub = '/' + parts.slice(0, i + 1).join('/')
-            if (!exists(next, sub)) next = { ...next, [sub]: { dir: true, time: stamp() } }
+            if (!exists(next, sub)) next = { ...next, [sub]: { dir: true, ...now() } }
           })
         } else if (!isDir(next, parentOf(p)))
           out.push(e(`mkdir: cannot create directory '${a}': No such file or directory (add -p to create parent folders too)`))
-        else next = { ...next, [p]: { dir: true, time: stamp() } }
+        else next = { ...next, [p]: { dir: true, ...now() } }
       }
       return res(out, { fs: next })
     }
@@ -342,7 +396,7 @@ export function run(line, state) {
             break
           }
           if (children(next, p).length) {
-            out.push(e(`rmdir: failed to remove '${shortPath(p)}': Directory not empty`))
+            out.push(e(`rmdir: failed to remove '${p === resolve(cwd, a) ? a : shortPath(p)}': Directory not empty`))
             break
           }
           next = removeTree(next, p)
@@ -380,6 +434,8 @@ export function run(line, state) {
           out.push(e(`${cmd}: cannot create '${dest}': No such file or directory`))
           continue
         }
+        // -u: copy only when the source is newer than the copy already there (v = a simple version number).
+        if (cmd === 'cp' && flags.includes('u') && exists(next, target) && (next[sp].v ?? 0) <= (next[target].v ?? 0)) continue
         if (exists(next, target)) {
           if (flags.includes('n')) continue
           if (flags.includes('i')) {
@@ -390,6 +446,10 @@ export function run(line, state) {
         }
         next = copyTree(next, sp, target)
         if (cmd === 'mv') next = removeTree(next, sp)
+        if (flags.includes('v')) {
+          const shown = isDir(fs, dp) && target !== dp ? `${dest.replace(/\/$/, '')}/${baseName(sp)}` : dest
+          out.push(o(`${cmd === 'mv' ? 'renamed ' : ''}'${s}' -> '${shown}'`))
+        }
       }
       return res(out, { fs: next })
     }
@@ -415,14 +475,29 @@ export function run(line, state) {
           out.push({ t: `rm: remove '${a}'? n   (this practice terminal always answers n)`, k: 'dim' })
           continue
         }
+        if (flags.includes('v')) out.push(o(isDir(next, p) ? `removed directory '${a}'` : `removed '${a}'`))
         next = removeTree(next, p)
       }
       return res(out, { fs: next })
     }
+    case 'less': {
+      if (!args.length) return res([e('less: give it a file name, e.g. less /var/log/syslog')])
+      const p = resolve(cwd, args[0])
+      if (!exists(fs, p)) return res([e(`${args[0]}: No such file or directory`)])
+      if (isDir(fs, p)) return res([e(`${args[0]} is a directory`)])
+      const lines = (fs[p].text ?? '').split('\n').map((t) => o(t))
+      return res([...lines, { t: '(END)  less shows one screen at a time: Space = next page, q = quit. Here you see it all at once.', k: 'dim' }])
+    }
     case 'nano':
     case 'vim':
-    case 'vi':
-      return res([e(`${cmd} opens a full-screen editor. Try it in your real terminal, or in the editor trainer above.`)])
+    case 'vi': {
+      if (!args[0]) return res([e(`${cmd}: give it a file name, e.g. ${cmd} notes.txt`)])
+      const p = resolve(cwd, args[0])
+      if (isDir(fs, p)) return res([e(`${cmd}: ${args[0]} is a directory`)])
+      if (!isDir(fs, parentOf(p))) return res([e(`${cmd}: ${args[0]}: No such file or directory`)])
+      // The terminal opens the editor; when it closes, the saved text is written back.
+      return res([], { editor: { kind: cmd === 'nano' ? 'nano' : 'vim', path: p, name: args[0], text: exists(fs, p) ? (fs[p].text ?? '') : null } })
+    }
     case 'sudo':
       return res([e('sudo is switched off here. You’ll meet it in the permissions lecture.')])
     default:

@@ -22,17 +22,21 @@ export const goals = [
 
 // Top-bar links. Each id must match a <Section id="..."> in the lecture.
 export const chapters = [
+  { id: "warmup", label: "Warm-up" },
   { id: "basics", label: "Files & folders" },
   { id: "tree", label: "One tree" },
   { id: "fhs", label: "Key folders" },
   { id: "paths", label: "Paths" },
-  { id: "navigate", label: "Navigate" },
-  { id: "create", label: "Create files" },
-  { id: "editors", label: "nano & vim" },
-  { id: "folders", label: "Folders" },
+  { id: "commands", label: "Commands" },
+  { id: "operations", label: "File jobs" },
+  { id: "navigate", label: "Move around" },
+  { id: "look", label: "Look around" },
+  { id: "names", label: "Names" },
+  { id: "mkdir", label: "Create" },
+  { id: "editors", label: "Edit" },
+  { id: "wildcards", label: "Wildcards" },
   { id: "file-ops", label: "Copy · move · delete" },
-  { id: "names", label: "Names & wildcards" },
-  { id: "lab", label: "Practice lab" },
+  { id: "dev", label: "Real errors" },
 ];
 
 export const why = [

@@ -1,7 +1,7 @@
 // Everything a lecture needs, from one import:
-//   import { Section, Step, Reveal, Callout, Code, Figure, PauseBadge } from '../../design-system'
+//   import { Section, Step, Reveal, Callout, Code, Figure } from '../../design-system'
 //   import { Laptop, Cpu } from '../../design-system/illustrations'
-export { Reveal, Step, Section, Callout, Code, CopyButton, PauseBadge, Figure } from './primitives'
+export { Reveal, Step, Section, Callout, Code, CopyButton, Figure } from './primitives'
 export { WhyItMatters, Recap, Quiz } from './WrapUp'
 export { useStep, useGuided } from './guided'
 export { default as Illo } from './Illo'

@@ -46,6 +46,7 @@ export default function Lab() {
       id="lab"
       eyebrow="Part 12 · Practice lab"
       title="Build a project folder from scratch"
+      tone="alt"
       intro="Everything from today in one go. Work in the practice terminal (it starts in your home folder, ~) or in your real terminal. Use hints only if you’re stuck."
     >
       <Reveal>

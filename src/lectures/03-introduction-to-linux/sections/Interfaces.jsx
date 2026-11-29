@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useRef, useState } from 'react'
-import { Callout, PauseBadge, Section, Step } from '../../../design-system'
+import { Callout, Section, Step } from '../../../design-system'
 import { img } from '../images'
 
 /* ---------- GUI: three clicks and some typing ---------- */
@@ -211,7 +211,6 @@ export default function Interfaces() {
           <GuiPane />
           <CliPane />
         </div>
-        <PauseBadge>Pause the video and try both. Then type ls in the terminal.</PauseBadge>
       </Step>
 
       <Step n={4}>

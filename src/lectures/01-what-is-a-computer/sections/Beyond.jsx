@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useContext, useEffect, useRef, useState } from 'react'
-import { Callout, Illo, PauseBadge, Reveal, Section, useStep } from '../../../design-system'
+import { Callout, Illo, Reveal, Section, useStep } from '../../../design-system'
 import { StepContext } from '../../../design-system/guided'
 
 /* ================= 1 · A website runs the same IPOS cycle ================= */
@@ -500,7 +500,6 @@ export default function Beyond() {
         <Reveal>
           <Practice />
         </Reveal>
-        <PauseBadge>Pause the video, try it in your notebook, then press Show a worked example</PauseBadge>
       </Section>
     </>
   )

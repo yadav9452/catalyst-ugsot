@@ -168,10 +168,6 @@ export function CopyButton({ text }) {
   )
 }
 
-export function PauseBadge({ children = 'Pause the video and try it now' }) {
-  return <p className="pause-badge">⏸ {children}</p>
-}
-
 /** An illustration with a caption underneath. */
 export function Figure({ children, caption, className = '' }) {
   return (

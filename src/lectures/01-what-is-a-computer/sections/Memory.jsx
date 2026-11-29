@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useContext, useEffect, useState } from 'react'
-import { Callout, Illo, PauseBadge, Reveal, Section, Step, useStep } from '../../../design-system'
+import { Callout, Illo, Reveal, Section, Step, useStep } from '../../../design-system'
 import { StepContext } from '../../../design-system/guided'
 import { Cpu, Keyboard, Monitor, Ram } from '../../../design-system/illustrations'
 import { photos } from '../images'
@@ -389,7 +389,6 @@ export default function Memory() {
         <Reveal>
           <AddNumbers />
         </Reveal>
-        <PauseBadge>Pause the video and try it with your own numbers</PauseBadge>
       </Section>
     </>
   )

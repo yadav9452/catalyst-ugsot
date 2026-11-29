@@ -1,30 +1,38 @@
 import { motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { complete, HOME, makeFs, run, shortPath } from './permSim'
+import { complete, makeState, promptParts, run } from './permSim'
 
-const fresh = (welcome) => ({
-  cwd: HOME,
-  prev: HOME,
-  fs: makeFs(),
-  user: 'student',
-  umask: '0002',
+const fresh = (welcome, setup) => ({
+  ...makeState(setup),
   lines: welcome.map((t) => ({ t, k: 'dim' })),
   history: [],
   events: [],
 })
 
+/** The coloured Ubuntu prompt for an echoed command line. */
+function EchoPrompt({ p }) {
+  return (
+    <span className="l6-tw-prompt">
+      <span className="u">{p.user}</span>:<span className="d">{p.dir}</span>
+      {p.sign}
+    </span>
+  )
+}
+
 /**
- * A practice terminal with a checklist that ticks itself.
- * tasks: [{ label, hint, done: ({ fs, cwd, events }) => boolean }]
- * events: every command run so far, as { cmd, flags, args, cwdBefore, cwdAfter }.
+ * A practice terminal (pretend Ubuntu) with a checklist that ticks itself.
+ * tasks: [{ label, hint, done: (state) => boolean }]. state has fs, users, groups, user, sgroups, cwd, umask
+ *   and events: every command run so far, as { line, user, ok } (user = who ran it).
+ * setup(state): change the starting machine (add files, users, groups…).
  */
 export default function Terminal({
   tasks = [],
   welcome = ['Type help to see the commands. Tab completes names, ↑ repeats.'],
-  title = 'student@laptop: ~',
+  setup,
   label,
+  win = '🎉 All done!',
 }) {
-  const [st, setSt] = useState(() => fresh(welcome))
+  const [st, setSt] = useState(() => fresh(welcome, setup))
   const [input, setInput] = useState('')
   const [hist, setHist] = useState(-1)
   const [shown, setShown] = useState([])
@@ -38,32 +46,17 @@ export default function Terminal({
   function submit(e) {
     e.preventDefault()
     const line = input
-    const r = run(line, { ...st })
-    const words = line.trim().split(/\s+/)
-    const ev = {
-      cmd: words[0] ?? '',
-      flags: words
-        .filter((w) => /^-[a-zA-Z]+$/.test(w))
-        .join('')
-        .replace(/-/g, ''),
-      args: words.slice(1).filter((w) => !/^-[a-zA-Z]+$/.test(w)),
-      cwdBefore: st.cwd,
-      cwdAfter: r.cwd,
-      ok: !r.out.some((x) => x.k === 'err'),
-    }
-    const echo = { t: `${shortPath(st.cwd)}$ ${line}`, k: 'cmd' }
+    const r = run(line, st)
+    const echo = { k: 'cmd', p: promptParts(st), t: line }
+    const ev = { line: line.trim(), user: st.user, ok: !r.out.some((x) => x.k === 'err') }
     const next = {
-      ...st,
-      cwd: r.cwd,
-      prev: r.prev ?? st.prev,
-      fs: r.fs,
-      umask: r.umask ?? st.umask,
+      ...r.state,
       lines: r.clear ? [] : [...st.lines, echo, ...r.out].slice(-200),
       history: line.trim() ? [...st.history, line] : st.history,
       events: line.trim() ? [...st.events, ev] : st.events,
     }
-    // Ticks stay ticked, even if a later step changes the files again.
-    next.ticked = tasks.map((t, i) => st.ticked?.[i] || t.done(next))
+    // Ticks stay ticked, even if a later step changes things again.
+    next.ticked = tasks.map((t, i) => st.ticked?.[i] || !!t.done(next))
     setSt(next)
     setInput('')
     setHist(-1)
@@ -96,6 +89,7 @@ export default function Terminal({
     }
   }
 
+  const p = promptParts(st)
   const done = tasks.map((_, i) => !!st.ticked?.[i])
   const count = done.filter(Boolean).length
 
@@ -108,26 +102,35 @@ export default function Terminal({
             <i />
             <i />
           </span>
-          <span>{title.replace('~', shortPath(st.cwd))}</span>
+          <span>
+            {p.user}: {p.dir}
+          </span>
           <button
             type="button"
             className="l6-tty-reset"
             onClick={(e) => {
               e.stopPropagation()
-              setSt(fresh(welcome))
+              setSt(fresh(welcome, setup))
+              setShown([])
             }}
           >
             ↺ Reset
           </button>
         </div>
         <div className="l6-tty-body" ref={body} aria-live="polite">
-          {st.lines.map((l, i) => (
-            <p key={i} className={`l6k-${l.k}`}>
-              {l.t || ' '}
-            </p>
-          ))}
+          {st.lines.map((l, i) =>
+            l.k === 'cmd' ? (
+              <p key={i} className="l6k-cmd">
+                <EchoPrompt p={l.p} /> {l.t}
+              </p>
+            ) : (
+              <p key={i} className={`l6k-${l.k}`}>
+                {l.t || ' '}
+              </p>
+            ),
+          )}
           <form className="l6-tty-input" onSubmit={submit}>
-            <span className="l6-p">{shortPath(st.cwd)}$</span>
+            <EchoPrompt p={p} />
             <input
               ref={field}
               value={input}
@@ -179,7 +182,7 @@ export default function Terminal({
           </ol>
           {count === tasks.length && (
             <motion.p className="l6-tasks-win" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-              🎉 All done. You’re in control of your files!
+              {win}
             </motion.p>
           )}
         </div>

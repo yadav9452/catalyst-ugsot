@@ -1,7 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { Callout, Reveal, Section, Step } from '../../../design-system'
-import { img } from '../images'
+import { Reveal, Section } from '../../../design-system'
 
 // If Linux were a city… each folder is a well-known place.
 const places = [
@@ -140,14 +139,6 @@ function City() {
   )
 }
 
-const progs = [
-  ['/bin', 'Essential commands for everyone', 'ls, cp, mv'],
-  ['/sbin', 'System admin tools, mainly for root', 'reboot, fdisk'],
-  ['/usr/bin', 'Everyday user programs and utilities', 'git, node, python3'],
-  ['/usr/sbin', 'Admin programs not needed to start the system', 'nginx, sshd'],
-  ['/usr/local/bin', 'Software you installed yourself', 'tools you compiled or downloaded'],
-]
-
 export default function Fhs() {
   return (
     <>
@@ -156,51 +147,10 @@ export default function Fhs() {
         eyebrow="Part 3 · The key folders"
         title="If Linux is a city, these are its landmarks"
         intro="Almost every Linux machine has the same folders, because they follow the Filesystem Hierarchy Standard (FHS). Learn them once, use them everywhere. Click a building."
-        steps={2}
       >
         <Reveal>
           <City />
         </Reveal>
-        <Step n={1}>
-          <h3 className="sub">Where do programs live?</h3>
-          <div className="l5-table-wrap">
-            <table className="l5-table">
-              <thead>
-                <tr>
-                  <th>Folder</th>
-                  <th>What’s inside</th>
-                  <th>Examples</th>
-                </tr>
-              </thead>
-              <tbody>
-                {progs.map(([a, b, c]) => (
-                  <tr key={a}>
-                    <td>
-                      <code>{a}</code>
-                    </td>
-                    <td>{b}</td>
-                    <td className="l5-muted">{c}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Step>
-        <Step n={2}>
-          <div className="l5-fhs-sum">
-            <figure className="l5-fhs-fig">
-              <img src={img['fhs-map']} alt="Map of the Linux file system: / with /etc, /var, /home, /usr and /tmp underneath" />
-            </figure>
-            <div>
-              <h3>Everything is a file</h3>
-              <p>
-                A big Linux idea: disks (<code>/dev/sda</code>), kernel information (<code>/proc/cpuinfo</code>) and settings (<code>/etc/hosts</code>) all show
-                up as files. So the same few commands (<code>ls</code>, <code>cat</code>) work on all of them.
-              </p>
-            </div>
-          </div>
-        </Step>
-        <Callout>Deploying a website means knowing these folders: code in /home or /var/www, config in /etc, logs in /var/log.</Callout>
       </Section>
     </>
   )

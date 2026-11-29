@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { Callout, Reveal, Section, Step } from '../../../design-system'
-import { img } from '../images'
+import TermWin, { Prompt } from './TermWin'
 
 /* ---------- ls -l anatomy: click a part of the line ---------- */
 
@@ -9,8 +9,8 @@ const parts = [
   ['-', 'type', 'File type. - is a regular file, d a directory, l a link (a shortcut to another file).'],
   ['rw-r--r--', 'perms', 'The nine permission letters: three for the user (owner), three for the group, three for others.'],
   ['1', 'links', 'Number of links. You can ignore it for now.'],
-  ['ubuntu', 'owner', 'The owner: the user this file belongs to.'],
-  ['ubuntu', 'group', 'The group this file belongs to. (Often a group with the same name as the user.)'],
+  ['student', 'owner', 'The owner: the user this file belongs to.'],
+  ['student', 'group', 'The group this file belongs to. (Often a group with the same name as the user.)'],
   ['0', 'size', 'Size in bytes. This file is empty.'],
   ['Feb 19 18:17', 'date', 'When the file was last changed.'],
   ['notes.txt', 'name', 'The file name.'],
@@ -21,7 +21,9 @@ function Anatomy() {
   return (
     <div className="l6-anat">
       <div className="l6-anat-line" role="group" aria-label="Parts of one ls -l line">
-        <span className="l6-prompt">$ ls -l notes.txt</span>
+        <span className="l6-anat-cmd">
+          <Prompt /> ls -l notes.txt
+        </span>
         <div>
           {parts.map(([t, k], i) => (
             <button key={k} type="button" className={`l6-anat-part l6a-${k} ${on === i ? 'is-on' : ''}`} onClick={() => setOn(i)} aria-pressed={on === i}>
@@ -39,10 +41,13 @@ function Anatomy() {
   )
 }
 
+// Book Table 9-1. c and b are rare: you'll only meet them in /dev.
 const types = [
   ['-', 'Regular file', 'notes.txt, photo.png, deploy.sh', '📄'],
   ['d', 'Directory', 'Documents/, site/, /etc', '📁'],
   ['l', 'Link', 'A shortcut that points to another file', '🔗'],
+  ['c', 'Character device', 'Hardware that sends data one character at a time: a terminal, a keyboard', '⌨️'],
+  ['b', 'Block device', 'Hardware that stores data in blocks: a hard disk or SSD', '💽'],
 ]
 
 /* ---------- r, w, x for a file vs a folder ---------- */
@@ -161,7 +166,7 @@ function DeleteLab() {
 /* ---------- Who am I to this file? ---------- */
 
 const visitors = [
-  { k: 'ubuntu', icon: '🧑‍💻', groups: ['ubuntu', 'devs'] },
+  { k: 'student', icon: '🧑‍💻', groups: ['student', 'devs'] },
   { k: 'demo', icon: '👩‍🔧', groups: ['demo', 'devs'] },
   { k: 'guest', icon: '🧳', groups: ['guest'] },
 ]
@@ -169,18 +174,18 @@ const visitors = [
 function WhoAmI() {
   const [v, setV] = useState(visitors[0])
   const [fileGroup, setFileGroup] = useState('devs')
-  const cls = v.k === 'ubuntu' ? 'u' : v.groups.includes(fileGroup) ? 'g' : 'o'
+  const cls = v.k === 'student' ? 'u' : v.groups.includes(fileGroup) ? 'g' : 'o'
   const str = 'rw-r-----'
   const set = { u: str.slice(0, 3), g: str.slice(3, 6), o: str.slice(6) }[cls]
   return (
     <div className="l6-who">
       <div className="l6-who-file">
         <code>
-          -rw-r----- 1 ubuntu{' '}
+          -rw-r----- 1 student{' '}
           <button
             type="button"
             className="l6-who-grp"
-            onClick={() => setFileGroup(fileGroup === 'devs' ? 'ubuntu' : 'devs')}
+            onClick={() => setFileGroup(fileGroup === 'devs' ? 'student' : 'devs')}
             title="Click to change the file’s group"
           >
             {fileGroup}
@@ -199,7 +204,7 @@ function WhoAmI() {
       </div>
       <ol className="l6-who-steps">
         {[
-          ['u', `Is ${v.k} the owner (ubuntu)?`],
+          ['u', `Is ${v.k} the owner (student)?`],
           ['g', `Is ${v.k} in the file’s group (${fileGroup})?`],
           ['o', 'Then they count as others.'],
         ].map(([c, q], k) => {
@@ -231,23 +236,34 @@ export default function Rwx() {
     <>
       <Section
         id="see"
-        eyebrow="Part 2 · Seeing permissions"
+        eyebrow="Part 2 · Reading ls -l"
         title="ls -l shows who may do what"
         intro="Run ls -l and every line starts with a ten-character code. Click each part of the line below."
         steps={2}
       >
+        <p className="l6-main">Tap each part of an ls -l line to see what it means.</p>
         <div className="l6-two">
           <Reveal>
             <Anatomy />
           </Reveal>
-          <Reveal delay={0.1} className="l6-shot">
-            <img src={img['ls-l']} alt="Terminal output of ls -l listing six files, all -rw-rw-r-- and owned by ubuntu" />
-            <p className="small">Real output from the deck: every file shows its permissions first.</p>
+          <Reveal delay={0.1}>
+            <TermWin
+              lines={[
+                '$ ls -l',
+                'total 16',
+                '-rw-rw-r-- 1 student student   18 Nov 29 10:00 .env',
+                '-rwxrwxr-x 1 student student   52 Nov 29 10:00 deploy.sh',
+                '-rw-rw-r-- 1 student student    0 Nov 29 10:00 notes.txt',
+                '-rw-rw-r-- 1 student student    9 Nov 29 10:00 report.txt',
+                'drwxrwxr-x 2 student student 4096 Nov 29 10:00 site',
+              ]}
+            />
+            <p className="small">A whole folder: every line starts with its ten-character code.</p>
           </Reveal>
         </div>
         <Step n={1}>
-          <h3 className="sub">The very first character: what kind of thing is it?</h3>
-          <div className="card-grid three">
+          <p className="l6-main">The very first character tells you what kind of thing it is.</p>
+          <div className="l6-types">
             {types.map(([c, t, e, i]) => (
               <div key={c} className="card l6-type">
                 <span className="l6-type-char">{c}</span>
@@ -258,38 +274,62 @@ export default function Rwx() {
               </div>
             ))}
           </div>
+          <TermWin
+            compact
+            className="l6-types-term"
+            lines={[
+              '$ ls -l /dev/sda /dev/tty /usr/bin/python3',
+              'brw-rw---- 1 root disk 8, 0 Nov 29 10:00 /dev/sda',
+              'crw-rw-rw- 1 root tty  5, 0 Nov 29 10:00 /dev/tty',
+              'lrwxrwxrwx 1 root root   10 Nov 29 10:00 /usr/bin/python3 -> python3.12',
+            ]}
+          />
+          <p className="small">Look at the first letter of each line: b, c and l. Most days you’ll only see - and d.</p>
         </Step>
         <Step n={2}>
-          <figure className="l6-strip">
-            <img src={img['perm-string']} alt="The string - rw- r-- r-- labelled file type, user, group, other" />
-          </figure>
+          <p className="l6-main">So the ten characters split into four parts: type, user, group, others.</p>
+          <div className="l6-strip2" role="img" aria-label="- is the file type, rw- is the user, r-- is the group, r-- is others">
+            {[
+              ['-', 'type', 'l6c-t'],
+              ['rw-', 'user (owner)', 'l6c-u'],
+              ['r--', 'group', 'l6c-g'],
+              ['r--', 'others', 'l6c-o'],
+            ].map(([t, l, c]) => (
+              <span key={l} className={`l6-strip2-part ${c}`}>
+                <code>{t}</code>
+                <small>{l}</small>
+              </span>
+            ))}
+          </div>
         </Step>
       </Section>
 
       <Section
         id="rwx"
-        eyebrow="Only three permissions"
+        eyebrow="Part 2 · r, w and x"
         title="r, w and x: same letters, two meanings"
         intro="For a file they’re about its contents. For a folder they’re about the list of names inside it."
         tone="alt"
         steps={1}
       >
+        <p className="l6-main">Switch between a file and a folder: the same three letters mean different things.</p>
         <Reveal>
           <FileVsFolder />
         </Reveal>
         <Step n={1}>
-          <h3 className="sub">Surprise: who decides if you can delete a file?</h3>
+          <p className="l6-main">Surprise: try to delete a file. The folder’s w decides, not the file’s.</p>
           <DeleteLab />
         </Step>
       </Section>
 
       <Section
         id="classes"
-        eyebrow="Part 3 · Ownership"
+        eyebrow="Part 2 · Owner, group, others"
         title="Every file has an owner and a group"
         intro="Permissions are written for three classes of people: the user who owns the file, its group, and everyone else."
         steps={1}
       >
+        <p className="l6-main">Every file has three classes of people: its owner, its group and everyone else.</p>
         <div className="card-grid three">
           {[
             ['u', '🧑‍💻', 'User (owner)', 'Usually whoever created the file. Only the owner (or root) can change its permissions.'],
@@ -308,7 +348,7 @@ export default function Rwx() {
           ))}
         </div>
         <Step n={1}>
-          <h3 className="sub">Who am I to this file? Linux asks three questions, in order</h3>
+          <p className="l6-main">Pick a person: Linux asks three questions, in order, to find which letters apply to them.</p>
           <WhoAmI />
         </Step>
         <Callout label="Remember">

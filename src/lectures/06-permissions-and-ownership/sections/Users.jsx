@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { Callout, OsKeys, Reveal, Section, Step } from '../../../design-system'
-import { img } from '../images'
+import TermWin, { Cmd, Out } from './TermWin'
 
 /* ---------- Ask Linux who you are ---------- */
 
@@ -44,32 +44,24 @@ function Probe() {
           </button>
         ))}
       </div>
-      <div className="l6-tty is-static">
-        <div className="l6-tty-bar">
-          <span className="l6-dots" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          <span>demo@server: ~</span>
-        </div>
+      <TermWin user="demo" className="l6-probe-term">
         <AnimatePresence mode="wait">
-          <motion.div key={i} className="l6-tty-body is-static" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <p className="l6k-cmd">$ {p.cmd}</p>
+          <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <Cmd user="demo">{p.cmd}</Cmd>
             {p.out.map((l) => (
-              <p key={l} className="l6k-out">
+              <Out key={l}>
                 {l.split(p.mark).map((part, k, arr) => (
                   <span key={k}>
                     {part}
                     {k < arr.length - 1 && <mark className="l6-mark">{p.mark}</mark>}
                   </span>
                 ))}
-              </p>
+              </Out>
             ))}
-            <p className="l6k-dim"># {p.note}</p>
+            <Out kind="dim"># {p.note}</Out>
           </motion.div>
         </AnimatePresence>
-      </div>
+      </TermWin>
     </div>
   )
 }
@@ -90,7 +82,8 @@ function PasswdLine() {
   const [on, setOn] = useState(0)
   return (
     <div className="l6-pw">
-      <p className="l6-prompt">$ grep demo /etc/passwd</p>
+      <TermWin compact lines={['$ grep demo /etc/passwd', 'demo:x:1001:1001::/home/demo:/bin/sh']} />
+      <p className="small">Tap each part of the line:</p>
       <div className="l6-pw-line" role="group" aria-label="Fields of one /etc/passwd line">
         {fields.map(([t], i) => (
           <span key={i} className="l6-pw-cell">
@@ -211,64 +204,130 @@ export default function Users() {
     <>
       <Section
         id="users"
-        eyebrow="Part 5 · Users"
-        title="A user is an identity in Linux"
-        intro="Every login, every running program and every file belongs to some user. Each user has a username, a UID, a primary group (GID), a home folder, a shell and a password."
+        eyebrow="Part 1 · Who are you?"
+        title="Permissions are about who. So: who are you?"
+        intro="Every login, every running program and every file belongs to a user. Linux checks who you are before it lets you do anything. Ask it."
         steps={2}
       >
+        <p className="l6-main">Run each command to see what Linux knows about you.</p>
         <div className="l6-two l6-two-top">
-          <Reveal className="l6-user-fig">
-            <img src={img.user} alt="" />
-            <ul>
-              <li>Log in</li>
-              <li>Run commands</li>
-              <li>Own and access files</li>
-            </ul>
+          <Reveal className="l6-user-cards">
+            {[
+              ['🔑', 'Log in', 'You type a username and password'],
+              ['▶️', 'Run commands', 'Every command runs as some user'],
+              ['📁', 'Own files', 'Every file belongs to a user'],
+            ].map(([i, t, d]) => (
+              <div key={t} className="l6-user-card">
+                <span aria-hidden="true">{i}</span>
+                <div>
+                  <strong>{t}</strong>
+                  <small>{d}</small>
+                </div>
+              </div>
+            ))}
           </Reveal>
           <Reveal delay={0.1}>
             <Probe />
           </Reveal>
         </div>
         <Step n={1}>
-          <h3 className="sub">Where is all this stored? /etc/passwd</h3>
+          <p className="l6-main">Where is all this stored? Tap each part of one line from /etc/passwd.</p>
           <PasswdLine />
         </Step>
         <Step n={2}>
+          <p className="l6-main">On a Mac the same commands work, with one difference.</p>
           <Callout label="Mac users">
             /etc/passwd exists on macOS but doesn’t list your own account (macOS keeps users elsewhere). whoami, id and groups work the same.
           </Callout>
         </Step>
       </Section>
 
-      <Section id="types" eyebrow="Types of users" title="root, system users and regular users" intro="The UID tells you what kind of user it is." tone="alt">
-        <div className="l6-two">
-          <Reveal className="l6-shot">
-            <img
-              src={img['user-types']}
-              alt="Three cards: Root user with complete control, system users for specific applications, regular users with limited permissions"
-            />
-          </Reveal>
+      <Section
+        id="types"
+        eyebrow="Part 1 · Users and groups"
+        title="root, system users and regular users"
+        intro="The UID tells you what kind of user it is. Tap a number."
+        tone="alt"
+        steps={1}
+      >
+        <p className="l6-main">Tap a UID to see which kind of user it belongs to.</p>
+        <div className="l6-two l6-two-top">
+          <div className="l6-utypes">
+            {[
+              ['👑', 'root', 'UID 0', 'The administrator. Can do anything, even break the system.'],
+              ['⚙️', 'System users', 'UID 1–999', 'Not people: they run services, like www-data for a web server.'],
+              ['🧑‍💻', 'Regular users', 'UID 1000+', 'Real people like you, with limited power.'],
+            ].map(([i, t, n, d], k) => (
+              <Reveal key={t} delay={k * 0.06} className="l6-utype">
+                <span aria-hidden="true">{i}</span>
+                <div>
+                  <strong>
+                    {t} <code>{n}</code>
+                  </strong>
+                  <small>{d}</small>
+                </div>
+              </Reveal>
+            ))}
+          </div>
           <Reveal delay={0.1}>
             <UidRuler />
           </Reveal>
         </div>
-      </Section>
-
-      <Section
-        id="sudo"
-        eyebrow="Borrowing admin power"
-        title="sudo: superuser do"
-        intro="Creating users, changing owners and installing software need root. sudo runs one command as root, after checking it’s really you."
-        steps={1}
-      >
-        <Reveal>
-          <SudoFlow />
-        </Reveal>
         <Step n={1}>
-          <OsKeys rows={sudoRows} title="sudo on your computer" />
+          <p className="l6-main">Every user also belongs to groups: exactly one primary group, and any number of secondary ones.</p>
+          <p className="l6-lead">A group is a team of users. Linux can give a whole team access to a file at once.</p>
+          <div className="card-grid two">
+            <div className="card">
+              <span className="card-icon" aria-hidden="true">
+                🏠
+              </span>
+              <h4>Primary group (exactly one)</h4>
+              <p>Made together with the user, usually with the same name (student → group student). New files you create belong to it.</p>
+            </div>
+            <div className="card">
+              <span className="card-icon" aria-hidden="true">
+                🎟
+              </span>
+              <h4>Secondary groups (any number)</h4>
+              <p>Extra memberships that give extra access, like sudo (admin power) or a project team. See yours with groups.</p>
+            </div>
+          </div>
         </Step>
-        <Callout label="Good habit">Use sudo only when a command needs it. Root can delete or break anything, and there is no undo.</Callout>
       </Section>
     </>
+  )
+}
+
+export function SudoPart() {
+  return (
+    <Section
+      id="sudo"
+      eyebrow="Part 6 · sudo"
+      title="sudo: superuser do"
+      intro="Creating users, changing owners and installing software need root. sudo runs one command as root, after checking it’s really you."
+      steps={2}
+    >
+      <p className="l6-main">Step through what happens when you type sudo, with and without the sudo group.</p>
+      <Reveal>
+        <SudoFlow />
+      </Reveal>
+      <Step n={1}>
+        <p className="l6-main">sudo on Windows (Ubuntu on WSL) and on Mac.</p>
+        <OsKeys rows={sudoRows} title="sudo on your computer" />
+      </Step>
+      <Step n={2}>
+        <p className="l6-main">sudo -l shows what you are allowed to run as root.</p>
+        <div className="l6-two">
+        <TermWin
+          lines={['$ sudo -l', '[sudo] password for student:', 'User student may run the following commands on laptop:', '    (ALL : ALL) ALL']}
+        />
+        <p className="l6-lead">
+          <code>sudo -l</code> lists what you may run with sudo. <code>(ALL : ALL) ALL</code> means: any command, as any user. That’s what being in the sudo group
+          gives you.
+        </p>
+              </div>
+</Step>
+      <Callout label="Good habit">Use sudo only when a command needs it. Root can delete or break anything, and there is no undo.</Callout>
+    </Section>
   )
 }

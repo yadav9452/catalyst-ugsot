@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { Callout, PauseBadge, Reveal, Section, Step } from '../../../design-system'
+import { Callout, Reveal, Section, Step } from '../../../design-system'
 import { DevicePic } from './devices'
 
 /* ---------- Input ---------- */
@@ -254,7 +254,6 @@ export default function InputOutput() {
         tone="red"
       >
         <IoChallenge />
-        <PauseBadge>Pause the video and answer each one before you check</PauseBadge>
       </Section>
 
       <Section

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { Callout, Code, PauseBadge, Reveal, Section, Step } from '../../../design-system'
+import { Callout, Code, Reveal, Section, Step } from '../../../design-system'
 import { logo } from '../images'
 
 const nots = [
@@ -199,7 +199,6 @@ export default function Instructions() {
         <Reveal>
           <StepOrder />
         </Reveal>
-        <PauseBadge>Pause the video and try a wrong order before you continue</PauseBadge>
       </Section>
 
       <Section

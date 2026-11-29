@@ -1,4 +1,4 @@
-import { Callout, PauseBadge, Reveal, Section } from '../../../design-system'
+import { Callout, Reveal, Section } from '../../../design-system'
 import { upgradable } from './aptSim'
 import Terminal from './Terminal'
 
@@ -25,7 +25,6 @@ export default function Practice() {
       intro="This terminal behaves like apt on a new Ubuntu system. Work through the list; it ticks itself. Try mistakes too: leave out sudo, or install before updating."
       tone="alt"
     >
-      <PauseBadge>Pause the video and do all eight tasks</PauseBadge>
       <Reveal>
         <Terminal
           tasks={tasks}

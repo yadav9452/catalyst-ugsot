@@ -29,7 +29,7 @@ Open the link it prints (usually http://localhost:5173).
 src/
 ├── course/curriculum.js        ← the course outline: units (with colours), lectures and projects
 ├── design-system/              ← shared building blocks every lecture uses
-│   ├── primitives.jsx          ← Section, Step, Reveal, Callout, Code, Figure, PauseBadge
+│   ├── primitives.jsx          ← Section, Step, Reveal, Callout, Code, Figure
 │   ├── illustrations.jsx       ← 40 SVG drawings (devices, CPU, RAM, server, browser…)
 │   ├── guided.js               ← guided mode: instructor-controlled reveals
 │   ├── LectureLayout.jsx       ← page frame: header, hero, wrap-up, quiz, "up next"
@@ -66,7 +66,7 @@ src/
 4. Build the sections in `Lecture.jsx`, using the shared pieces:
 
    ```jsx
-   import { Section, Step, Callout, Code, Figure, PauseBadge } from '../../design-system'
+   import { Section, Step, Callout, Code, Figure } from '../../design-system'
    import { Laptop, Cpu } from '../../design-system/illustrations'
    ```
 
