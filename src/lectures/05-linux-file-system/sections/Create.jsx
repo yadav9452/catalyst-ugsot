@@ -195,7 +195,7 @@ export default function Create() {
         eyebrow="Part 8 · Now the files"
         title="Three ways to make a file"
         intro="Each one has its own job. Then we’ll look at the one trap that catches everybody: > versus >>."
-        steps={3}
+        steps={4}
       >
         <div className="l5-ways">
           {ways.map(([c, d, lines], i) => (
@@ -248,20 +248,14 @@ export default function Create() {
             </div>
           </div>
         </Step>
-      </Section>
-      <Section
-        id="redirect"
-        eyebrow="Part 8 · Try it"
-        title="> vs >>: watch the file"
-        intro="Click the commands in order: Version 1, Version 2, then Version 3. Watch what survives."
-        tone="alt"
-      >
-        <Reveal>
+        <Step n={4}>
+          <h3 className="sub">&gt; vs &gt;&gt;: watch the file</h3>
+          <p>Click the commands in order: Version 1, Version 2, then Version 3. Watch what survives.</p>
           <RedirectLab />
-        </Reveal>
-        <Callout>
-          Logs are written with append (&gt;&gt;) so nothing is lost. One wrong &gt; in a script can wipe a file, so double-check before you press Enter.
-        </Callout>
+          <Callout>
+            Logs are written with append (&gt;&gt;) so nothing is lost. One wrong &gt; in a script can wipe a file, so double-check before you press Enter.
+          </Callout>
+        </Step>
       </Section>
     </>
   )

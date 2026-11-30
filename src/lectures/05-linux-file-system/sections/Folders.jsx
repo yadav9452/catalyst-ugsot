@@ -8,9 +8,9 @@ import TermWin, { Cmd, Out } from './TermWin'
 
 const tries = [
   { c: 'mkdir newdir', note: 'One new folder.' },
-  { c: 'mkdir AI_Project/src', note: 'Fails if AI_Project doesn’t exist yet.' },
-  { c: 'mkdir AI_Project', note: 'Step by step: the parent first…' },
-  { c: 'mkdir AI_Project/src AI_Project/docs AI_Project/logs', note: '…then the folders inside it.' },
+  { c: 'mkdir ai-project/src', note: 'Fails if ai-project doesn’t exist yet.' },
+  { c: 'mkdir ai-project', note: 'Step by step: the parent first…' },
+  { c: 'mkdir ai-project/src ai-project/docs ai-project/logs', note: '…then the folders inside it.' },
   { c: 'mkdir -p web/css/themes', note: '-p creates every missing folder on the way, in one go.' },
   { c: 'mkdir -p project/{src,docs,tests}', note: 'Bonus: {a,b,c} expands to three paths before mkdir runs.' },
 ]

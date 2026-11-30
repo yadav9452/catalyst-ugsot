@@ -79,12 +79,12 @@ export const quiz = [
     why: "Every path starts at /. /root is just one folder inside it: the home folder of the root (admin) user.",
   },
   {
-    q: "You are in /home/jason. Which is the relative path to /home/jason/scripts/run.sh?",
+    q: "You are in /home/student. Which is the relative path to /home/student/scripts/run.sh?",
     options: [
       "/scripts/run.sh",
       "scripts/run.sh",
       "../scripts/run.sh",
-      "~/home/jason/scripts/run.sh",
+      "~/home/student/scripts/run.sh",
     ],
     a: 1,
     why: "A relative path starts from where you are and never begins with /. scripts/run.sh (or ./scripts/run.sh) is right.",
@@ -96,12 +96,12 @@ export const quiz = [
     why: '> empties the file first every time, so only the last "hi" is left. Use >> to append.',
   },
   {
-    q: "Which command creates AI_Project/src even if AI_Project doesn’t exist yet?",
+    q: "Which command creates ai-project/src even if ai-project doesn’t exist yet?",
     options: [
-      "mkdir AI_Project/src",
-      "mkdir -r AI_Project/src",
-      "mkdir -p AI_Project/src",
-      "touch AI_Project/src",
+      "mkdir ai-project/src",
+      "mkdir -r ai-project/src",
+      "mkdir -p ai-project/src",
+      "touch ai-project/src",
     ],
     a: 2,
     why: "-p (parents) creates any missing folders on the way.",

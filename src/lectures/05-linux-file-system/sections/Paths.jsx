@@ -4,7 +4,7 @@ import { Reveal, Section, Step } from '../../../design-system'
 import { shortPath } from './fsSim'
 import TermWin, { Cmd, Out } from './TermWin'
 
-const HOME = '/home/jason'
+const HOME = '/home/student'
 
 // The little tree used by the path builder. Folders end without a dot; files have one.
 const tree = [
@@ -12,12 +12,12 @@ const tree = [
   '/bin',
   '/etc',
   '/home',
-  '/home/jason',
-  '/home/jason/notes.txt',
-  '/home/jason/scripts',
-  '/home/jason/scripts/myScripts.sh',
-  '/home/pat',
-  '/home/pat/todo.txt',
+  '/home/student',
+  '/home/student/notes.txt',
+  '/home/student/scripts',
+  '/home/student/scripts/myScripts.sh',
+  '/home/demo',
+  '/home/demo/todo.txt',
   '/tmp',
   '/var',
   '/var/log',
@@ -47,7 +47,7 @@ function relative(from, to) {
 
 function PathBuilder() {
   const [here, setHere] = useState('/home')
-  const [target, setTarget] = useState('/home/jason/scripts/myScripts.sh')
+  const [target, setTarget] = useState('/home/student/scripts/myScripts.sh')
   const [mode, setMode] = useState('target')
   const [msg, setMsg] = useState('')
 
@@ -121,7 +121,7 @@ function PathBuilder() {
         </div>
         {tilde && (
           <div className="l5-pb-row">
-            <p className="eyebrow">Using ~ (jason’s home)</p>
+            <p className="eyebrow">Using ~ (your home)</p>
             <code className="l5-pb-path tl">{tilde}</code>
           </div>
         )}
@@ -134,7 +134,7 @@ const anatomy = [
   ['/', 'root', 'Starts at the top'],
   ['home', 'folder', ''],
   ['/', 'separator', 'Slashes separate the steps'],
-  ['jason', 'folder', ''],
+  ['student', 'folder', ''],
   ['/', 'separator', ''],
   ['scripts', 'folder', ''],
   ['/', 'separator', ''],
@@ -352,13 +352,13 @@ export default function Paths() {
               <p className="eyebrow">Absolute path</p>
               <h3>Starts with /</h3>
               <p>A full address from the root, like a postal address. Works from anywhere.</p>
-              <code>/home/jason/scripts</code>
+              <code>/home/student/scripts</code>
             </div>
             <div className="l5-absrel-card rel">
               <p className="eyebrow">Relative path</p>
               <h3>Starts from where you are</h3>
               <p>Like “second door on the left”: only makes sense from your current spot. Never starts with /.</p>
-              <code>jason/scripts</code>
+              <code>student/scripts</code>
               <small className="l5-muted">(when you are standing in /home)</small>
             </div>
           </div>

@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { Callout, OsKeys, Reveal, Section, Step } from '../../../design-system'
 import { fileManagerKeys } from '../../../course/shortcuts'
+import { SYSLOG_LINES as logLines } from './fsSim'
 import TermWin, { Cmd, Out } from './TermWin'
 
 // Part 6 follows The Linux Command Line (William Shotts), chapter 3 “Exploring the System”.
@@ -59,7 +60,7 @@ function listing(items, f) {
   const name = ([n, dir]) => n + (dir && f.includes('F') ? '/' : '')
   if (!f.includes('l')) return [{ cols: xs.map((x) => ({ t: name(x), dir: x[1] })) }]
   return xs.map((x) => ({
-    t: `${x[1] ? 'drwxr-xr-x' : '-rw-r--r--'} 1 student student ${(f.includes('h') ? human(x[2]) : String(x[2])).padStart(f.includes('h') ? 4 : 7)} ${x[3]} `,
+    t: `${x[1] ? 'drwxr-xr-x 2' : '-rw-r--r-- 1'} student student ${(f.includes('h') ? human(x[2]) : String(x[2])).padStart(f.includes('h') ? 4 : 7)} ${x[3]} `,
     name: name(x),
     dir: x[1],
   }))
@@ -164,17 +165,6 @@ function LongLine() {
 
 /* ---------- 5. less: read a long file one screen at a time (Table 3-3) ---------- */
 
-const msgs = [
-  'systemd: Started Session 12 of user student.',
-  'CRON: (root) daily job started',
-  'nginx: GET /index.html 200',
-  'nginx: GET /style.css 200',
-  'kernel: usb 1-1: new USB device found',
-  'nginx: GET /about.html 200',
-  'nginx: error: /images/logo.png not found',
-  'systemd: Finished daily apt download.',
-]
-const logLines = Array.from({ length: 40 }, (_, i) => `Nov 27 ${String(9 + Math.floor(i / 6)).padStart(2, '0')}:${String((i * 7) % 60).padStart(2, '0')} laptop ${msgs[i % msgs.length]}`)
 const PAGE = 8
 const lastTop = logLines.length - PAGE
 
@@ -340,6 +330,23 @@ function Hidden() {
   )
 }
 
+/* A question with its answer hidden until you tap. */
+function QuickCheck() {
+  const [open, setOpen] = useState(false)
+  return (
+    <p className="l5-qc">
+      Which command shows .bashrc in your home folder?{' '}
+      {open ? (
+        <strong>ls -a. The -a means all.</strong>
+      ) : (
+        <button type="button" className="l5-hint-btn" onClick={() => setOpen(true)}>
+          Show the answer
+        </button>
+      )}
+    </p>
+  )
+}
+
 /* ---------- cat vs less ---------- */
 
 const viewers = [
@@ -405,8 +412,10 @@ export default function LookAround() {
           <Hidden />
         </Reveal>
         <Step n={1}>
-          <Callout label="Quick check">Which command shows .bashrc in your home folder? (Answer: ls -a. The -a means all.)</Callout>
-          <OsKeys title="Seeing hidden files outside the terminal" rows={fileManagerKeys} winLabel="Windows (File Explorer)" macLabel="Mac (Finder)" />
+          <Callout label="Quick check">
+            <QuickCheck />
+          </Callout>
+          <OsKeys title="Seeing hidden files outside the terminal" rows={fileManagerKeys.slice(0, 2)} winLabel="Windows (File Explorer)" macLabel="Mac (Finder)" />
         </Step>
       </Section>
     </>

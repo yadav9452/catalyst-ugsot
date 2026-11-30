@@ -481,9 +481,26 @@ function SameFamily() {
             <span>🐧 Linux</span>
           </span>
         </div>
-        <p className="l5-fam-say">
-          macOS and Linux are <strong>cousins</strong>: both come from the UNIX family. So most Linux commands also work in the Mac Terminal.
-        </p>
+        <div className="l5-fam-say">
+          <p>
+            macOS and Linux are both <strong>Unix-like</strong>: they copy the design of UNIX, an operating system from 1969. That’s why most Linux commands
+            also work in the Mac Terminal.
+          </p>
+          <ul className="l5-fam-terms">
+            <li>
+              <strong>POSIX</strong> A shared rulebook for how commands, files and paths work. Both follow it, so <code>ls</code>, <code>cd</code> and{' '}
+              <code>mkdir</code> behave the same.
+            </li>
+            <li>
+              <strong>Shell</strong> The program that reads what you type (Lecture 4). Ubuntu uses <code>bash</code>, a Mac uses <code>zsh</code>: different
+              shells, same basic commands.
+            </li>
+            <li>
+              <strong>Kernel</strong> The core that talks to the hardware. Linux has the Linux kernel; macOS has its own, called Darwin (remember{' '}
+              <code>uname</code>). That’s why some tools differ, like <code>apt</code>, which is Linux only.
+            </li>
+          </ul>
+        </div>
       </div>
       <p className="eyebrow l5-fam-pick">Tap a command to run it on both</p>
       <div className="l5-fam-btns" role="group" aria-label="Pick a command">

@@ -241,12 +241,6 @@
 .l5-three-card { background: #fff; border-radius: 24px; padding: 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
 @media (max-width: 800px) { .l5-three { grid-template-columns: minmax(0, 1fr); } }
 .l5-ls { display: grid; gap: 14px; }
-.l5-real { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; margin-top: 28px; }
-.l5-real figure { margin: 0; }
-.l5-real img { border-radius: 16px; box-shadow: var(--shadow); }
-.l5-real figcaption { font-size: 17px; color: var(--muted); margin-top: 8px; }
-.l5-real .callout { margin-top: 0; }
-@media (max-width: 800px) { .l5-real { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Create ---------- */
 .l5-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
@@ -291,7 +285,6 @@
 .l5-ed-steps li::before { content: counter(s); flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--rose); color: var(--red-dark); font-weight: 800; font-size: 16px; }
 .l5-ed-steps li.is-done { background: #e7f7ee; }
 .l5-ed-steps li.is-done::before { content: '✓'; background: #1f9d55; color: #fff; }
-.l5-ed-act { display: flex; flex-wrap: wrap; gap: 8px; }
 .l5-nano,
 .l5-vim { background: #0c1a2b; color: #e8eef6; border-radius: 16px; overflow: hidden; font-family: var(--mono); font-size: 18px; box-shadow: 0 18px 36px rgba(0, 0, 0, 0.2); min-height: 260px; display: flex; flex-direction: column; }
 .l5-nano-top { display: flex; justify-content: space-between; background: #d8dde6; color: #0c1a2b; padding: 4px 12px; font-size: 16px; }
@@ -326,7 +319,6 @@
 .l5-vim-pad button:hover { background: var(--ink); color: #fff; }
 .l5-vim-modes { display: grid; gap: 8px; font-size: 18px; }
 .l5-vim-modes p { display: flex; gap: 10px; align-items: center; }
-.l5-tryrow { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
 
 /* ---------- Folders ---------- */
 .l5-hidden { background: #fff; border-radius: 24px; padding: 22px; box-shadow: var(--shadow); display: grid; gap: 16px; }
@@ -347,11 +339,6 @@
 @media (max-width: 860px) { .l5-mk { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Copy, move, delete ---------- */
-.l5-syntax { display: grid; gap: 8px; }
-.l5-syntax-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 1.1fr); gap: 14px; align-items: center; background: #fff; border-radius: 14px; padding: 12px 16px; box-shadow: var(--shadow); transition: transform 0.2s; }
-.l5-syntax-row:hover { transform: translateX(6px); }
-.l5-syntax-row > code:first-child { font-weight: 800; color: var(--red-dark); }
-@media (max-width: 760px) { .l5-syntax-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 .l5-norm { margin-top: 28px; display: flex; gap: 18px; align-items: flex-start; background: var(--ink); color: #fff; border-radius: 24px; padding: 24px; }
 .l5-norm-icon { font-size: 48px; color: #ffd479; line-height: 1; }
 .l5-norm h3 { font-size: 29px; margin-bottom: 8px; }
@@ -389,7 +376,7 @@
 .l5-wild-warn { background: #fff7dd; border-radius: 12px; padding: 10px 14px; color: #7a5600; font-weight: 600; }
 
 /* Single-column grids: never let wide content (inputs, long code) push the page wider. */
-.l5-wild, .l5-check, .l5-hidden, .l5-ls, .l5-term, .l5-redir-ctl, .l5-redir-file, .l5-mk-right, .l5-mk-cmds, .l5-ed-side, .l5-pb-out, .l5-syntax { grid-template-columns: minmax(0, 1fr); }
+.l5-wild, .l5-check, .l5-hidden, .l5-ls, .l5-term, .l5-redir-ctl, .l5-redir-file, .l5-mk-right, .l5-mk-cmds, .l5-ed-side, .l5-pb-out { grid-template-columns: minmax(0, 1fr); }
 
 /* The site styles every <code> as a pink pill. Big or dark-background code here doesn't want that. */
 .l5-big, .l5-card3-face code, .l5-bld code, .l5-city-info h3 code, .l5-ext-file code, .l5-anat-path { background: none; padding: 0; }
@@ -470,14 +457,13 @@
 @media (max-width: 560px) { .l5-devext { padding: 16px; } .l5-devext-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Bigger text from Part 5 onwards (user request) ---------- */
-.l5 :is(#commands, #operations, #navigate, #look, #hidden, #names, #mkdir, #create, #redirect, #editors, #editors-try, #wildcards, #file-ops, #dev) .intro { font-size: 21px; }
-.l5 :is(#commands, #operations, #navigate, #look, #hidden, #names, #mkdir, #create, #redirect, #editors, #editors-try, #wildcards, #file-ops, #dev) { font-size: 20px; }
-.l5 :is(#commands, #operations, #navigate, #look, #hidden, #names, #mkdir, #create, #redirect, #editors, #editors-try, #wildcards, #file-ops, #dev) :is(.l5-chip) { font-size: 17px; }
-.l5 :is(#commands, #operations, #navigate, #look, #hidden, #names, #mkdir, #create, #redirect, #editors, #editors-try, #wildcards, #file-ops, #dev) :is(.l5-chip small) { font-size: 14px; }
-.l5 :is(#commands, #operations, #navigate, #look, #hidden, #names, #mkdir, #create, #redirect, #editors, #editors-try, #wildcards, #file-ops, #dev) :is(.l5-seg button) { font-size: 17px; }
+.l5 :is(#commands, #operations, #navigate, #look, #hidden, #names, #mkdir, #create, #editors, #editors-try, #wildcards, #file-ops, #dev) .intro { font-size: 21px; }
+.l5 :is(#commands, #operations, #navigate, #look, #hidden, #names, #mkdir, #create, #editors, #editors-try, #wildcards, #file-ops, #dev) { font-size: 20px; }
+.l5 :is(#commands, #operations, #navigate, #look, #hidden, #names, #mkdir, #create, #editors, #editors-try, #wildcards, #file-ops, #dev) :is(.l5-chip) { font-size: 17px; }
+.l5 :is(#commands, #operations, #navigate, #look, #hidden, #names, #mkdir, #create, #editors, #editors-try, #wildcards, #file-ops, #dev) :is(.l5-chip small) { font-size: 14px; }
+.l5 :is(#commands, #operations, #navigate, #look, #hidden, #names, #mkdir, #create, #editors, #editors-try, #wildcards, #file-ops, #dev) :is(.l5-seg button) { font-size: 17px; }
 
 /* ---------- Part 5 additions (from The Linux Command Line, ch. 2–3) ---------- */
-.l5-lead2 { font-size: 20px; margin: 0 0 14px; }
 /* Watch the prompt */
 .l5-pw { display: grid; gap: 16px; }
 .l5-pw-prompt { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2px; padding: 22px 24px 14px; background: #15151a; border-radius: 18px; font-family: var(--mono); font-size: 30px; font-weight: 700; color: #f1f1f3; overflow-x: auto; }
@@ -487,7 +473,6 @@
 .l5-pw-part.h { color: #9fd0ff; }
 .l5-pw-part.d { color: #ffd479; }
 .l5-pw-part.s { color: #f1f1f3; margin-left: 4px; }
-.l5-pw-at { color: #8c8c98; }
 .l5-pw-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 .l5-pw-btns .l5-cmdbtn { font-size: 18px; }
 .l5-pw-btns .l5-cmdbtn small { font-size: 14px; }
@@ -613,8 +598,6 @@
 .l5-pw-caption { margin: 0; font-size: 21px; }
 .l5-pw-caption strong { color: var(--red-dark); }
 .l5-pw-prompt.is-plain { padding-bottom: 14px; }
-.l5-pw-mini { color: #8c8c98; font-weight: 500; }
-.l5-pw-cursor { color: #f1f1f3; }
 .l5-ca-shape { margin: 0 0 16px; font-family: var(--mono); font-size: 26px; font-weight: 800; }
 .l5-ca-shape .k0 { color: #1f8a4c; }
 .l5-ca-shape .k1 { color: #b07800; }
@@ -772,7 +755,6 @@
 .l5-te-bar { margin: 0; display: flex; align-items: center; gap: 12px; padding: 9px 14px; background: #26262d; color: #b5b5c0; font-family: var(--mono); font-size: 15px; }
 .l5-te-body { padding: 14px 16px; font-family: var(--mono); font-size: 16px; line-height: 1.6; color: #f1f1f3; min-height: 250px; overflow-x: auto; }
 .l5-te-body p { margin: 0; white-space: pre; }
-.l5-te-p { color: #9fdca3; }
 .l5-te-main > p:first-child { color: #ffd479; font-weight: 700; }
 .l5-te-body mark { background: #1f4d33; color: #a7e8bf; border-radius: 4px; padding: 0 3px; font-weight: 700; }
 .l5-te-err { color: #ff8a92; }
@@ -791,9 +773,8 @@
 .l5-tw.is-compact .l5-dots i { width: 9px; height: 9px; }
 .l5-tw.is-compact .l5-tw-body { padding: 10px 12px; font-size: 15px; }
 .l5-tw-prompt { font-weight: 700; color: #f1f1f3; }
-.l5-tw-prompt .u, .l5-pw-mini { color: #8ae234; }
+.l5-tw-prompt .u { color: #8ae234; }
 .l5-tw-prompt .d { color: #729fcf; }
-.l5-pw-mini { font-weight: 700; }
 .l5-tw-out.is-out { color: #e6e6ea; }
 .l5-tw-out.is-err { color: #ff8a92; }
 .l5-tw-out.is-dim { color: #8c8c96; font-style: italic; }
@@ -822,8 +803,6 @@
 
 /* Where TermWin sits inside cards and labs */
 .l5-card-term { margin-top: auto; }
-.l5-tw-com { color: #8c8c96; font-style: italic; font-weight: 400; }
-.l5-trycode-term { flex: 1 1 340px; min-width: 0; }
 .l5-mk-term .l5-tw-body { min-height: 140px; }
 .l5-mk-term .l5-tw-body p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .l5-trap-term { margin: 4px 0 8px; }
@@ -844,8 +823,6 @@
 .l5-quick-btn:disabled { opacity: 0.45; }
 .l5-te-editor { padding: 12px; display: grid; gap: 10px; }
 .l5-te-editor .l5-nano, .l5-te-editor .l5-vim { min-height: 250px; }
-.l5-try-q { display: grid; gap: 6px; margin: 0 0 16px; }
-.l5-try-q p { margin: 0; font-size: 19px; }
 
 /* Practice in class: each question has a title, a short story, what you should see, and a hint */
 .l5-term.l5-term.has-tasks { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
@@ -898,3 +875,12 @@
 .l5-tw-bar .l5-tty-reset, .l5-tty-bar .l5-tty-reset { margin-left: auto; flex: none; font-family: var(--font); }
 .l5-tw.is-compact .l5-tty-reset { padding: 1px 8px; font-size: 12px; }
 .l5-vim-pad .l5-pad-reset { margin-left: auto; }
+.l5k-typed { color: #f1f1f3; }
+.l5-ctrl-d { flex: none; font-family: var(--font); }
+/* Part 4: the “Absolute path” / “Relative path” labels, twice the normal label size */
+.l5-absrel-card .eyebrow { font-size: 28px; line-height: 1.2; letter-spacing: 0.08em; margin-bottom: 10px; }
+@media (max-width: 600px) { .l5-absrel-card .eyebrow { font-size: 22px; } }
+/* Mac and Linux: the technical words, each with a plain meaning */
+.l5-fam-say p { margin: 0 0 10px; }
+.l5-fam-terms { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 17px; line-height: 1.45; }
+.l5-fam-terms strong { display: inline-block; min-width: 64px; margin-right: 6px; color: var(--red-dark); }

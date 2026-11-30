@@ -291,11 +291,11 @@ function WildIdea() {
       <div className="l5-wi-why">
         <p>
           <span>Without a wildcard</span>
-          <code>rm app.log error.log debug.log</code>
+          <code>cat app.log error.log debug.log</code>
         </p>
         <p>
           <span>With a wildcard</span>
-          <code>rm *.log</code>
+          <code>cat *.log</code>
         </p>
       </div>
       <div className="l5-wi-tabs" role="group" aria-label="Pick a wildcard">
@@ -376,7 +376,7 @@ export default function Names() {
         steps={1}
       >
         <div className="l5-rules">
-          {['Case-sensitive: File.txt ≠ file.txt', 'Avoid spaces', 'Join words with _ or -', 'Avoid > < | : & ; * ? and friends'].map((r, i) => (
+          {['Case-sensitive: File.txt ≠ file.txt', 'Prefer small letters: my-site, not My-Site', 'Avoid spaces', 'Join words with _ or -', 'Avoid > < | : & ; * ? and friends'].map((r, i) => (
             <Reveal key={r} className="l5-rule" delay={i * 0.08}>
               {r}
             </Reveal>

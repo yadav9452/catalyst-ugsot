@@ -5,6 +5,22 @@
  */
 export const HOME = '/home/student'
 
+// The system log, shared by the less trainer (Part 6) and every practice terminal, so they always match.
+const LOG_MSGS = [
+  'systemd: Started Session 12 of user student.',
+  'CRON: (root) daily job started',
+  'nginx: GET /index.html 200',
+  'nginx: GET /style.css 200',
+  'kernel: usb 1-1: new USB device found',
+  'nginx: GET /about.html 200',
+  'nginx: error: /images/logo.png not found',
+  'systemd: Finished daily apt download.',
+]
+export const SYSLOG_LINES = Array.from(
+  { length: 40 },
+  (_, i) => `Nov 27 ${String(9 + Math.floor(i / 6)).padStart(2, '0')}:${String((i * 7) % 60).padStart(2, '0')} laptop ${LOG_MSGS[i % LOG_MSGS.length]}`,
+)
+
 const dir = { dir: true }
 const file = (text = '') => ({ text })
 
@@ -41,14 +57,14 @@ export function makeFs() {
     '/var': dir,
     '/var/log': dir,
     '/var/log/auth.log': file('Nov 19 09:12 laptop sshd: Accepted password for student'),
-    '/var/log/syslog': file('Nov 19 09:10 laptop systemd: Started Daily apt download.\nNov 19 09:12 laptop kernel: usb 1-1: new device'),
+    '/var/log/syslog': file(SYSLOG_LINES.join('\n')),
     '/var/log/nginx': dir,
     '/var/log/nginx/access.log': file('GET /index.html 200'),
     '/var/tmp': dir,
   }
 }
 
-export const COMMANDS = ['cat', 'cd', 'clear', 'cp', 'echo', 'help', 'history', 'less', 'ls', 'mkdir', 'mv', 'nano', 'pwd', 'rm', 'rmdir', 'touch', 'tree', 'vim']
+export const COMMANDS = ['cat', 'cd', 'clear', 'cp', 'echo', 'file', 'help', 'history', 'less', 'ls', 'mkdir', 'mv', 'nano', 'pwd', 'rm', 'rmdir', 'touch', 'tree', 'vim']
 
 export const isDir = (fs, p) => !!fs[p]?.dir
 export const exists = (fs, p) => p in fs
@@ -181,7 +197,7 @@ function longLine(fs, p, name, flags = '') {
   const dir = !!node?.dir
   const sz = sizeOf(fs, p)
   const shownSize = flags.includes('h') ? human(sz).padStart(5) : String(sz).padStart(8)
-  const pre = `${dir ? 'drwxr-xr-x' : '-rw-r--r--'} 1 student student ${shownSize} ${node?.time ?? 'Nov 19 09:30'} `
+  const pre = `${dir ? 'drwxr-xr-x 2' : '-rw-r--r-- 1'} student student ${shownSize} ${node?.time ?? 'Nov 19 09:30'} `
   const nm = name + (dir && flags.includes('F') && !/^\.\.?$/.test(name) ? '/' : '')
   return { t: pre + nm, k: 'out', parts: [{ t: pre }, { t: nm, dir }] }
 }
@@ -209,6 +225,7 @@ function removeTree(fs, target) {
 const HELP = [
   'Commands that work here:',
   '  pwd  cd  ls [-l -a -h -t -S -r -F -R]  tree  cat  less  touch  echo "text" > file  echo "text" >> file',
+  '  cat > file (type lines, then Ctrl + D)  file name (what is inside?)',
   '  nano file  vim file  (they open right here)',
   '  mkdir [-p]  rmdir  cp [-r -i -n -u -v]  mv [-i -n -v]  rm [-r -i -v]  history  clear',
   'Wildcards (*, ?, [0-9]) and braces {a,b} work too.',
@@ -244,14 +261,18 @@ export function run(line, state) {
   // Commands whose output can be redirected into a file.
   if (redirect) {
     if (!redirect.target) return res([e('bash: syntax error: put a file name after ' + redirect.op)])
-    let text
-    if (cmd === 'echo') text = args.join(' ')
-    else if (cmd === 'cat' && args.length === 0)
-      return res([e('Typing into cat > file needs Ctrl + D, which this practice terminal skips. Use: echo "text" > file')])
-    else return res([e(`Redirecting ${cmd} is not supported here. Try: echo "text" > file`)])
     const p = resolve(cwd, redirect.target)
     if (isDir(fs, p)) return res([e(`bash: ${redirect.target}: Is a directory`)])
     if (!isDir(fs, parentOf(p))) return res([e(`bash: ${redirect.target}: No such file or directory`)])
+    let text
+    if (cmd === 'echo') text = args.join(' ')
+    // cat > file: the terminal now waits for lines until Ctrl + D, then writes them.
+    else if (cmd === 'cat' && args.length === 0) return res([], { catInput: { path: p, append: redirect.op === '>>' } })
+    else if (cmd === 'cat') {
+      const missing = args.find((a) => !exists(fs, resolve(cwd, a)) || isDir(fs, resolve(cwd, a)))
+      if (missing) return res([e(`cat: ${missing}: No such file or directory`)])
+      text = args.map((a) => fs[resolve(cwd, a)].text ?? '').join('\n')
+    } else return res([e(`Redirecting ${cmd} is not supported here. Try: echo "text" > file`)])
     const old = fs[p]?.text
     const body = redirect.op === '>>' && old ? old + '\n' + text : text
     return res([], { fs: { ...fs, [p]: { text: body, ...now() } } })
@@ -479,6 +500,23 @@ export function run(line, state) {
         next = removeTree(next, p)
       }
       return res(out, { fs: next })
+    }
+    case 'file': {
+      if (!args.length) return res([e('Usage: file FILE...   (try: file notes.txt)')])
+      const KIND = { png: 'PNG image data, 800 x 600, 8-bit/color RGBA', jpg: 'JPEG image data', jpeg: 'JPEG image data', pdf: 'PDF document, version 1.7', mp3: 'Audio file with ID3 version 2.4.0' }
+      return res(
+        args.map((a) => {
+          const p = resolve(cwd, a)
+          const n = fs[p]
+          if (!n) return o(`${a}: cannot open \`${a}' (No such file or directory)`)
+          if (n.dir) return o(`${a}: directory`)
+          const ext = a.split('.').pop().toLowerCase()
+          if (n.text === '(program)') return o(`${a}: ELF 64-bit LSB pie executable, x86-64 (a program)`)
+          if (KIND[ext] && !n.text) return o(`${a}: ${KIND[ext]}`)
+          if (!n.text) return o(`${a}: empty`)
+          return o(`${a}: ${[...n.text].some((ch) => ch.charCodeAt(0) > 127) ? 'Unicode text, UTF-8 text' : 'ASCII text'}`)
+        }),
+      )
     }
     case 'less': {
       if (!args.length) return res([e('less: give it a file name, e.g. less /var/log/syslog')])

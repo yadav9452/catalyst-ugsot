@@ -5,7 +5,7 @@ import { Reveal, Section } from '../../../design-system'
 // [what you typed, what you saw, why it happened, the fix]
 const cases = [
   ['$ cd My Projects', 'bash: cd: too many arguments', 'The space splits the name into two words: My and Projects.', 'cd "My Projects"  (better: name it my-projects)'],
-  ['$ cat app.log', 'cat: app.log: No such file or directory', 'The file exists, but not in the folder you are standing in.', 'pwd, then ls, or use the full path: cat ~/AI_Project/logs/app.log'],
+  ['$ cat app.log', 'cat: app.log: No such file or directory', 'The file exists, but not in the folder you are standing in.', 'pwd, then ls, or use the full path: cat ~/ai-project/logs/app.log'],
   [
     "import Header from './header'",
     'Could not resolve "./header" from "src/App.jsx"',

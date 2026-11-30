@@ -9,8 +9,8 @@ const places = [
     icon: '🏠',
     place: 'Houses',
     what: 'One personal folder per user. Your files, projects and settings live here.',
-    eg: ['/home/jason', '/home/jason/Documents', '/home/pat'],
-    dev: 'Your code projects usually live in your home folder, e.g. ~/projects/portfolio. On a Mac the home folders are in /Users instead (/Users/jason); in WSL it is /home/yourname.',
+    eg: ['/home/student', '/home/student/Documents', '/home/demo'],
+    dev: 'Your code projects usually live in your home folder, e.g. ~/projects/portfolio. On a Mac the home folders are in /Users instead (/Users/student); in WSL it is /home/yourname.',
   },
   {
     k: '/etc',

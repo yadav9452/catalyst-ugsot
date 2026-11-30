@@ -13,6 +13,7 @@ const fresh = (welcome, setup) => ({
   events: [],
   saves: [],
   editor: null,
+  catIn: null,
 })
 
 /*
@@ -136,6 +137,7 @@ export default function Terminal({
         prev: r.prev ?? cur.prev,
         fs: r.fs,
         editor: r.editor ?? null,
+        catIn: r.catInput ? { ...r.catInput, lines: [] } : null,
         lines: r.clear ? [] : [...cur.lines, echo, ...r.out].slice(-200),
         history: line.trim() ? [...cur.history, line] : cur.history,
         events: line.trim() ? [...cur.events, ev] : cur.events,
@@ -160,14 +162,42 @@ export default function Terminal({
     [tasks],
   )
 
+  // cat > file: each Enter adds a line; Ctrl + D writes the file and brings the prompt back.
+  function catLine(line) {
+    setSt((cur) => ({ ...cur, catIn: { ...cur.catIn, lines: [...cur.catIn.lines, line] }, lines: [...cur.lines, { t: line, k: 'typed' }] }))
+  }
+  function catDone() {
+    setSt((cur) => {
+      if (!cur.catIn) return cur
+      const { path, append, lines } = cur.catIn
+      const typed = input ? [...lines, input] : lines
+      const old = cur.fs[path]?.text
+      const text = append && old ? old + '\n' + typed.join('\n') : typed.join('\n')
+      const next = { ...cur, catIn: null, fs: { ...cur.fs, [path]: { text, ...now() } }, lines: [...cur.lines, ...(input ? [{ t: input, k: 'typed' }] : []), { t: '^D', k: 'dim' }] }
+      return tickWith(tasks, next, cur)
+    })
+    setInput('')
+    setTimeout(() => field.current?.focus(), 0)
+  }
+
   function submit(e) {
     e.preventDefault()
+    if (st.catIn) {
+      catLine(input)
+      setInput('')
+      return
+    }
     exec(input)
     setInput('')
     setHist(-1)
   }
 
   function onKey(e) {
+    if (st.catIn && e.ctrlKey && e.key.toLowerCase() === 'd') {
+      e.preventDefault()
+      catDone()
+      return
+    }
     if (e.key === 'Tab') {
       e.preventDefault()
       setInput((v) => complete(v, st))
@@ -202,7 +232,7 @@ export default function Terminal({
       {quick.length > 0 && (
         <div className="l5-quick" role="group" aria-label="Click a command to type and run it">
           {quick.map(([c, say], i) => (
-            <button key={i} type="button" className="l5-quick-btn" onClick={() => exec(c)} disabled={!!st.editor}>
+            <button key={i} type="button" className="l5-quick-btn" onClick={() => exec(c)} disabled={!!st.editor || !!st.catIn}>
               <code>{c}</code>
               <small>{say}</small>
             </button>
@@ -237,7 +267,7 @@ export default function Terminal({
               <Line key={i} l={l} />
             ))}
             <form className="l5-tty-input" onSubmit={submit}>
-              <Prompt cwd={shortPath(st.cwd)} />
+              {!st.catIn && <Prompt cwd={shortPath(st.cwd)} />}
               <input
                 ref={field}
                 value={input}
@@ -249,6 +279,11 @@ export default function Terminal({
                 autoCorrect="off"
                 spellCheck="false"
               />
+              {st.catIn && (
+                <button type="button" className="l5-tty-reset l5-ctrl-d" onClick={catDone}>
+                  Ctrl + D (finish)
+                </button>
+              )}
             </form>
           </div>
         )}

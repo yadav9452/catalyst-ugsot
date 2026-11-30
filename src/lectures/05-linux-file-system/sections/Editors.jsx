@@ -2,7 +2,7 @@ import { useReducer, useRef } from 'react'
 import { Callout, OsKeys, Reveal, Section, Step } from '../../../design-system'
 import { editorKeys } from '../../../course/shortcuts'
 import { nano0, nanoBottom, nanoKey, vim0, vimKey } from './editorSim'
-import TermWin, { Cmd } from './TermWin'
+import { Cmd } from './TermWin'
 
 /* ---------- nano: type, save, exit (messages as in GNU nano 7.2 on Ubuntu 24.04) ---------- */
 
@@ -279,21 +279,8 @@ export default function Editors() {
         </Step>
       </Section>
       <Section id="editors-try" eyebrow="Part 9 · Editor keys" title="Editor keys on Windows and Mac" tone="alt">
-        <OsKeys title="Editor keys: Windows vs Mac" rows={editorKeys} />
-        <div className="l5-tryrow">
-          <TermWin className="l5-trycode-term">
-            <Cmd>
-              nano notes.txt <span className="l5-tw-com"># type a line, Ctrl+O, Enter, Ctrl+X</span>
-            </Cmd>
-            <Cmd>cat notes.txt</Cmd>
-            <Cmd>
-              vim text.txt <span className="l5-tw-com"># i, type, Esc, :wq</span>
-            </Cmd>
-            <Cmd>cat text.txt</Cmd>
-            <Cmd cursor />
-          </TermWin>
-          <Callout label="On your laptop">nano and vim are already installed in Ubuntu on WSL and on every Mac.</Callout>
-        </div>
+        <OsKeys rows={editorKeys} />
+        <Callout label="On your laptop">nano and vim are already installed in Ubuntu on WSL and on every Mac.</Callout>
       </Section>
     </>
   )

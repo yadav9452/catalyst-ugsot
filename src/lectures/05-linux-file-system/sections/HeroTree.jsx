@@ -9,18 +9,18 @@ const heroNodes = {
   '/home': { x: 50, y: 38, label: 'home' },
   '/var': { x: 70, y: 38, label: 'var' },
   '/usr': { x: 90, y: 38, label: 'usr' },
-  '/home/jason': { x: 40, y: 64, label: 'jason' },
-  '/home/pat': { x: 58, y: 64, label: 'pat' },
+  '/home/student': { x: 40, y: 64, label: 'student' },
+  '/home/demo': { x: 58, y: 64, label: 'demo' },
   '/var/log': { x: 78, y: 64, label: 'log' },
-  '/home/jason/scripts': { x: 26, y: 89, label: 'scripts' },
-  '/home/jason/notes.txt': { x: 50, y: 89, label: 'notes.txt', file: true },
+  '/home/student/scripts': { x: 26, y: 89, label: 'scripts' },
+  '/home/student/notes.txt': { x: 50, y: 89, label: 'notes.txt', file: true },
   '/var/log/syslog': { x: 80, y: 89, label: 'syslog', file: true },
 }
 
 const parent = (p) => (p.lastIndexOf('/') === 0 ? '/' : p.slice(0, p.lastIndexOf('/')))
 
 // The pin walks these stops, one after another, forever.
-const tour = ['/', '/home', '/home/jason', '/home/jason/scripts', '/home/jason', '/home', '/', '/var', '/var/log', '/var/log/syslog', '/var/log', '/var', '/']
+const tour = ['/', '/home', '/home/student', '/home/student/scripts', '/home/student', '/home', '/', '/var', '/var/log', '/var/log/syslog', '/var/log', '/var', '/']
 
 /** Lecture 5 opening picture: an upside-down folder tree with a "you are here" pin walking through it. */
 export default function HeroTree() {
@@ -40,7 +40,7 @@ export default function HeroTree() {
       <div
         className="l5-hero-tree"
         role="img"
-        aria-label="Linux folders as an upside-down tree starting at /, with a pin walking to /home/jason/scripts and /var/log/syslog"
+        aria-label="Linux folders as an upside-down tree starting at /, with a pin walking to /home/student/scripts and /var/log/syslog"
       >
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {Object.keys(heroNodes)
