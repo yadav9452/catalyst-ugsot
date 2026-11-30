@@ -1,8 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { Callout, Reveal, Section, Step } from '../../../design-system'
-import { HOME, modeToStringFull, node, octal4, ran } from './permSim'
-import Terminal from './Terminal'
+import { modeToStringFull, octal4 } from './permSim'
 import TermWin, { Cmd } from './TermWin'
 
 /* ---------- The three special permissions (book p. 104) ---------- */
@@ -162,25 +161,15 @@ function SpecialBuilder() {
   )
 }
 
-const tasks = [
-  { label: 'Spot setuid: look at the passwd program', hint: 'ls -l /usr/bin/passwd', done: (st) => ran(st, /^ls\s+-l\s+\/usr\/bin\/passwd$/) },
-  { label: 'Spot the sticky bit on /tmp (-d shows the folder itself)', hint: 'ls -ld /tmp', done: (st) => ran(st, /^ls\s+-(ld|dl)\s+\/tmp\/?$/) },
-  { label: 'Try to delete demo’s file in /tmp', hint: 'rm /tmp/demo-notes.txt', done: (st) => ran(st, /^rm\s+\/tmp\/demo-notes\.txt$/, false) },
-  { label: 'Make a folder called team', hint: 'mkdir team', done: (st) => !!node(st, `${HOME}/team`) },
-  { label: 'Turn on setgid for team (letters)', hint: 'chmod g+s team', done: (st) => (node(st, `${HOME}/team`)?.mode & 0o2000) !== 0 },
-  { label: 'Add the sticky bit too (letters)', hint: 'chmod +t team', done: (st) => (node(st, `${HOME}/team`)?.mode & 0o1000) !== 0 },
-  { label: 'Now set it with numbers: setgid on, sticky off, rwxrwxr-x', hint: 'chmod 2775 team', done: (st) => node(st, `${HOME}/team`)?.mode === 0o2775 },
-  { label: 'Check: you should see drwxrwsr-x', hint: 'ls -ld team', done: (st) => ran(st, /^ls\s+-(ld|dl)\s+team\/?$/) && node(st, `${HOME}/team`)?.mode === 0o2775 },
-]
 
 export default function Special() {
   return (
     <Section
       id="special"
-      eyebrow="Part 10 · Special permissions"
+      eyebrow="Part 16 · Special permissions"
       title="s and t: three special switches"
       intro="Besides r, w and x, Linux has three special switches. You’ll spot them as an s or a t where an x would normally be."
-      steps={3}
+      steps={2}
     >
       <p className="l6-main">Tap each special permission to see what it does and where you’ll meet it.</p>
       <Reveal>
@@ -197,18 +186,9 @@ export default function Special() {
       <Step n={2}>
         <p className="l6-main">Where you’ll use them as a developer.</p>
         <Callout label="As a developer">
-          You’ll use setgid on shared folders (like a team’s website folder in Part 11) and you’ll see the sticky bit on /tmp. Don’t put setuid on your own
+          You’ll use setgid on shared folders (like a team’s website folder in Part 17) and you’ll see the sticky bit on /tmp. Don’t put setuid on your own
           programs: a bug in a program that runs as root is a door into the whole server. (Linux even ignores setuid on scripts.)
         </Callout>
-      </Step>
-      <Step n={3}>
-        <p className="l6-main">Try it: find them on real files, then set them on your own folder.</p>
-        <Terminal
-          tasks={tasks}
-          welcome={['You are student, in your home folder. Start with: ls -l /usr/bin/passwd']}
-          label="Special permissions practice terminal: type a command"
-          win="🎉 You can read and set special permissions!"
-        />
       </Step>
     </Section>
   )

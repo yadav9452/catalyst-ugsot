@@ -1,8 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { Callout, Reveal, Section, Step } from '../../../design-system'
-import { HOME, node, ran } from './permSim'
-import Terminal from './Terminal'
 import TermWin, { Cmd } from './TermWin'
 
 /* ---------- chown / chgrp builder ---------- */
@@ -34,7 +32,7 @@ function ChownBuilder() {
   const [tool, setTool] = useState('both')
   const [u, setU] = useState('demo')
   const [g, setG] = useState('demo')
-  const cmd = { user: `sudo chown ${u}`, group: `sudo chown :${g}`, both: `sudo chown ${u}:${g}`, chgrp: `sudo chgrp ${g}` }[tool] + ' reports.txt'
+  const cmd = { user: `sudo chown ${u}`, group: `sudo chown :${g}`, both: `sudo chown ${u}:${g}`, chgrp: `sudo chgrp ${g}` }[tool] + ' report.txt'
   const run = () =>
     setFile((f) => ({
       owner: tool === 'user' || tool === 'both' ? u : f.owner,
@@ -47,7 +45,7 @@ function ChownBuilder() {
         <code>-rw-r--r-- 1</code>
         <Badge label="owner" value={file.owner} />
         <Badge label="group" value={file.group} />
-        <code>reports.txt</code>
+        <code>report.txt</code>
       </div>
       <div className="l6-seg l6-own-tools" role="group" aria-label="What do you want to change?">
         {[
@@ -204,31 +202,16 @@ function ChownForms() {
   )
 }
 
-const ownTasks = [
-  { label: 'Try to give report.txt to demo without sudo', hint: 'chown demo report.txt', done: (st) => ran(st, /^chown\s+demo\s+report\.txt$/, false) },
-  { label: 'Now do it with sudo', hint: 'sudo chown demo report.txt', done: (st) => node(st, `${HOME}/report.txt`)?.owner === 'demo' },
-  {
-    label: 'Put notes.txt in the devs group. No sudo needed: you own it and you’re in devs',
-    hint: 'chgrp devs notes.txt',
-    done: (st) => node(st, `${HOME}/notes.txt`)?.group === 'devs',
-  },
-  {
-    label: 'Give the whole site folder to demo and the devs group, everything inside too',
-    hint: 'sudo chown -R demo:devs site',
-    done: (st) => ['site', 'site/index.html', 'site/style.css'].every((f) => node(st, `${HOME}/${f}`)?.owner === 'demo' && node(st, `${HOME}/${f}`)?.group === 'devs'),
-  },
-  { label: 'Check the result inside site', hint: 'ls -l site', done: (st) => ran(st, /^ls\s+-l\s+site\/?$/) },
-]
 
 export default function Ownership() {
   return (
     <Section
       id="chown"
-      eyebrow="Part 9 · chown and chgrp"
+      eyebrow="Part 15 · chown and chgrp"
       title="chown and chgrp: who owns it, which group"
       intro="chmod changes what each class may do. chown changes who the owner and group are. Giving a file away needs sudo."
       tone="alt"
-      steps={5}
+      steps={4}
     >
       <p className="l6-main">Pick what to change, run the command, and watch the owner and group flip.</p>
       <Reveal>
@@ -245,13 +228,13 @@ export default function Ownership() {
           lines={[
             '$ ls -l error.log',
             '-rw-rw-r-- 1 student student 120 Nov 29 10:00 error.log',
-            '$ sudo chgrp devs error.log',
+            '$ chgrp devs error.log',
             '$ ls -l error.log',
             '-rw-rw-r-- 1 student devs    120 Nov 29 10:00 error.log',
           ]}
         />
         <p className="l6-lead">
-          <code>chgrp</code> (change group) changes only the group: <code>chgrp devs error.log</code> does the same as <code>chown :devs error.log</code>.
+          <code>chgrp</code> (change group) changes only the group: <code>chgrp devs error.log</code> does the same as <code>chown :devs error.log</code>. No sudo needed here: you own error.log and you’re in devs.
         </p>
               </div>
 </Step>
@@ -285,15 +268,6 @@ export default function Ownership() {
             </li>
           </ol>
         </div>
-      </Step>
-      <Step n={5}>
-        <p className="l6-main">Try it: hand files and folders over to demo and the devs group.</p>
-        <Terminal
-          tasks={ownTasks}
-          welcome={['You are student, in your home folder. Start with: ls -l']}
-          label="chown practice terminal: type a command"
-          win="🎉 You can change owners and groups!"
-        />
       </Step>
     </Section>
   )

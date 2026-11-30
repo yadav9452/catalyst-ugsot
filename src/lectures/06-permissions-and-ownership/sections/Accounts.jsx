@@ -1,9 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { Callout, Reveal, Section, Step } from '../../../design-system'
-import { node, ran } from './permSim'
-import Terminal from './Terminal'
 import TermWin, { Cmd, Out } from './TermWin'
+import InTerminal from './InTerminal'
 
 /* ---------- A tiny admin console: run account commands, watch the system change ---------- */
 
@@ -19,7 +18,7 @@ function AdminConsole() {
   const [withM, setWithM] = useState(true)
   const [withR, setWithR] = useState(true)
   const has = (n) => s.users.some((u) => u.name === n)
-  const nu = s.users.find((u) => u.name === 'newUser')
+  const nu = s.users.find((u) => u.name === 'newuser')
 
   const runCmd = (line, change, out = '') =>
     setS((x) => {
@@ -29,14 +28,14 @@ function AdminConsole() {
 
   const cmds = [
     {
-      line: `sudo useradd ${withM ? '-m ' : ''}newUser`,
-      ok: !has('newUser'),
+      line: `sudo useradd ${withM ? '-m ' : ''}newuser`,
+      ok: !has('newuser'),
       do: () =>
-        runCmd(`sudo useradd ${withM ? '-m ' : ''}newUser`, (x) => ({
+        runCmd(`sudo useradd ${withM ? '-m ' : ''}newuser`, (x) => ({
           ...x,
-          users: [...x.users, { name: 'newUser', uid: 1001, groups: ['newUser'], pw: false }],
-          groups: [...x.groups, 'newUser'],
-          homes: withM ? [...x.homes, 'newUser'] : x.homes,
+          users: [...x.users, { name: 'newuser', uid: 1001, groups: ['newuser'], pw: false }],
+          groups: [...x.groups, 'newuser'],
+          homes: withM ? [...x.homes, 'newuser'] : x.homes,
         })),
       opt: (
         <label className="l6-check">
@@ -45,12 +44,12 @@ function AdminConsole() {
       ),
     },
     {
-      line: 'sudo passwd newUser',
-      ok: has('newUser') && !nu?.pw,
+      line: 'sudo passwd newuser',
+      ok: has('newuser') && !nu?.pw,
       do: () =>
         runCmd(
-          'sudo passwd newUser',
-          (x) => ({ ...x, users: x.users.map((u) => (u.name === 'newUser' ? { ...u, pw: true } : u)) }),
+          'sudo passwd newuser',
+          (x) => ({ ...x, users: x.users.map((u) => (u.name === 'newuser' ? { ...u, pw: true } : u)) }),
           'passwd: password updated successfully',
         ),
     },
@@ -60,23 +59,23 @@ function AdminConsole() {
       do: () => runCmd('sudo groupadd analytics', (x) => ({ ...x, groups: [...x.groups, 'analytics'] })),
     },
     {
-      line: 'sudo usermod -aG analytics newUser',
-      ok: has('newUser') && s.groups.includes('analytics') && !nu?.groups.includes('analytics'),
+      line: 'sudo usermod -aG analytics newuser',
+      ok: has('newuser') && s.groups.includes('analytics') && !nu?.groups.includes('analytics'),
       do: () =>
-        runCmd('sudo usermod -aG analytics newUser', (x) => ({
+        runCmd('sudo usermod -aG analytics newuser', (x) => ({
           ...x,
-          users: x.users.map((u) => (u.name === 'newUser' ? { ...u, groups: [...u.groups, 'analytics'] } : u)),
+          users: x.users.map((u) => (u.name === 'newuser' ? { ...u, groups: [...u.groups, 'analytics'] } : u)),
         })),
     },
     {
-      line: `sudo userdel ${withR ? '-r ' : ''}newUser`,
-      ok: has('newUser'),
+      line: `sudo userdel ${withR ? '-r ' : ''}newuser`,
+      ok: has('newuser'),
       do: () =>
-        runCmd(`sudo userdel ${withR ? '-r ' : ''}newUser`, (x) => ({
+        runCmd(`sudo userdel ${withR ? '-r ' : ''}newuser`, (x) => ({
           ...x,
-          users: x.users.filter((u) => u.name !== 'newUser'),
-          groups: x.groups.filter((g) => g !== 'newUser'),
-          homes: withR ? x.homes.filter((h) => h !== 'newUser') : x.homes,
+          users: x.users.filter((u) => u.name !== 'newuser'),
+          groups: x.groups.filter((g) => g !== 'newuser'),
+          homes: withR ? x.homes.filter((h) => h !== 'newuser') : x.homes,
         })),
       opt: (
         <label className="l6-check">
@@ -86,8 +85,8 @@ function AdminConsole() {
     },
   ]
 
-  const orphan = s.homes.includes('newUser') && !has('newUser')
-  const noHome = has('newUser') && !s.homes.includes('newUser')
+  const orphan = s.homes.includes('newuser') && !has('newuser')
+  const noHome = has('newuser') && !s.homes.includes('newuser')
 
   return (
     <div className="l6-admin">
@@ -137,7 +136,7 @@ function AdminConsole() {
               {s.homes.map((h) => (
                 <motion.span
                   key={h}
-                  className={`l6-admin-home ${orphan && h === 'newUser' ? 'is-orphan' : ''}`}
+                  className={`l6-admin-home ${orphan && h === 'newuser' ? 'is-orphan' : ''}`}
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   exit={{ scale: 0 }}
@@ -147,8 +146,8 @@ function AdminConsole() {
               ))}
             </AnimatePresence>
           </div>
-          {noHome && <p className="l6-warn">newUser has no home folder. Next time add -m.</p>}
-          {orphan && <p className="l6-warn">The user is gone but /home/newUser is still there. Use -r to remove it too.</p>}
+          {noHome && <p className="l6-warn">newuser has no home folder. Next time add -m.</p>}
+          {orphan && <p className="l6-warn">The user is gone but /home/newuser is still there. Use -r to remove it too.</p>}
         </div>
         <TermWin compact className="l6-admin-log">
           {s.log.length === 0 && <Out kind="dim"># Click a command on the left. Most of these print nothing when they work.</Out>}
@@ -169,8 +168,8 @@ function AdminConsole() {
 function GTrap() {
   const [flag, setFlag] = useState('-aG')
   const [done, setDone] = useState(false)
-  const before = ['newUser', 'sudo', 'analytics']
-  const after = flag === '-aG' ? [...before, 'web'] : ['newUser', 'web']
+  const before = ['newuser', 'sudo', 'analytics']
+  const after = flag === '-aG' ? [...before, 'web'] : ['newuser', 'web']
   const list = done ? after : before
   return (
     <div className="l6-trap">
@@ -191,10 +190,10 @@ function GTrap() {
         ))}
       </div>
       <TermWin compact className="l6-cmdwin">
-        <Cmd>sudo usermod {flag} web newUser</Cmd>
+        <Cmd>sudo usermod {flag} web newuser</Cmd>
       </TermWin>
       <div className="l6-trap-groups">
-        <span className="small">groups newUser →</span>
+        <span className="small">groups newuser →</span>
         <AnimatePresence mode="popLayout">
           {list.map((g) => (
             <motion.code
@@ -221,46 +220,26 @@ function GTrap() {
       {done && (
         <motion.p className={`l6-del-msg ${flag === '-G' ? 'is-bad' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           {flag === '-G'
-            ? 'Ouch: -G without -a replaced the whole list. newUser lost sudo and analytics!'
-            : 'web was appended. newUser kept sudo and analytics.'}
+            ? 'Ouch: -G without -a replaced the whole list. newuser lost sudo and analytics!'
+            : 'web was appended. newuser kept sudo and analytics.'}
         </motion.p>
       )}
     </div>
   )
 }
 
-const accountTasks = [
-  { label: 'Try to add a user without sudo', hint: 'useradd -m john', done: (st) => ran(st, /^useradd\b/, false) },
-  { label: 'Now add john properly, with a home folder', hint: 'sudo useradd -m john', done: (st) => !!st.users.john && !!node(st, '/home/john') },
-  { label: 'Give john a password', hint: 'sudo passwd john', done: (st) => !!st.users.john?.pw },
-  { label: 'Check john’s UID and groups', hint: 'id john', done: (st) => ran(st, /^id\s+john$/) },
-  { label: 'Look at john’s new home folder', hint: 'ls -ld /home/john', done: (st) => ran(st, /^ls\s+-l?d\S*\s+\/home\/john\/?$/) },
-  { label: 'Delete john, and his home folder too', hint: 'sudo userdel -r john', done: (st) => !st.users.john && !node(st, '/home/john') && ran(st, /userdel/, false) },
-]
 
-const groupTasks = [
-  { label: 'Create a group called design', hint: 'sudo groupadd design', done: (st) => 'design' in st.groups },
-  { label: 'Add demo to it (keep demo’s other groups!)', hint: 'sudo usermod -aG design demo', done: (st) => st.users.demo?.groups.includes('design') },
-  { label: 'Check demo’s groups', hint: 'groups demo', done: (st) => ran(st, /^groups\s+demo$/) },
-  { label: 'Add yourself too', hint: 'sudo usermod -aG design student', done: (st) => st.users.student?.groups.includes('design') },
-  {
-    label: 'Compare id with id student: which one shows design?',
-    hint: 'id   then   id student',
-    done: (st) => ran(st, /^id$/) && ran(st, /^id\s+student$/) && st.users.student?.groups.includes('design'),
-  },
-  { label: 'Find the design line in /etc/group', hint: 'grep design /etc/group', done: (st) => ran(st, /^(grep\s+design\s+\/etc\/group|cat\s+\/etc\/group\s*\|\s*grep\s+design)$/) },
-]
 
 export default function Accounts() {
   return (
     <>
       <Section
         id="accounts"
-        eyebrow="Part 7 · Accounts"
+        eyebrow="Part 13 · Accounts"
         title="Create, change and delete accounts"
-        intro="These four commands change the system for everyone, so they all need sudo. Click them in order and watch what happens."
+        intro="These commands change the system for everyone, so they all need sudo. Click them in order and watch what happens."
         tone="alt"
-        steps={3}
+        steps={2}
       >
         <p className="l6-main">Click the commands in order and watch users and home folders appear and disappear.</p>
         <Reveal>
@@ -270,12 +249,12 @@ export default function Accounts() {
           <p className="l6-main">useradd options let you choose the UID, the home folder and the shell yourself.</p>
           <div className="l6-two">
           <TermWin
-            lines={['$ sudo useradd -u 1006 -d /home/newUser -m -s /bin/bash newUser', '$ id newUser', 'uid=1006(newUser) gid=1010(newUser) groups=1010(newUser)']}
+            lines={['$ sudo useradd -u 1006 -d /home/newuser -m -s /bin/bash newuser', '$ id newuser', 'uid=1006(newuser) gid=1010(newuser) groups=1010(newuser)']}
           />
           <ul className="l6-forms">
             {[
               ['-u 1006', 'pick the UID yourself'],
-              ['-d /home/newUser', 'where the home folder goes'],
+              ['-d /home/newuser', 'where the home folder goes'],
               ['-m', 'actually make that home folder'],
               ['-s /bin/bash', 'which shell the user gets'],
             ].map(([o, t]) => (
@@ -294,24 +273,16 @@ export default function Accounts() {
             password, just type passwd (no sudo). Mac: these commands don’t exist on macOS; use an Ubuntu VM or watch.
           </Callout>
         </Step>
-        <Step n={3}>
-          <p className="l6-main">Try it: create one account, set it up, then delete it.</p>
-          <p className="small">userdel -r also says “mail spool not found”. That’s normal: john never got any mail.</p>
-          <Terminal
-            tasks={accountTasks}
-            welcome={['You are student, and you’re in the sudo group. Start with: useradd -m john (without sudo, to see what happens)']}
-            label="Accounts practice terminal: type a command"
-            win="🎉 You created, set up and removed a user!"
-          />
-        </Step>
       </Section>
+
+      <InTerminal part={7} />
 
       <Section
         id="groups"
-        eyebrow="Part 8 · Groups"
+        eyebrow="Part 14 · Groups"
         title="Give access to a team, not one person at a time"
-        intro="You met groups in Part 1. Now make one: give the group access to a folder, then add people to the group."
-        steps={2}
+        intro="You met groups in Part 2. Now make one and add people to it. (Giving the group a folder comes in Part 15.)"
+        steps={1}
       >
         <p className="l6-main">Make a group, then read its line in /etc/group.</p>
         <Reveal className="l6-two">
@@ -340,16 +311,9 @@ export default function Accounts() {
           <GTrap />
           <Callout label="After joining a group">Log out and back in (on WSL: close and reopen Ubuntu) before the new group takes effect for you.</Callout>
         </Step>
-        <Step n={2}>
-          <p className="l6-main">Try it: make a design team and add people to it.</p>
-          <Terminal
-            tasks={groupTasks}
-            welcome={['You are student. Let’s make a design team. Start with: sudo groupadd design']}
-            label="Groups practice terminal: type a command"
-            win="🎉 Team made! Notice: id still showed your old groups until a new login."
-          />
-        </Step>
       </Section>
+
+      <InTerminal part={8} />
     </>
   )
 }

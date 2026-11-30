@@ -233,6 +233,8 @@ function textOf(st, n) {
   return n.text ?? ''
 }
 
+const VALID_NAME = /^[a-z_][a-z0-9_-]{0,31}$/
+
 function lsLine(st, p, name) {
   const n = st.fs[p]
   const size = n.dev ?? n.size ?? (n.dir ? 4096 : n.link ? n.link.length : new TextEncoder().encode(textOf(st, n)).length)
@@ -491,10 +493,13 @@ export function run(line, state) {
           }
           if (targets.length > 1) say(`${shown}:`)
           const names = children(S.fs, p).filter((c) => all || !c.startsWith('.'))
+          // -a also shows . (this folder) and .. (the folder above), like real ls.
+          const shownNames = all ? ['.', '..', ...names] : names
+          const pathOf = (c) => (c === '.' ? p : c === '..' ? parentOf(p) : join(p, c))
           if (long) {
-            say(`total ${names.length * 4}`, 'dim')
-            names.forEach((c) => say(lsLine(S, join(p, c), c)))
-          } else if (names.length) say(names.join('  '))
+            say(`total ${shownNames.length * 4}`, 'dim')
+            shownNames.forEach((c) => say(lsLine(S, pathOf(c), c)))
+          } else if (shownNames.length) say(shownNames.join('  '))
         }
         return
       }
@@ -631,6 +636,7 @@ export function run(line, state) {
         if (needRoot('groupadd', '/etc/group')) return
         const g = args[0]
         if (!g) return err('Usage: groupadd [options] GROUP')
+        if (!VALID_NAME.test(g)) return err(`groupadd: '${g}' is not a valid group name`)
         if (g in S.groups) return err(`groupadd: group '${g}' already exists`)
         const gid = Math.max(999, ...Object.values(S.groups).filter((x) => x < 60000)) + 1
         S.groups = { ...S.groups, [g]: gid }
@@ -642,6 +648,13 @@ export function run(line, state) {
         const { opts, args: a } = parseOpts(rest, 'udsc')
         const name = a[0]
         if (!name) return err(`Usage: ${cmd} [options] LOGIN`)
+        // Like Ubuntu: user names are small letters, digits, _ and -, starting with a letter or _.
+        if (!VALID_NAME.test(name))
+          return err(
+            cmd === 'useradd'
+              ? `useradd: invalid user name '${name}': use --badname to ignore`
+              : 'fatal: Please enter a username matching the regular expression configured via the NAME_REGEX configuration variable.',
+          )
         if (S.users[name]) return err(`${cmd}: user '${name}' already exists`)
         const uid = opts.u ? Number(opts.u) : Math.max(999, ...Object.values(S.users).map((u) => u.uid)) + 1
         const gid = name in S.groups ? S.groups[name] : Math.max(999, ...Object.values(S.groups).filter((x) => x < 60000)) + 1

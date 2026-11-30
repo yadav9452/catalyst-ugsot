@@ -11,8 +11,8 @@ const parts = [
   ['1', 'links', 'Number of links. You can ignore it for now.'],
   ['student', 'owner', 'The owner: the user this file belongs to.'],
   ['student', 'group', 'The group this file belongs to. (Often a group with the same name as the user.)'],
-  ['0', 'size', 'Size in bytes. This file is empty.'],
-  ['Feb 19 18:17', 'date', 'When the file was last changed.'],
+  ['25', 'size', 'Size in bytes: 25 characters of text.'],
+  ['Nov 29 10:00', 'date', 'When the file was last changed.'],
   ['notes.txt', 'name', 'The file name.'],
 ]
 
@@ -236,7 +236,7 @@ export default function Rwx() {
     <>
       <Section
         id="see"
-        eyebrow="Part 2 · Reading ls -l"
+        eyebrow="Part 3 · Reading ls -l"
         title="ls -l shows who may do what"
         intro="Run ls -l and every line starts with a ten-character code. Click each part of the line below."
         steps={2}
@@ -252,8 +252,8 @@ export default function Rwx() {
                 '$ ls -l',
                 'total 16',
                 '-rw-rw-r-- 1 student student   18 Nov 29 10:00 .env',
-                '-rwxrwxr-x 1 student student   52 Nov 29 10:00 deploy.sh',
-                '-rw-rw-r-- 1 student student    0 Nov 29 10:00 notes.txt',
+                '-rwxrwxr-x 1 student student   53 Nov 29 10:00 deploy.sh',
+                '-rw-rw-r-- 1 student student   25 Nov 29 10:00 notes.txt',
                 '-rw-rw-r-- 1 student student    9 Nov 29 10:00 report.txt',
                 'drwxrwxr-x 2 student student 4096 Nov 29 10:00 site',
               ]}
@@ -306,7 +306,7 @@ export default function Rwx() {
 
       <Section
         id="rwx"
-        eyebrow="Part 2 · r, w and x"
+        eyebrow="Part 4 · r, w and x"
         title="r, w and x: same letters, two meanings"
         intro="For a file they’re about its contents. For a folder they’re about the list of names inside it."
         tone="alt"
@@ -324,7 +324,7 @@ export default function Rwx() {
 
       <Section
         id="classes"
-        eyebrow="Part 2 · Owner, group, others"
+        eyebrow="Part 5 · Owner, group, others"
         title="Every file has an owner and a group"
         intro="Permissions are written for three classes of people: the user who owns the file, its group, and everyone else."
         steps={1}

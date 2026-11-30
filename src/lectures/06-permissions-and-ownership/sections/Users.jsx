@@ -6,28 +6,28 @@ import TermWin, { Cmd, Out } from './TermWin'
 /* ---------- Ask Linux who you are ---------- */
 
 const probes = [
-  { cmd: 'whoami', what: 'Username', out: ['demo'], mark: 'demo', note: 'The user you are logged in as.' },
+  { cmd: 'whoami', what: 'Username', out: ['student'], mark: 'student', note: 'The user you are logged in as.' },
   {
     cmd: 'id',
     what: 'UID & GID',
-    out: ['uid=1001(demo) gid=1001(demo) groups=1001(demo),1004(new_group)'],
-    mark: 'uid=1001(demo)',
+    out: ['uid=1000(student) gid=1000(student) groups=1000(student),27(sudo),1002(devs)'],
+    mark: 'uid=1000(student)',
     note: 'Linux really tracks users by number. Names are labels for people.',
   },
-  { cmd: 'echo $HOME', what: 'Home folder', out: ['/home/demo'], mark: '/home/demo', note: 'On a Mac this prints /Users/yourname.' },
+  { cmd: 'echo $HOME', what: 'Home folder', out: ['/home/student'], mark: '/home/student', note: 'On a Mac this prints /Users/yourname.' },
   {
     cmd: 'echo $SHELL',
     what: 'Default shell',
-    out: ['/bin/sh'],
-    mark: '/bin/sh',
+    out: ['/bin/bash'],
+    mark: '/bin/bash',
     note: 'The program that reads your commands. Often /bin/bash, or /bin/zsh on a Mac.',
   },
   {
     cmd: 'groups',
     what: 'Group membership',
-    out: ['demo new_group'],
-    mark: 'new_group',
-    note: 'Every group you belong to. On WSL you’ll see sudo in your list.',
+    out: ['student sudo devs'],
+    mark: 'devs',
+    note: 'Every group you belong to. sudo means you may use sudo; devs is a project team.',
   },
 ]
 
@@ -44,10 +44,10 @@ function Probe() {
           </button>
         ))}
       </div>
-      <TermWin user="demo" className="l6-probe-term">
+      <TermWin className="l6-probe-term">
         <AnimatePresence mode="wait">
           <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <Cmd user="demo">{p.cmd}</Cmd>
+            <Cmd>{p.cmd}</Cmd>
             {p.out.map((l) => (
               <Out key={l}>
                 {l.split(p.mark).map((part, k, arr) => (
@@ -244,7 +244,7 @@ export default function Users() {
 
       <Section
         id="types"
-        eyebrow="Part 1 · Users and groups"
+        eyebrow="Part 2 · Users and groups"
         title="root, system users and regular users"
         intro="The UID tells you what kind of user it is. Tap a number."
         tone="alt"
@@ -302,7 +302,7 @@ export function SudoPart() {
   return (
     <Section
       id="sudo"
-      eyebrow="Part 6 · sudo"
+      eyebrow="Part 11 · sudo"
       title="sudo: superuser do"
       intro="Creating users, changing owners and installing software need root. sudo runs one command as root, after checking it’s really you."
       steps={2}

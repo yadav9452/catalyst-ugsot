@@ -1,15 +1,15 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { useState } from 'react'
-import { Callout, Reveal, Section, Step } from '../../../design-system'
-import { applyChmod, HOME, modeToString, node, octal, ran } from './permSim'
-import Terminal from './Terminal'
-import TermWin, { Cmd } from './TermWin'
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+import { Callout, Reveal, Section, Step } from "../../../design-system";
+import { applyChmod, modeToString, octal } from "./permSim";
+import TermWin, { Cmd } from "./TermWin";
+import InTerminal from "./InTerminal";
 
 /* ---------- Symbolic mode builder ---------- */
 
 function StringDiff({ before, after }) {
-  const a = modeToString(before)
-  const b = modeToString(after)
+  const a = modeToString(before);
+  const b = modeToString(after);
   return (
     <div className="l6-diff" aria-label={`Before ${a}, after ${b}`}>
       <span className="l6-diff-row">
@@ -20,10 +20,10 @@ function StringDiff({ before, after }) {
         <small>after</small>
         <code>
           -
-          {b.split('').map((ch, i) => (
+          {b.split("").map((ch, i) => (
             <motion.span
               key={i + ch}
-              className={ch !== a[i] ? (ch === '-' ? 'is-off' : 'is-new') : ''}
+              className={ch !== a[i] ? (ch === "-" ? "is-off" : "is-new") : ""}
               initial={{ y: ch !== a[i] ? -10 : 0 }}
               animate={{ y: 0 }}
             >
@@ -33,36 +33,58 @@ function StringDiff({ before, after }) {
         </code>
       </span>
     </div>
-  )
+  );
 }
 
 function SymbolicBuilder() {
-  const [who, setWho] = useState('u')
-  const [op, setOp] = useState('+')
-  const [perms, setPerms] = useState('x')
-  const [mode, setMode] = useState(0o644)
-  const sort = (v) => [...v].sort((x, y) => 'ugorwx'.indexOf(x) - 'ugorwx'.indexOf(y)).join('')
+  const [who, setWho] = useState("u");
+  const [op, setOp] = useState("+");
+  const [perms, setPerms] = useState("x");
+  const [mode, setMode] = useState(0o644);
+  // The last command run, so its result stays on screen after the file changes.
+  const [last, setLast] = useState(null);
+  const sort = (v) =>
+    [...v].sort((x, y) => "ugorwx".indexOf(x) - "ugorwx".indexOf(y)).join("");
   const pickWho = (c) => {
-    if (c === 'a') return setWho(who === 'a' ? '' : 'a')
-    const base = who.replace('a', '')
-    setWho(base.includes(c) ? base.replace(c, '') : sort(base + c))
-  }
-  const pickPerm = (c) => setPerms(perms.includes(c) ? perms.replace(c, '') : sort(perms + c))
-  const spec = `${who}${op}${perms}`
-  const valid = op === '=' || perms.length > 0
-  const after = valid ? applyChmod(mode, spec) : mode
+    setLast(null);
+    if (c === "a") return setWho(who === "a" ? "" : "a");
+    const base = who.replace("a", "");
+    setWho(base.includes(c) ? base.replace(c, "") : sort(base + c));
+  };
+  const pickPerm = (c) => {
+    setLast(null);
+    setPerms(perms.includes(c) ? perms.replace(c, "") : sort(perms + c));
+  };
+  const spec = `${who}${op}${perms}`;
+  const valid = op === "=" || perms.length > 0;
+  const after = valid ? applyChmod(mode, spec) : mode;
+  const canRun = Boolean(who) && valid && after !== mode;
+  const run = () => {
+    setLast({ spec, from: mode, to: after });
+    setMode(after);
+  };
+  const reset = () => {
+    setMode(0o644);
+    setLast(null);
+  };
   return (
     <div className="l6-sym">
       <div className="l6-sym-pick">
         <div>
           <p className="l6-pick-label">1 · Whose permissions?</p>
           {[
-            ['u', 'user'],
-            ['g', 'group'],
-            ['o', 'others'],
-            ['a', 'all'],
+            ["u", "user"],
+            ["g", "group"],
+            ["o", "others"],
+            ["a", "all"],
           ].map(([c, t]) => (
-            <button key={c} type="button" className={`l6-chip ${who.includes(c) ? 'is-on' : ''}`} onClick={() => pickWho(c)} aria-pressed={who.includes(c)}>
+            <button
+              key={c}
+              type="button"
+              className={`l6-chip ${who.includes(c) ? "is-on" : ""}`}
+              onClick={() => pickWho(c)}
+              aria-pressed={who.includes(c)}
+            >
               {c}
               <small>{t}</small>
             </button>
@@ -71,11 +93,20 @@ function SymbolicBuilder() {
         <div>
           <p className="l6-pick-label">2 · Add, remove or set exactly?</p>
           {[
-            ['+', 'add'],
-            ['-', 'remove'],
-            ['=', 'set exactly'],
+            ["+", "add"],
+            ["-", "remove"],
+            ["=", "set exactly"],
           ].map(([c, t]) => (
-            <button key={c} type="button" className={`l6-chip ${op === c ? 'is-on' : ''}`} onClick={() => setOp(c)} aria-pressed={op === c}>
+            <button
+              key={c}
+              type="button"
+              className={`l6-chip ${op === c ? "is-on" : ""}`}
+              onClick={() => {
+                setOp(c);
+                setLast(null);
+              }}
+              aria-pressed={op === c}
+            >
               {c}
               <small>{t}</small>
             </button>
@@ -83,16 +114,16 @@ function SymbolicBuilder() {
         </div>
         <div>
           <p className="l6-pick-label">3 · Which permissions?</p>
-          {['r', 'w', 'x'].map((c) => (
+          {["r", "w", "x"].map((c) => (
             <button
               key={c}
               type="button"
-              className={`l6-chip ${perms.includes(c) ? 'is-on' : ''}`}
+              className={`l6-chip ${perms.includes(c) ? "is-on" : ""}`}
               onClick={() => pickPerm(c)}
               aria-pressed={perms.includes(c)}
             >
               {c}
-              <small>{{ r: 'read', w: 'write', x: 'execute' }[c]}</small>
+              <small>{{ r: "read", w: "write", x: "execute" }[c]}</small>
             </button>
           ))}
         </div>
@@ -100,46 +131,84 @@ function SymbolicBuilder() {
       <div className="l6-sym-out">
         <TermWin compact className="l6-cmdwin">
           <Cmd>
-            chmod <b className="l6-hl">{who || '?'}</b>
+            chmod <b className="l6-hl">{who || "?"}</b>
             <b className="l6-hl op">{op}</b>
             <b className="l6-hl">{perms}</b> deploy.sh
           </Cmd>
         </TermWin>
         <StringDiff before={mode} after={after} />
         <div className="l6-sym-btns">
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => setMode(after)} disabled={!who || !valid || after === mode}>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={run}
+            disabled={!canRun}
+          >
             Run it
           </button>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMode(0o644)}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={reset}
+            disabled={mode === 0o644 && !last}
+          >
             ↺ Back to rw-r--r--
           </button>
         </div>
-        {op === '=' && <p className="small">= wipes that class first, then sets only what you picked.</p>}
+        <p
+          className={`l6-sym-status ${last ? "is-done" : ""}`}
+          aria-live="polite"
+        >
+          {last
+            ? `✓ Ran chmod ${last.spec} deploy.sh: ${modeToString(last.from)} → ${modeToString(last.to)}. The file now starts from ${modeToString(last.to)}.`
+            : !who
+              ? "Pick who first (u, g, o or a)."
+              : !valid
+                ? "Pick at least one permission (r, w or x)."
+                : after === mode
+                  ? `Nothing would change: deploy.sh is already ${modeToString(mode)}. Try another choice.`
+                  : "Press Run it to apply this to deploy.sh."}
+        </p>
+        {op === "=" && (
+          <p className="small">
+            = wipes that class first, then sets only what you picked.
+          </p>
+        )}
       </div>
     </div>
-  )
+  );
 }
 
-/* ---------- The book's examples (Table 9-6) ---------- */
+/* ---------- Six chmod examples (TLCL Table 9-6) ---------- */
 
 const bookSpecs = [
-  ['u+x', 0o644, 'Add execute for the owner'],
-  ['u-x', 0o755, 'Remove execute from the owner'],
-  ['+x', 0o644, 'Add execute for everyone (same as a+x)'],
-  ['o-rw', 0o666, 'Take read and write away from others'],
-  ['go=rw', 0o755, 'Group and others get exactly rw. Their x is wiped.'],
-  ['u+x,go=rx', 0o600, 'Two changes at once, split by a comma (no spaces!)'],
-]
+  ["u+x", 0o644, "Add execute for the owner"],
+  ["u-x", 0o755, "Remove execute from the owner"],
+  ["+x", 0o644, "Add execute for everyone (same as a+x)"],
+  ["o-rw", 0o666, "Take read and write away from others"],
+  ["go=rw", 0o755, "Group and others get exactly rw. Their x is wiped."],
+  ["u+x,go=rx", 0o600, "Two changes at once, split by a comma (no spaces!)"],
+];
 
 function BookSpecs() {
-  const [i, setI] = useState(0)
-  const [spec, start, meaning] = bookSpecs[i]
-  const after = applyChmod(start, spec)
+  const [i, setI] = useState(0);
+  const [spec, start, meaning] = bookSpecs[i];
+  const after = applyChmod(start, spec);
   return (
     <div className="l6-bookspec">
-      <div className="l6-bookspec-btns" role="group" aria-label="Examples from the book">
+      <div
+        className="l6-bookspec-btns"
+        role="group"
+        aria-label="chmod examples"
+      >
         {bookSpecs.map(([sp], k) => (
-          <button key={sp} type="button" className={`l6-chip ${i === k ? 'is-on' : ''}`} onClick={() => setI(k)} aria-pressed={i === k}>
+          <button
+            key={sp}
+            type="button"
+            className={`l6-chip ${i === k ? "is-on" : ""}`}
+            onClick={() => setI(k)}
+            aria-pressed={i === k}
+          >
             {sp}
           </button>
         ))}
@@ -149,29 +218,33 @@ function BookSpecs() {
       </p>
       <TermWin
         lines={[
-          '$ ls -l foo.txt',
+          "$ ls -l foo.txt",
           `-${modeToString(start)} 1 student student 0 Nov 29 10:00 foo.txt`,
           `$ chmod ${spec} foo.txt`,
-          '$ ls -l foo.txt',
+          "$ ls -l foo.txt",
           `-${modeToString(after)} 1 student student 0 Nov 29 10:00 foo.txt`,
         ]}
       />
     </div>
-  )
+  );
 }
 
 /* ---------- Numeric mode: add up 4, 2, 1 ---------- */
 
-const VAL = { r: 4, w: 2, x: 1 }
+const VAL = { r: 4, w: 2, x: 1 };
 
 export function OctalGrid({ mode, setMode, readOnly = false }) {
-  const digits = octal(mode)
+  const digits = octal(mode);
   return (
     <div className="l6-oct">
-      <div className="l6-oct-grid" role="table" aria-label="Permission calculator">
+      <div
+        className="l6-oct-grid"
+        role="table"
+        aria-label="Permission calculator"
+      >
         <div className="l6-oct-row l6-oct-th" role="row">
           <span role="columnheader" />
-          {['r', 'w', 'x'].map((p) => (
+          {["r", "w", "x"].map((p) => (
             <span key={p} role="columnheader">
               {p} <small>= {VAL[p]}</small>
             </span>
@@ -179,20 +252,20 @@ export function OctalGrid({ mode, setMode, readOnly = false }) {
           <span role="columnheader">sum</span>
         </div>
         {[
-          ['u', 'user', 6],
-          ['g', 'group', 3],
-          ['o', 'others', 0],
+          ["u", "user", 6],
+          ["g", "group", 3],
+          ["o", "others", 0],
         ].map(([c, label, shift], k) => (
           <div key={c} className={`l6-oct-row l6c-${c}`} role="row">
             <span role="rowheader">{label}</span>
-            {['r', 'w', 'x'].map((p) => {
-              const bit = VAL[p] << shift
-              const on = (mode & bit) !== 0
+            {["r", "w", "x"].map((p) => {
+              const bit = VAL[p] << shift;
+              const on = (mode & bit) !== 0;
               return (
                 <span key={p} role="cell">
                   <motion.button
                     type="button"
-                    className={`l6-bit ${on ? 'is-on' : ''}`}
+                    className={`l6-bit ${on ? "is-on" : ""}`}
                     onClick={() => setMode(mode ^ bit)}
                     disabled={readOnly}
                     aria-pressed={on}
@@ -202,11 +275,16 @@ export function OctalGrid({ mode, setMode, readOnly = false }) {
                     {on ? VAL[p] : 0}
                   </motion.button>
                 </span>
-              )
+              );
             })}
             <span role="cell" className="l6-oct-sum">
               <AnimatePresence mode="popLayout">
-                <motion.b key={digits[k]} initial={{ y: -14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 14, opacity: 0 }}>
+                <motion.b
+                  key={digits[k]}
+                  initial={{ y: -14, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: 14, opacity: 0 }}
+                >
                   {digits[k]}
                 </motion.b>
               </AnimatePresence>
@@ -220,16 +298,16 @@ export function OctalGrid({ mode, setMode, readOnly = false }) {
         <span className="l6-prompt">chmod {digits} file</span>
       </div>
     </div>
-  )
+  );
 }
 
 function NumericPlay() {
-  const [mode, setMode] = useState(0o755)
-  const [typed, setTyped] = useState('755')
+  const [mode, setMode] = useState(0o755);
+  const [typed, setTyped] = useState("755");
   const set = (m) => {
-    setMode(m)
-    setTyped(octal(m))
-  }
+    setMode(m);
+    setTyped(octal(m));
+  };
   return (
     <div className="l6-num">
       <OctalGrid mode={mode} setMode={set} />
@@ -240,28 +318,28 @@ function NumericPlay() {
           inputMode="numeric"
           maxLength={3}
           onChange={(e) => {
-            const v = e.target.value.replace(/[^0-7]/g, '')
-            setTyped(v)
-            if (v.length === 3) setMode(parseInt(v, 8))
+            const v = e.target.value.replace(/[^0-7]/g, "");
+            setTyped(v);
+            if (v.length === 3) setMode(parseInt(v, 8));
           }}
         />
       </label>
     </div>
-  )
+  );
 }
 
 /* ---------- Real-world values ---------- */
 
 const common = [
-  ['644', 'Normal files', 'HTML, CSS, images, notes', '📄'],
-  ['755', 'Scripts & folders', 'deploy.sh, site/, src/', '▶️'],
-  ['600', 'Private files', '.env, SSH keys', '🔐'],
-  ['700', 'Private folders', '~/.ssh', '🗄'],
-  ['777', 'Anyone, anything', 'Avoid it!', '☠️'],
-]
+  ["644", "Normal files", "HTML, CSS, images, notes", "📄"],
+  ["755", "Scripts & folders", "deploy.sh, site/, src/", "▶️"],
+  ["600", "Private files", ".env, SSH keys", "🔐"],
+  ["700", "Private folders", "~/.ssh", "🗄"],
+  ["777", "Anyone, anything", "Avoid it!", "☠️"],
+];
 
 function CommonValues() {
-  const [mode, setMode] = useState(0o644)
+  const [mode, setMode] = useState(0o644);
   return (
     <div className="l6-common">
       <div className="l6-common-cards">
@@ -269,7 +347,7 @@ function CommonValues() {
           <button
             key={n}
             type="button"
-            className={`l6-common-card ${octal(mode) === n ? 'is-on' : ''} ${n === '777' ? 'is-danger' : ''}`}
+            className={`l6-common-card ${octal(mode) === n ? "is-on" : ""} ${n === "777" ? "is-danger" : ""}`}
             onClick={() => setMode(parseInt(n, 8))}
           >
             <b>{n}</b>
@@ -282,20 +360,24 @@ function CommonValues() {
       </div>
       <OctalGrid mode={mode} setMode={setMode} />
     </div>
-  )
+  );
 }
 
 /* ---------- Challenge 3: write the command ---------- */
 
 const ch3 = [
-  ['Let the group edit notes.txt', 'letters', 'chmod g+w notes.txt'],
-  ['Stop others from reading notes.txt', 'letters', 'chmod o-r notes.txt'],
-  ['deploy.sh: everyone may run it, only you may edit it', 'numbers', 'chmod 755 deploy.sh'],
-  ['Make .env private to you', 'numbers', 'chmod 600 .env'],
-]
+  ["Let the group edit notes.txt", "letters", "chmod g+w notes.txt"],
+  ["Stop others from reading notes.txt", "letters", "chmod o-r notes.txt"],
+  [
+    "deploy.sh: everyone may run it, only you may edit it",
+    "numbers",
+    "chmod 755 deploy.sh",
+  ],
+  ["Make .env private to you", "numbers", "chmod 600 .env"],
+];
 
 function Challenge3() {
-  const [open, setOpen] = useState([])
+  const [open, setOpen] = useState([]);
   return (
     <ol className="l6-ch3">
       {ch3.map(([task, how, ans], i) => (
@@ -304,52 +386,64 @@ function Challenge3() {
             {task} <em>({how})</em>
           </span>
           {open.includes(i) ? (
-            <motion.code initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }}>
+            <motion.code
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+            >
               {ans}
             </motion.code>
           ) : (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen((o) => [...o, i])}>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setOpen((o) => [...o, i])}
+            >
               Show answer
             </button>
           )}
         </li>
       ))}
     </ol>
-  )
+  );
 }
 
-const file = (st, name) => node(st, `${HOME}/${name}`)
-
-const chmodTasks = [
-  { label: 'See the permissions of everything here, hidden files too', hint: 'ls -la', done: (st) => ran(st, /^ls\s+-(la|al)\b/) },
-  { label: 'Try to run deploy.sh', hint: './deploy.sh', done: (st) => ran(st, /^\.\/deploy\.sh$/, false) },
-  { label: 'Permission denied! Let the owner run it (letters)', hint: 'chmod u+x deploy.sh', done: (st) => (file(st, 'deploy.sh')?.mode & 0o100) !== 0 },
-  { label: 'Run deploy.sh again, successfully', hint: './deploy.sh', done: (st) => ran(st, /^\.\/deploy\.sh$/) },
-  { label: 'Make .env private: only you may read and write it (numbers)', hint: 'chmod 600 .env', done: (st) => file(st, '.env')?.mode === 0o600 },
-  { label: 'Stop others from reading notes.txt (letters)', hint: 'chmod o-r notes.txt', done: (st) => file(st, 'notes.txt') && (file(st, 'notes.txt').mode & 0o004) === 0 },
-]
 
 export default function Chmod() {
   return (
     <>
       <Section
         id="chmod"
-        eyebrow="Part 3 · chmod with letters"
+        eyebrow="Part 7 · chmod with letters"
         title="chmod in letters: who, add or remove, what"
         intro="chmod means change mode. Symbolic mode is perfect for small changes: chmod u+x deploy.sh lets the owner run the script."
         steps={3}
       >
-        <p className="l6-main">Build a chmod command in three clicks: who → add or remove → which letter. Run it and watch the string change.</p>
+        <p className="l6-main">
+          Build a chmod command in three clicks: who → add or remove → which
+          letter. Run it and watch the string change.
+        </p>
         <Reveal>
           <SymbolicBuilder />
         </Reveal>
         <Step n={1}>
-          <p className="l6-main">Run it for real: chmod u+x switches on x for the owner, and nothing else changes.</p>
+          <p className="l6-main">
+            Run it for real: chmod u+x switches on x for the owner, and nothing
+            else changes.
+          </p>
           <div className="l6-two l6-two-top">
-            <TermWin lines={['$ ls -l backup.sh', '-rw-rw-r-- 1 student student 0 Nov 29 09:31 backup.sh', '$ chmod u+x backup.sh', '$ ls -l backup.sh', '-rwxrw-r-- 1 student student 0 Nov 29 09:31 backup.sh']} />
+            <TermWin
+              lines={[
+                "$ ls -l backup.sh",
+                "-rw-rw-r-- 1 student student 0 Nov 29 09:31 backup.sh",
+                "$ chmod u+x backup.sh",
+                "$ ls -l backup.sh",
+                "-rwxrw-r-- 1 student student 0 Nov 29 09:31 backup.sh",
+              ]}
+            />
             <ol className="l6-steps-list">
               <li>
-                <code>u</code> picks the owner’s three letters: <code>rw-</code>.
+                <code>u</code> picks the owner’s three letters: <code>rw-</code>
+                .
               </li>
               <li>
                 <code>+x</code> switches x on there: <code>rwx</code>.
@@ -359,47 +453,75 @@ export default function Chmod() {
           </div>
         </Step>
         <Step n={2}>
-          <p className="l6-main">Two shortcuts: leave out who to mean everyone, and use a comma to make several changes at once.</p>
+          <p className="l6-main">
+            Two shortcuts: leave out who to mean everyone, and use a comma to
+            make several changes at once.
+          </p>
           <div className="l6-two l6-two-top">
             <div>
-              <TermWin compact lines={['$ chmod +x deploy.sh', '# same as chmod a+x: owner, group and others all get x']} />
+              <TermWin
+                compact
+                lines={[
+                  "$ chmod +x deploy.sh",
+                  "# same as chmod a+x: owner, group and others all get x",
+                ]}
+              />
             </div>
             <div>
-              <TermWin compact lines={['$ chmod g+w,o-r notes.txt', '# group gets w, others lose r (no space after the comma)']} />
+              <TermWin
+                compact
+                lines={[
+                  "$ chmod g+w,o-r notes.txt",
+                  "# group gets w, others lose r (no space after the comma)",
+                ]}
+              />
             </div>
           </div>
-          <p className="small">Only the file’s owner (or root) can chmod a file.</p>
+          <p className="small">
+            Only the file’s owner (or root) can chmod a file.
+          </p>
         </Step>
         <Step n={3}>
-          <p className="l6-main">Six examples from the book: tap one to see what it does to foo.txt, before and after.</p>
+          <p className="l6-main">
+            Six more examples: tap one to see what it does to foo.txt,
+            before and after.
+          </p>
           <BookSpecs />
         </Step>
       </Section>
 
+      <InTerminal part={3} />
+
       <Section
         id="numeric"
-        eyebrow="Part 4 · chmod with numbers"
+        eyebrow="Part 8 · chmod with numbers"
         title="r = 4, w = 2, x = 1. Add them up."
         intro="Numeric (also called octal or absolute) mode sets everything at once with three digits: one each for user, group and others. Click the cells."
         tone="alt"
         steps={3}
       >
-        <p className="l6-main">Tap the cells: each class adds up to one digit.</p>
+        <p className="l6-main">
+          Tap the cells: each class adds up to one digit.
+        </p>
         <Reveal>
           <NumericPlay />
         </Reveal>
         <Step n={1}>
-          <p className="l6-main">To remove a permission, leave it out of the sum. You only ever need five digits.</p>
+          <p className="l6-main">
+            To remove a permission, leave it out of the sum. You only ever need
+            five digits.
+          </p>
           <Callout label="To remove a permission">
-            Just leave it out of the sum. chmod with a number replaces the whole setting, so 644 turns any x off.
+            Just leave it out of the sum. chmod with a number replaces the whole
+            setting, so 644 turns any x off.
           </Callout>
           <div className="l6-digits">
             {[
-              ['7', 'rwx', 'read, write, run'],
-              ['6', 'rw-', 'read, write'],
-              ['5', 'r-x', 'read, run'],
-              ['4', 'r--', 'read only'],
-              ['0', '---', 'nothing'],
+              ["7", "rwx", "read, write, run"],
+              ["6", "rw-", "read, write"],
+              ["5", "r-x", "read, run"],
+              ["4", "r--", "read only"],
+              ["0", "---", "nothing"],
             ].map(([n, str, say]) => (
               <div key={n} className="l6-digit">
                 <b>{n}</b>
@@ -411,67 +533,69 @@ export default function Chmod() {
           <div className="l6-two">
             <TermWin
               lines={[
-                '$ > foo.txt',
-                '$ ls -l foo.txt',
-                '-rw-rw-r-- 1 student student 0 Nov 29 14:52 foo.txt',
-                '$ chmod 600 foo.txt',
-                '$ ls -l foo.txt',
-                '-rw------- 1 student student 0 Nov 29 14:52 foo.txt',
+                "$ > foo.txt",
+                "$ ls -l foo.txt",
+                "-rw-rw-r-- 1 student student 0 Nov 29 14:52 foo.txt",
+                "$ chmod 600 foo.txt",
+                "$ ls -l foo.txt",
+                "-rw------- 1 student student 0 Nov 29 14:52 foo.txt",
               ]}
             />
             <p className="l6-lead">
-              The book’s example: <code>&gt; foo.txt</code> makes an empty file. <code>chmod 600</code> means 6 (rw-) for the owner, 0 (---) for the group, 0
-              for others.
+              Example: <code>&gt; foo.txt</code> makes an empty file.{" "}
+              <code>chmod 600</code> means 6 (rw-) for the owner, 0 (---) for
+              the group, 0 for others.
             </p>
           </div>
         </Step>
         <Step n={2}>
-          <p className="l6-main">Tap the values you’ll actually use, like 644 for web pages and 600 for secrets.</p>
+          <p className="l6-main">
+            Tap the values you’ll actually use, like 644 for web pages and 600
+            for secrets.
+          </p>
           <CommonValues />
         </Step>
         <Step n={3}>
-          <p className="l6-main">Challenge 3: write the chmod command for each task, then show the answer.</p>
+          <p className="l6-main">
+            Challenge 3: write the chmod command for each task, then show the
+            answer.
+          </p>
           <Challenge3 />
         </Step>
       </Section>
 
       <Section
         id="exercise"
-        eyebrow="Part 4 · Worked example"
+        eyebrow="Part 9 · Worked example"
         title="reports.txt: user execute only, group read, others read + execute"
         intro="Work out each digit, then check: 1 · 4 · 5."
       >
-        <p className="l6-main">Work out each digit for reports.txt, then check it in the terminal.</p>
+        <p className="l6-main">
+          Work out each digit for reports.txt, then check it in the terminal.
+        </p>
         <div className="l6-two">
           <Reveal>
             <OctalGrid mode={0o145} setMode={() => {}} readOnly />
           </Reveal>
           <Reveal delay={0.1}>
-            <TermWin lines={['$ chmod 145 reports.txt', '$ ls -l reports.txt', '---xr--r-x 1 student student 9 Nov 29 10:00 reports.txt']} />
+            <TermWin
+              lines={[
+                "$ chmod 145 reports.txt",
+                "$ ls -l reports.txt",
+                "---xr--r-x 1 student student 9 Nov 29 10:00 reports.txt",
+              ]}
+            />
           </Reveal>
         </div>
         <Callout label="Real life">
-          145 is decoding practice only. A script’s owner needs r as well as x to run it. In real projects you’ll use the values above: 644, 755, 600, 700.
+          145 is decoding practice only. A script’s owner needs r as well as x
+          to run it. In real projects you’ll use the values above: 644, 755,
+          600, 700.
         </Callout>
       </Section>
 
-      <Section
-        id="chmod-try"
-        eyebrow="Part 4 · Try it"
-        title="Fix the files in your project folder"
-        intro="This terminal really checks permissions, just like Linux. Do one task per command; each one ticks itself."
-        tone="red"
-      >
-        <p className="l6-main">Type the commands yourself: each task ticks when it’s done.</p>
-        <Reveal>
-          <Terminal
-            tasks={chmodTasks}
-            welcome={['Type help to see the commands. Tab completes names, ↑ repeats, Ctrl + L clears.', 'You are student, in your home folder. Start with: ls -la']}
-            label="chmod practice terminal: type a command"
-            win="🎉 All done. Your files are under control!"
-          />
-        </Reveal>
-      </Section>
+
+      <InTerminal part={4} />
     </>
-  )
+  );
 }

@@ -1,8 +1,7 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { Callout, OsKeys, Reveal, Section, Step } from '../../../design-system'
-import { HOME, modeToString, node, octal, ran } from './permSim'
-import Terminal from './Terminal'
+import { modeToString, octal } from './permSim'
 import TermWin, { Prompt } from './TermWin'
 
 const masks = [
@@ -85,27 +84,15 @@ const umaskRows = [
   ['Change it for this terminal only', 'umask 077', 'umask 077'],
 ]
 
-const umaskTasks = [
-  { label: 'See your umask', hint: 'umask', done: (st) => ran(st, /^umask$/) },
-  { label: 'Make a file a.txt and look at its permissions', hint: 'touch a.txt   then   ls -l a.txt', done: (st) => !!node(st, `${HOME}/a.txt`) && ran(st, /^ls\s+-l\s+a\.txt$/) },
-  { label: 'Switch to the server default umask 0022', hint: 'umask 0022', done: (st) => st.umask === '0022' },
-  {
-    label: 'Make b.txt: it should be rw-r--r-- (644)',
-    hint: 'touch b.txt   then   ls -l b.txt',
-    done: (st) => node(st, `${HOME}/b.txt`)?.mode === 0o644 && ran(st, /^ls\s+-l\s+b\.txt$/),
-  },
-  { label: 'Go very private: umask 0077', hint: 'umask 0077', done: (st) => st.umask === '0077' },
-  { label: 'Make a folder secret: it should be drwx------ (700)', hint: 'mkdir secret   then   ls -ld secret', done: (st) => node(st, `${HOME}/secret`)?.mode === 0o700 },
-]
 
 export default function Umask() {
   return (
     <Section
       id="umask"
-      eyebrow="Part 5 · umask"
+      eyebrow="Part 10 · umask"
       title="Where do a new file’s permissions come from?"
       intro="They aren’t random. Linux starts from a base value, then your umask switches some permissions off."
-      steps={4}
+      steps={3}
     >
       <p className="l6-main">A new file gets its permissions in two steps: a starting value, then the umask filter.</p>
       <div className="card-grid two">
@@ -129,7 +116,7 @@ export default function Umask() {
         </Callout>
       </Step>
       <Step n={2}>
-        <p className="l6-main">The book’s example: what umask 0000 does to a new file.</p>
+        <p className="l6-main">Example: what umask 0000 does to a new file.</p>
         <div className="l6-two l6-two-top">
           <TermWin
             lines={[
@@ -153,7 +140,7 @@ export default function Umask() {
               With <code>0000</code> nothing is switched off: others can write to the file too (<code>rw-rw-rw-</code>). Not safe!
             </li>
             <li>
-              The first 0 of a four-digit umask is for the special bits (Part 10). You can ignore it.
+              The first 0 of a four-digit umask is for the special bits (Part 16). You can ignore it.
             </li>
           </ol>
         </div>
@@ -161,15 +148,6 @@ export default function Umask() {
       <Step n={3}>
         <p className="l6-main">umask on Windows (Ubuntu on WSL) and on Mac.</p>
         <OsKeys rows={umaskRows} title="umask on your computer" />
-      </Step>
-      <Step n={4}>
-        <p className="l6-main">Try it: change the umask and watch the next new file change.</p>
-        <Terminal
-          tasks={umaskTasks}
-          welcome={['You are student. A new umask only lasts until you close this terminal.', 'Start with: umask']}
-          label="umask practice terminal: type a command"
-          win="🎉 You control the defaults now!"
-        />
       </Step>
     </Section>
   )

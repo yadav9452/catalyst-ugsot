@@ -27,7 +27,7 @@ const cases = [
     'A teammate can’t edit the shared folder',
     'Permission denied',
     'They aren’t in the folder’s group, or the group has no w.',
-    'sudo usermod -aG team them; chmod g+w folder',
+    'sudo usermod -aG team demo; chmod g+w folder',
   ],
 ]
 

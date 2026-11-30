@@ -1,8 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { Reveal, Section, Step } from '../../../design-system'
-import { ran } from './permSim'
-import Terminal from './Terminal'
 import TermWin, { Cmd, Out } from './TermWin'
 
 /* ---------- su vs sudo ---------- */
@@ -201,33 +199,16 @@ const forms = [
   ['exit', 'Leave the shell you’re in and go back to the one before.'],
 ]
 
-const suTasks = [
-  { label: 'Check what you may run with sudo', hint: 'sudo -l', done: (st) => ran(st, /^sudo\s+-l$/) },
-  { label: 'Try to become root with su (watch it fail on Ubuntu)', hint: 'su -', done: (st) => ran(st, /^su\s+-$/, false) },
-  { label: 'Become root the Ubuntu way: look, the prompt ends in #', hint: 'sudo -i', done: (st) => st.user === 'root' },
-  {
-    label: 'As root, read /root/secret.txt',
-    hint: 'cat /root/secret.txt',
-    done: (st) => st.events.some((e) => e.user === 'root' && e.ok && /^cat\s+\/root\/secret\.txt$/.test(e.line)),
-  },
-  { label: 'Go back to being student', hint: 'exit', done: (st) => st.events.some((e) => e.user === 'root' && /^exit$/.test(e.line)) && st.user === 'student' },
-  { label: 'Become demo in a fresh login, then check with whoami', hint: 'su - demo', done: (st) => st.events.some((e) => e.user === 'demo' && e.line === 'whoami') },
-  {
-    label: 'Back as student, run one command as demo without staying demo',
-    hint: "su -c 'ls -l ~' demo",
-    done: (st) => st.events.some((e) => e.user === 'student' && e.ok && /^su\s+-c\s/.test(e.line)),
-  },
-]
 
 export default function Su() {
   return (
     <Section
       id="su"
-      eyebrow="Part 6 · su"
+      eyebrow="Part 12 · su"
       title="su: become another user for a while"
       intro="sudo borrows root’s power for one command. su (switch user) starts a whole new shell as someone else, until you type exit."
       tone="alt"
-      steps={3}
+      steps={2}
     >
       <p className="l6-main">su and sudo both change who you are, in different ways.</p>
       <div className="l6-su-compare">
@@ -262,16 +243,6 @@ export default function Su() {
             </li>
           ))}
         </ul>
-      </Step>
-      <Step n={3}>
-        <p className="l6-main">Try it: switch users, then get back safely.</p>
-        <Terminal
-          tasks={suTasks}
-          welcome={['You are student. Passwords you type here are invisible, just like on real Linux.', 'Start with: sudo -l']}
-          label="su practice terminal: type a command"
-          win="🎉 You can switch users and get back safely!"
-        />
-        <p className="small">Can’t get into a folder as demo? Of course: demo has demo’s permissions, not yours. Try ls /home/student while you are demo.</p>
       </Step>
     </Section>
   )

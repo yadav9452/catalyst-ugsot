@@ -107,7 +107,7 @@ export function Decoder({ start = '-rwxr-x---', showNumber = true }) {
       </div>
       {showNumber && (
         <p className="l6-dec-total">
-          As a number: <code>chmod {octal(mode)}</code> <span className="small">(you’ll learn this in Part 4)</span>
+          As a number: <code>chmod {octal(mode)}</code> <span className="small">(you’ll learn this in Part 8)</span>
         </p>
       )}
     </div>
@@ -177,7 +177,7 @@ function Challenge({ title, str, qs }) {
 
 const yn = ['Allowed', 'Not allowed']
 
-/* ---------- The book's examples (Table 9-3): a real ls -l listing, tap a line to see what it allows ---------- */
+/* ---------- Eight real examples (TLCL Table 9-3): a real ls -l listing, tap a line to see what it allows ---------- */
 
 const bookLines = [
   ['-rwx------', 'student', '52', 'backup.sh', 'Only the owner can read, change and run it. Nobody else gets in at all.'],
@@ -216,7 +216,7 @@ function BookCards() {
               className={`l6-lsline ${i === k ? 'is-on' : ''}`}
               onClick={() => setI(k)}
             >
-              <span className="l6-lsline-perm">{st}</span> 1 student {g.padEnd(7)} {size.padStart(4)} Nov 29 10:00 {n}
+              <span className="l6-lsline-perm">{st}</span> {st[0] === 'd' ? 2 : 1} student {g.padEnd(7)} {size.padStart(4)} Nov 29 10:00 {n}
             </button>
           ))}
         </div>
@@ -273,7 +273,7 @@ export default function Reading() {
   return (
     <Section
       id="read"
-      eyebrow="Part 2 · Reading the string"
+      eyebrow="Part 6 · Reading the string"
       title="Read it left to right: type first, then three sets"
       intro="Ten characters: the first says what kind of thing it is (file, folder…). Then three sets of three: the owner’s, the group’s, and everyone else’s. A letter means allowed, a dash means not allowed."
       tone="alt"
