@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
-import { Callout, Reveal, Section, Step, useStep } from '../../../design-system'
-import { img } from '../images'
+import { Callout, Reveal, Section, Step } from '../../../design-system'
+import { SimPair } from './TermWin'
 
 /* ---------- APT vs dpkg ---------- */
 
 const table = [
+  ['Kind of tool', 'High-level', 'Low-level'],
   ['Role', '🧠 The brain', '✋ The hands'],
   ['Job', 'Makes decisions and resolves dependencies', 'Carries out the installation'],
   ['Handles dependencies?', '✅ Yes', '❌ No'],
@@ -78,12 +79,11 @@ const results = {
 }
 
 function Inside() {
-  const { guided, step } = useStep()
   const [pkg, setPkg] = useState('git')
   const [phase, setPhase] = useState(0)
   const [running, setRunning] = useState(false)
   const res = results[pkg]
-  const shown = guided ? Math.min(step, res.length) : Math.min(phase, res.length)
+  const shown = Math.min(phase, res.length)
 
   const busy = running && phase < res.length
 
@@ -113,11 +113,9 @@ function Inside() {
             </button>
           ))}
         </div>
-        {!guided && (
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => start()} disabled={busy}>
-            ▶ Run
-          </button>
-        )}
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => start()} disabled={busy}>
+          ▶ Run
+        </button>
       </div>
       <ol className="l7-stages">
         {stageNames.map(([icon, name, q], k) => {
@@ -147,58 +145,99 @@ function Inside() {
   )
 }
 
+const UPDATED = ['sudo apt update']
+const DPKG_L = ['dpkg -l curl', 'dpkg -l git']
+
+const families = [
+  ['Debian, Ubuntu, Mint', '.deb', 'dpkg', 'apt (also apt-get)'],
+  ['Fedora, Red Hat, CentOS', '.rpm', 'rpm', 'dnf (older: yum)'],
+]
+
 export default function AptDpkg() {
   return (
-    <>
-      <Section
-        id="apt"
-        eyebrow="Part 4 · APT and dpkg"
-        title="Two tools, one team"
-        intro="APT stands for Advanced Package Tool. It’s the main way to manage packages on Debian and Ubuntu. It talks to the repositories, works out dependencies, then hands the actual installing to dpkg."
-        steps={2}
-      >
-        <Step n={1}>
-          <div className="table-wrap l7-table">
-            <table className="compare">
-              <thead>
-                <tr>
-                  <th scope="col"> </th>
-                  <th scope="col">APT</th>
-                  <th scope="col">dpkg</th>
+    <Section
+      id="apt"
+      eyebrow="Part 6 · apt and dpkg"
+      title="Two tools, one team"
+      intro="APT (Advanced Package Tool) is the high-level tool: it talks to the repositories and works out dependencies. dpkg is the low-level tool: it puts the files on the disk."
+      tone="alt"
+      steps={4}
+    >
+      <Reveal>
+        <div className="table-wrap l7-table">
+          <table className="compare">
+            <thead>
+              <tr>
+                <th scope="col"> </th>
+                <th scope="col">APT</th>
+                <th scope="col">dpkg</th>
+              </tr>
+            </thead>
+            <tbody>
+              {table.map((r) => (
+                <tr key={r[0]}>
+                  <th scope="row">{r[0]}</th>
+                  <td>{r[1]}</td>
+                  <td>{r[2]}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {table.map((r) => (
-                  <tr key={r[0]}>
-                    <th scope="row">{r[0]}</th>
-                    <td>{r[1]}</td>
-                    <td>{r[2]}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Step>
-        <Step n={2}>
-          <WhoDoesIt />
-        </Step>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Reveal>
+      <Step n={1}>
+        <WhoDoesIt />
+      </Step>
+      <Step n={2}>
+        <SimPair main="apt knows the repository. dpkg knows your disk." prep={UPDATED} cmds={DPKG_L}>
+          <code>dpkg -l</code> lists what is installed. <code>ii</code> means installed. git isn’t installed yet, so dpkg finds nothing, even though <code>apt show git</code>{' '}
+          finds it in the repository. (More dpkg questions in Part 11.)
+        </SimPair>
+      </Step>
+      <Step n={3}>
+        <h3 className="sub">Inside apt install: four checks, then dpkg</h3>
+        <p className="l7-lead">Pick a package and press Run. Watch APT work through its checks, then hand over to dpkg.</p>
+        <Inside />
+        <Callout>
+          The same loop runs when you deploy a website: your server asks a repository for nginx, gets it plus its dependencies, and installs them. No downloads by hand,
+          no guessing versions.
+        </Callout>
+      </Step>
+      <Step n={4}>
+        <h3 className="sub">Every family has the same pair</h3>
+        <div className="table-wrap l7-table">
+          <table className="compare">
+            <thead>
+              <tr>
+                <th scope="col">Family</th>
+                <th scope="col">Files</th>
+                <th scope="col">Low-level tool</th>
+                <th scope="col">High-level tool</th>
+              </tr>
+            </thead>
+            <tbody>
+              {families.map((f) => (
+                <tr key={f[0]}>
+                  <th scope="row">{f[0]}</th>
+                  <td>
+                    <code>{f[1]}</code>
+                  </td>
+                  <td>
+                    <code>{f[2]}</code>
+                  </td>
+                  <td>
+                    <code>{f[3]}</code>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <Callout label="apt or apt-get?">
           You’ll see both in tutorials. apt is the newer, friendlier command with a progress bar and colours: use it when you type. apt-get is older and its output never
           changes, so scripts often use it. They install the same packages.
         </Callout>
-      </Section>
-
-      <Section id="inside" eyebrow="How APT works inside" title="Four checks before anything is installed" intro="Pick a package and press Run. Watch APT work through its checks, then hand over to dpkg." tone="alt" steps={5}>
-        <Reveal>
-          <Inside />
-        </Reveal>
-        <Reveal className="l7-strip">
-          <figure className="l7-shot">
-            <img src={img['apt-internals']} alt="APT’s four stages: check the database, calculate dependencies, check conflicts, download files" />
-            <figcaption className="small">The same four stages, from the lecture slides.</figcaption>
-          </figure>
-        </Reveal>
-      </Section>
-    </>
+      </Step>
+    </Section>
   )
 }

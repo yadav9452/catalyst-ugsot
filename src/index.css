@@ -92,6 +92,9 @@ mark { background: none; color: var(--red); font-weight: 700; }
 .section-head { margin-bottom: 40px; }
 .section-head h2 { font-size: clamp(32px, 4.2vw, 52px); }
 .eyebrow { font-family: var(--display); font-size: 14px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); margin-bottom: 12px; }
+/* Section labels (“Part 3 · …”, “Warm-up”, “Practice · …”) at twice the size, on every lecture page (user request 30 Nov 2026). */
+.section-head .eyebrow { font-size: 30px; line-height: 1.25; letter-spacing: 0.08em; margin-bottom: 16px; }
+@media (max-width: 600px) { .section-head .eyebrow { font-size: 24px; } }
 .tone-red .eyebrow { color: #ffe1e3; }
 .tone-rose .eyebrow { color: var(--red-dark); }
 .intro { margin-top: 16px; font-size: 19px; color: var(--muted); }

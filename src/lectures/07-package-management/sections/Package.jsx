@@ -34,12 +34,19 @@ const contents = [
     text: 'Manuals and help pages, so man nginx works.',
   },
   {
+    k: 'scripts',
+    icon: '📜',
+    name: 'Setup scripts',
+    where: 'inside the package',
+    text: 'Small scripts that run before and after installing. nginx’s scripts start the web server for you.',
+  },
+  {
     k: 'meta',
     icon: '🏷',
     name: 'Metadata',
     where: 'inside the package',
     text: 'Information about the package: its name, version, who made it, and which other packages it depends on.',
-    sample: ['Package: nginx', 'Version: 1.24.0-2ubuntu7.1', 'Architecture: amd64', 'Depends: nginx-common, libc6, libssl3t64, zlib1g', 'Description: small, powerful, scalable web/proxy server'],
+    sample: ['Package: nginx', 'Version: 1.24.0-2ubuntu7.1', 'Architecture: amd64', 'Depends: libc6 (>= 2.34), nginx-common, libssl3t64', 'Description: small, powerful, scalable web/proxy server'],
   },
 ]
 
@@ -127,63 +134,167 @@ function FileName() {
   )
 }
 
-const families = [
-  ['Debian, Ubuntu, Mint', '.deb', 'apt (with dpkg)', 'sudo apt install nginx'],
-  ['Fedora, Red Hat, Rocky', '.rpm', 'dnf (with rpm)', 'sudo dnf install nginx'],
-  ['Arch Linux', '.pkg.tar.zst', 'pacman', 'sudo pacman -S nginx'],
-  ['macOS', 'bottles', 'Homebrew', 'brew install nginx'],
-  ['Windows', '.msi / .exe', 'winget', 'winget install Git.Git'],
+/* ---------- Who makes a package (book: upstream → maintainer → repository) ---------- */
+
+const makers = [
+  ['👩‍💻', 'Upstream author', 'Writes the program and shares its source code. Example: the nginx team.'],
+  ['🧑‍🔧', 'Package maintainer', 'Often works for Ubuntu. Builds the program for Ubuntu, adds the metadata and setup scripts, and fixes it to fit in.'],
+  ['🗄', 'Repository', 'The finished .deb is signed and stored on Ubuntu’s servers.'],
+  ['💻', 'You', 'One command downloads and installs it: sudo apt install nginx.'],
+]
+
+function Makers() {
+  return (
+    <ol className="l7-makers">
+      {makers.map(([icon, t, d], k) => (
+        <Reveal as="li" key={t} delay={k * 0.08} className="l7-maker">
+          <span className="l7-maker-icon" aria-hidden="true">
+            {icon}
+          </span>
+          <strong>{t}</strong>
+          <small>{d}</small>
+        </Reveal>
+      ))}
+    </ol>
+  )
+}
+
+/* ---------- Package families (book Table 14-1 and 14-2) ---------- */
+
+const distros = [
+  ['Ubuntu', 'deb'],
+  ['Fedora', 'rpm'],
+  ['Debian', 'deb'],
+  ['Red Hat Enterprise Linux', 'rpm'],
+  ['Linux Mint', 'deb'],
+  ['CentOS', 'rpm'],
+  ['Raspberry Pi OS', 'deb'],
+  ['openSUSE', 'rpm'],
+]
+
+function FamilySort() {
+  const [ans, setAns] = useState({})
+  const score = distros.filter((t, k) => ans[k] === t[1]).length
+  const answered = Object.keys(ans).length
+  return (
+    <div className="l7-sort">
+      <p className="l7-pick-label">Which family? Tap .deb or .rpm for each Linux</p>
+      <ul className="l7-sort-list">
+        {distros.map(([t, right], k) => (
+          <li key={t} className={ans[k] ? (ans[k] === right ? 'is-right' : 'is-wrong') : ''}>
+            <span>{t}</span>
+            <span className="l7-seg sm" role="group" aria-label={`Package family of ${t}`}>
+              {['deb', 'rpm'].map((w) => (
+                <button key={w} type="button" className={ans[k] === w ? 'is-on' : ''} aria-pressed={ans[k] === w} onClick={() => setAns((a) => ({ ...a, [k]: w }))}>
+                  .{w}
+                </button>
+              ))}
+            </span>
+            {ans[k] && (
+              <span className="l7-sort-mark" aria-hidden="true">
+                {ans[k] === right ? '✓' : '✗'}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="l7-score" aria-live="polite">
+        {answered === distros.length ? `${score} / ${distros.length} correct${score === distros.length ? ' 🎉' : '. Hint: Debian’s children use .deb; Red Hat’s use .rpm.'}` : `${answered} of ${distros.length} answered`}
+      </p>
+    </div>
+  )
+}
+
+const tools = [
+  ['Debian style', 'Debian, Ubuntu, Mint, Raspberry Pi OS', '.deb', 'sudo apt install nginx'],
+  ['Red Hat style', 'Fedora, Red Hat, CentOS, openSUSE', '.rpm', 'sudo dnf install nginx'],
+]
+
+const others = [
+  ['Arch Linux', 'pacman', 'sudo pacman -S nginx'],
+  ['macOS', 'Homebrew', 'brew install nginx'],
+  ['Windows', 'winget', 'winget install Git.Git'],
 ]
 
 export default function Package() {
   return (
-    <Section
-      id="package"
-      eyebrow="Part 2 · Packages"
-      title="What is a package?"
-      intro="A package is a compressed archive file used to install software on a Linux system. One file, with everything the program needs inside."
-      steps={2}
-    >
-      <Reveal>
-        <Unbox />
-      </Reveal>
-      <Step n={1}>
-        <h3 className="sub">A package’s name tells you a lot</h3>
-        <FileName />
-      </Step>
-      <Step n={2}>
-        <h3 className="sub">Different families, same idea</h3>
-        <p className="l7-lead">Each Linux family has its own package format and manager. In this course we use Ubuntu, so: .deb files and apt.</p>
-        <div className="table-wrap l7-table">
-          <table className="compare">
-            <thead>
-              <tr>
-                <th scope="col">System</th>
-                <th scope="col">Package files</th>
-                <th scope="col">Package manager</th>
-                <th scope="col">Install nginx</th>
-              </tr>
-            </thead>
-            <tbody>
-              {families.map((f) => (
-                <tr key={f[0]}>
-                  <th scope="row">{f[0]}</th>
-                  <td>
-                    <code>{f[1]}</code>
-                  </td>
-                  <td>{f[2]}</td>
-                  <td>
-                    <code>{f[3]}</code>
-                  </td>
+    <>
+      <Section
+        id="package"
+        eyebrow="Part 1 · What is a package?"
+        title="One file with everything a program needs"
+        intro="A package is a compressed archive file used to install software on Linux. Open one and look inside."
+        steps={2}
+      >
+        <Reveal>
+          <Unbox />
+        </Reveal>
+        <Step n={1}>
+          <h3 className="sub">A package’s name tells you a lot</h3>
+          <FileName />
+        </Step>
+        <Step n={2}>
+          <h3 className="sub">Who makes a package?</h3>
+          <p className="l7-lead">Four steps take a program from the person who writes it to your computer.</p>
+          <Makers />
+        </Step>
+        <Callout>
+          A Node.js project works the same way. Its package.json is the metadata: name, version and dependencies. npm install reads it and fetches every dependency, just
+          like apt.
+        </Callout>
+      </Section>
+
+      <Section
+        id="families"
+        eyebrow="Part 2 · Package families"
+        title="Two big families: .deb and .rpm"
+        intro="Most Linux systems use one of two package formats. A package made for one family won’t install on the other."
+        tone="alt"
+        steps={1}
+      >
+        <Reveal>
+          <FamilySort />
+        </Reveal>
+        <Step n={1}>
+          <h3 className="sub">Same job, different commands</h3>
+          <div className="table-wrap l7-table">
+            <table className="compare">
+              <thead>
+                <tr>
+                  <th scope="col">Family</th>
+                  <th scope="col">Used by</th>
+                  <th scope="col">Files</th>
+                  <th scope="col">Install nginx</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Step>
-      <Callout>
-        A Node.js project works the same way. Its package.json is the metadata: name, version and dependencies. npm install reads it and fetches every dependency, just like apt.
-      </Callout>
-    </Section>
+              </thead>
+              <tbody>
+                {tools.map((f) => (
+                  <tr key={f[0]}>
+                    <th scope="row">{f[0]}</th>
+                    <td>{f[1]}</td>
+                    <td>
+                      <code>{f[2]}</code>
+                    </td>
+                    <td>
+                      <code>{f[3]}</code>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="l7-lead l7-mt">
+            We use Ubuntu, so this course uses the Debian family: .deb files and <strong>apt</strong>. Other systems have their own package managers:
+          </p>
+          <ul className="l7-others">
+            {others.map(([sys, pm, c]) => (
+              <li key={sys}>
+                <strong>{sys}</strong> <span>{pm}</span> <code>{c}</code>
+              </li>
+            ))}
+          </ul>
+        </Step>
+      </Section>
+    </>
   )
 }

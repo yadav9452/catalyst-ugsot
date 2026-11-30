@@ -24,6 +24,12 @@ const cases = [
     'sudo apt full-upgrade',
   ],
   [
+    '$ sudo dpkg -i chrome.deb',
+    'dpkg: dependency problems - leaving unconfigured',
+    'dpkg installs a file but never downloads what it needs.',
+    'sudo apt install -f',
+  ],
+  [
     '$ sudo apt install nginx',
     "E: dpkg was interrupted, you must manually run 'sudo dpkg --configure -a' to correct the problem.",
     'A previous install was stopped halfway (closed terminal, power cut).',
@@ -56,7 +62,7 @@ export default function DevLife() {
   return (
     <Section
       id="dev"
-      eyebrow="apt in a developer’s life"
+      eyebrow="Developer life"
       title="Errors you will meet, and their fixes"
       intro="Every one of these happens to real developers, often on the first day with a new server. Read the error, guess the fix, then flip the card."
     >

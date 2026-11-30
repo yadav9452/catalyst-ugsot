@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { Callout, Reveal, Section, Step, useStep } from '../../../design-system'
+import { SimPair } from './TermWin'
 
 /* ---------- Linux as a web server OS: follow a request ---------- */
 
@@ -8,7 +9,12 @@ const hops = [
   ['🧑‍💻', 'Browser', 'A visitor opens https://my-site.com.', null],
   ['🌍', 'Internet', 'The request travels across the internet to your server’s address.', null],
   ['🐧', 'Ubuntu server', 'A cloud computer running Linux, with no screen or desktop. You control it over SSH from your terminal.', null],
-  ['🚦', 'nginx', 'The web server receives the request. It sends back HTML, CSS and images from /var/www, or passes the request to your app.', 'sudo apt install nginx'],
+  [
+    '🚦',
+    'nginx',
+    'The web server receives the request. It sends back HTML, CSS and images from /var/www, or passes the request to your app.',
+    'sudo apt install nginx',
+  ],
   ['🟩', 'Node.js app', 'Your code runs here: it builds the page or the data the visitor asked for.', 'sudo apt install nodejs'],
   ['🗃', 'Database', 'Your app reads and saves data, such as users and orders.', 'sudo apt install postgresql'],
 ]
@@ -22,7 +28,13 @@ function Request() {
       <ol className="l7-req-path">
         {hops.map(([icon, name], k) => (
           <li key={name}>
-            <button type="button" className={`l7-req-hop ${k === i ? 'is-on' : ''} ${k < i ? 'is-past' : ''} ${k >= 2 ? 'is-server' : ''}`} aria-pressed={k === i} onClick={() => setLocal(k)} disabled={guided}>
+            <button
+              type="button"
+              className={`l7-req-hop ${k === i ? 'is-on' : ''} ${k < i ? 'is-past' : ''} ${k >= 2 ? 'is-server' : ''}`}
+              aria-pressed={k === i}
+              onClick={() => setLocal(k)}
+              disabled={guided}
+            >
               <span aria-hidden="true">{icon}</span>
               <strong>{name}</strong>
             </button>
@@ -93,7 +105,14 @@ function Environments() {
         </button>
       </div>
       <AnimatePresence mode="wait">
-        <motion.dl key={env} className={`l7-env-card is-${env}`} initial={{ opacity: 0, rotateY: -12 }} animate={{ opacity: 1, rotateY: 0 }} exit={{ opacity: 0 }} aria-live="polite">
+        <motion.dl
+          key={env}
+          className={`l7-env-card is-${env}`}
+          initial={{ opacity: 0, rotateY: -12 }}
+          animate={{ opacity: 1, rotateY: 0 }}
+          exit={{ opacity: 0 }}
+          aria-live="polite"
+        >
           {envRows.map((r) => (
             <div key={r[0]}>
               <dt>{r[0]}</dt>
@@ -122,7 +141,13 @@ function EnvSort() {
                 ['local', '💻 Local'],
                 ['prod', '🌐 Production'],
               ].map(([w, label]) => (
-                <button key={w} type="button" className={ans[k] === w ? 'is-on' : ''} aria-pressed={ans[k] === w} onClick={() => setAns((a) => ({ ...a, [k]: w }))}>
+                <button
+                  key={w}
+                  type="button"
+                  className={ans[k] === w ? 'is-on' : ''}
+                  aria-pressed={ans[k] === w}
+                  onClick={() => setAns((a) => ({ ...a, [k]: w }))}
+                >
                   {label}
                 </button>
               ))}
@@ -136,7 +161,9 @@ function EnvSort() {
         ))}
       </ul>
       <p className="l7-score" aria-live="polite">
-        {answered === sortItems.length ? `${score} / ${sortItems.length} correct${score === sortItems.length ? ' 🎉' : ''}` : `${answered} of ${sortItems.length} answered`}
+        {answered === sortItems.length
+          ? `${score} / ${sortItems.length} correct${score === sortItems.length ? ' 🎉' : ''}`
+          : `${answered} of ${sortItems.length} answered`}
       </p>
     </div>
   )
@@ -145,7 +172,11 @@ function EnvSort() {
 /* ---------- Why the cloud uses Linux ---------- */
 
 const reasons = [
-  ['💸', 'Free and open source', 'No licence to pay for each server. With hundreds of servers, that saves a lot of money, and anyone can read and improve the code.'],
+  [
+    '💸',
+    'Free and open source',
+    'No licence to pay for each server. With hundreds of servers, that saves a lot of money, and anyone can read and improve the code.',
+  ],
   ['🪶', 'Lightweight', 'A server doesn’t need a desktop. Without one, more memory and processor power is left for your website.'],
   ['🛡', 'Secure', 'Users and permissions (Lecture 6) limit damage, and security fixes arrive quickly through apt.'],
   ['⏱', 'Stable', 'Linux servers can run for months without a restart. Websites need to be up all the time.'],
@@ -187,14 +218,25 @@ function Reasons() {
   return (
     <div className="l7-reasons">
       {reasons.map(([icon, t, d], k) => (
-        <button key={t} type="button" className={`l7-reason ${open === k ? 'is-open' : ''}`} aria-expanded={open === k} onClick={() => setOpen(open === k ? null : k)}>
+        <button
+          key={t}
+          type="button"
+          className={`l7-reason ${open === k ? 'is-open' : ''}`}
+          aria-expanded={open === k}
+          onClick={() => setOpen(open === k ? null : k)}
+        >
           <span className="l7-reason-icon" aria-hidden="true">
             {icon}
           </span>
           <strong>{t}</strong>
           <AnimatePresence initial={false}>
             {open === k && (
-              <motion.span className="l7-reason-text" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+              <motion.span
+                className="l7-reason-text"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+              >
                 {d}
               </motion.span>
             )}
@@ -206,16 +248,19 @@ function Reasons() {
   )
 }
 
+const UPDATED = ['sudo apt update']
+const SERVE = ['sudo apt install nginx', 'systemctl status nginx', 'curl localhost']
+
 export default function WebContext() {
   return (
     <>
       <Section
         id="server"
-        eyebrow="Part 7 · Linux in web development"
+        eyebrow="Part 13 · Linux as a web server OS"
         title="Linux is the web server’s operating system"
         intro="Most of the servers behind the websites you use run Linux. Follow one visit to a website and see where Linux, and apt, come in."
         tone="alt"
-        steps={5}
+        steps={6}
       >
         <Reveal>
           <Request />
@@ -224,17 +269,23 @@ export default function WebContext() {
         <div className="card-grid four">
           {links.map(([n, t, d]) => (
             <Reveal key={t} className="card">
-              <span className="l7-lec">Lecture {n}</span>
+              <span className="l7-lec">{n === '7' ? 'Today' : `Lecture ${n}`}</span>
               <h4>{t}</h4>
               <p>{d}</p>
             </Reveal>
           ))}
         </div>
+        <Step n={6}>
+          <SimPair main="Your first web server in three commands" prep={UPDATED} cmds={SERVE} short>
+            Ubuntu starts nginx as soon as it’s installed. <code>systemctl status nginx</code> shows it’s running, and <code>curl localhost</code> asks it for
+            its home page, just like a browser would.
+          </SimPair>
+        </Step>
       </Section>
 
       <Section
         id="environments"
-        eyebrow="Two places your code lives"
+        eyebrow="Part 14 · Local vs production"
         title="Local vs production environments"
         intro="An environment is a place where your code runs. You build on your own laptop (local). Real users visit the live site (production)."
         steps={1}
@@ -246,12 +297,20 @@ export default function WebContext() {
           <EnvSort />
         </Step>
         <Callout label="“But it works on my machine!”">
-          A classic bug: the site works locally but breaks in production, because the two have different versions of Node.js, a library or the OS. Keep them alike: use Ubuntu
-          in WSL like your server does, and install the same package versions with apt. Later you’ll meet tools like Docker that make the two match exactly.
+          A classic bug: the site works locally but breaks in production, because the two have different versions of Node.js, a library or the OS. Keep them
+          alike: use Ubuntu in WSL like your server does, and install the same package versions with apt. Later you’ll meet tools like Docker that make the two
+          match exactly.
         </Callout>
       </Section>
 
-      <Section id="cloud" eyebrow="The cloud" title="Why the cloud runs on Linux" intro="AWS, Google Cloud and Azure all let you rent Linux servers, and most of their customers do. Here’s why." tone="rose" steps={1}>
+      <Section
+        id="cloud"
+        eyebrow="Part 15 · Why the cloud uses Linux"
+        title="Why the cloud runs on Linux"
+        intro="AWS, Google Cloud and Azure all let you rent Linux servers, and most of their customers do. Here’s why."
+        tone="rose"
+        steps={1}
+      >
         <Reveal>
           <Reasons />
         </Reveal>

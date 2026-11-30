@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { Reveal, Section, Step } from '../../../design-system'
+import { SimPair } from './TermWin'
 
 const blocks = [
   ['bin', '⚙️', 'nginx program', '/usr/sbin/nginx'],
@@ -91,9 +92,14 @@ const rows = [
   ['Use it when…', 'you may reinstall later', 'you want a fresh start', 'apt suggests it, or to free space'],
 ]
 
+const WITH_GIT = ['sudo apt update', 'sudo apt install git']
+const REMOVE = ['sudo apt remove git']
+const AUTO = ['sudo apt autoremove']
+const AFTER_REMOVE = ['sudo apt update', 'sudo apt install git', 'sudo apt remove git']
+
 export default function Cleanup() {
   return (
-    <Section id="cleanup" eyebrow="Removing software" title="remove, purge or autoremove?" intro="Three ways to clean up, each taking away a bit more. Try them on nginx." steps={1}>
+    <Section id="cleanup" eyebrow="Part 9 · Remove software" title="remove, purge or autoremove?" intro="Three ways to clean up, each taking away a bit more. Try them on nginx." steps={2}>
       <Reveal>
         <CleanLab />
       </Reveal>
@@ -120,6 +126,14 @@ export default function Cleanup() {
             </tbody>
           </table>
         </div>
+      </Step>
+      <Step n={2}>
+        <SimPair main="remove leaves the dependencies behind…" prep={WITH_GIT} cmds={REMOVE} short>
+          git is gone, but git-man and liberror-perl stay. apt even tells you: they’re “no longer required”.
+        </SimPair>
+        <SimPair main="…and autoremove clears them." prep={AFTER_REMOVE} cmds={AUTO} short>
+          It removes every package that was installed only as a dependency and that nothing needs now.
+        </SimPair>
       </Step>
     </Section>
   )

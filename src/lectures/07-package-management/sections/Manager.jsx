@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { Callout, Reveal, Section, Step, useStep } from '../../../design-system'
-import { img } from '../images'
+import { Reveal, Section, Step } from '../../../design-system'
+import { SimWin } from './TermWin'
 
 /* ---------- Seven jobs ---------- */
 
@@ -44,102 +44,32 @@ function Jobs() {
   )
 }
 
-/* ---------- How a package manager works ---------- */
-
-const nodes = [
-  ['local', '💻', 'Local system', 'your laptop or server'],
-  ['pm', '🔧', 'Package manager', 'apt'],
-  ['repo', '🗄', 'Repository', 'archive.ubuntu.com'],
-  ['data', '📋', 'Data', 'package lists, versions'],
-  ['pkgs', '📦', 'Packages', '.deb files'],
-  ['deps', '🧩', 'Dependencies', 'what each package needs'],
-]
-
-const stages = [
-  { on: ['local', 'pm'], text: 'You type sudo apt install git on your local system. The package manager, apt, takes the request.' },
-  { on: ['pm', 'repo', 'data'], text: 'apt checks the data it downloaded from the repository: is there a package called git? Which version?' },
-  { on: ['repo', 'pkgs', 'deps'], text: 'The data says git depends on git-man and liberror-perl. Those are dependencies, so they’re added to the list.' },
-  { on: ['repo', 'pkgs', 'pm'], text: 'apt downloads all three packages from the repository.' },
-  { on: ['pm', 'local'], text: 'apt installs them on your system and records them in its local database. git is ready to use.' },
-]
-
-function Flow() {
-  const { guided, step } = useStep()
-  const [local, setLocal] = useState(0)
-  const i = guided ? Math.max(0, Math.min(step, stages.length) - 1) : local
-  const s = stages[i]
-  return (
-    <div className="l7-flow">
-      <div className="l7-flow-map">
-        {nodes.map(([k, icon, name, sub]) => (
-          <motion.div key={k} className={`l7-node l7-node-${k} ${s.on.includes(k) ? 'is-on' : ''}`} animate={{ scale: s.on.includes(k) ? 1.05 : 1 }}>
-            <span aria-hidden="true">{icon}</span>
-            <strong>{name}</strong>
-            <small>{sub}</small>
-          </motion.div>
-        ))}
-      </div>
-      <div className="l7-flow-foot">
-        <AnimatePresence mode="wait">
-          <motion.p key={i} className="l7-flow-text" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} aria-live="polite">
-            <span className="l7-flow-n">
-              {i + 1}/{stages.length}
-            </span>{' '}
-            {s.text}
-          </motion.p>
-        </AnimatePresence>
-        {!guided && (
-          <div className="l7-flow-btns">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLocal(Math.max(0, i - 1))} disabled={i === 0}>
-              ← Back
-            </button>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => setLocal((i + 1) % stages.length)}>
-              {i === stages.length - 1 ? '↺ Again' : 'Next →'}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
+const NGINX = ['sudo apt install nginx']
+const UPDATED = ['sudo apt update']
 
 export default function Manager() {
   return (
-    <>
-      <Section
-        id="manager"
-        eyebrow="Part 3 · Package managers"
-        title="What is a package manager?"
-        intro="A tool for installing, updating, configuring and removing software packages on a Linux system."
-        tone="alt"
-        steps={1}
-      >
-        <Reveal className="l7-two">
-          <figure className="l7-shot">
-            <img src={img['pm-overview']} alt="A package manager installs, updates, configures and removes software packages (.deb or .rpm) for the system and its applications" />
-          </figure>
-          <div>
-            <p className="l7-lead">
-              You tell it <strong>what</strong> you want. It works out <strong>how</strong>: where to get it, what else is needed, and where every file goes.
-            </p>
-            <p className="l7-lead l7-mt">On Ubuntu the package manager is <code>apt</code>.</p>
-          </div>
-        </Reveal>
-        <Step n={1}>
-          <h3 className="sub">Its seven jobs</h3>
-          <Jobs />
-        </Step>
-      </Section>
-
-      <Section id="flow" eyebrow="How it works" title="What happens when you install something" intro="Follow one request from your terminal to the repository and back." steps={5}>
-        <Reveal>
-          <Flow />
-        </Reveal>
-        <Callout>
-          The same loop runs when you deploy a website: your server asks a repository for nginx, gets it plus its dependencies, and installs them. No downloads by hand,
-          no guessing versions.
-        </Callout>
-      </Section>
-    </>
+    <Section
+      id="manager"
+      eyebrow="Part 3 · What a package manager does"
+      title="You say what. It works out how."
+      intro="A package manager is a tool for installing, updating, configuring and removing packages. On Ubuntu it’s called apt."
+      steps={1}
+    >
+      <Reveal className="l7-two l7-two-top">
+        <div>
+          <p className="l7-main">One command, many jobs.</p>
+          <p className="l7-lead">
+            Remember the nginx hunt? You type <code>sudo apt install nginx</code>. apt finds it, sees it needs nginx-common, downloads both, checks they’re genuine and
+            installs them in the right order. You did none of that by hand.
+          </p>
+        </div>
+        <SimWin prep={UPDATED} cmds={NGINX} short />
+      </Reveal>
+      <Step n={1}>
+        <h3 className="sub">Its seven jobs: tap each one</h3>
+        <Jobs />
+      </Step>
+    </Section>
   )
 }

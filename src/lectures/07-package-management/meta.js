@@ -10,30 +10,32 @@ export const hero = {
 }
 
 export const goals = [
-  ['Packages', 'What a package is, what’s inside it, and the problems package managers solve'],
+  ['Packages', 'What a package is, who makes it, and the .deb and .rpm families'],
   ['How apt works', 'Repositories, dependencies, and how APT and dpkg share the work'],
-  ['apt commands', 'update, install, remove, purge, autoremove, upgrade, search and show'],
+  ['apt commands', 'update, search, show, install, remove, purge, autoremove, upgrade and full-upgrade'],
+  ['dpkg tools', 'Check what’s installed, find which package owns a file, and install a downloaded .deb'],
   ['Linux on the web', 'Why servers and the cloud run Linux, and local vs production environments'],
 ]
 
 // Top-bar links. Each id must match a <Section id="..."> in the lecture.
 export const chapters = [
-  { id: 'intro', label: 'Why' },
-  { id: 'problem', label: 'The problem' },
+  { id: 'intro', label: 'Warm-up' },
   { id: 'package', label: 'Packages' },
+  { id: 'families', label: '.deb vs .rpm' },
   { id: 'manager', label: 'Package managers' },
-  { id: 'flow', label: 'How it works' },
-  { id: 'apt', label: 'APT & dpkg' },
-  { id: 'inside', label: 'Inside install' },
   { id: 'repos', label: 'Repositories' },
-  { id: 'commands', label: 'apt commands' },
-  { id: 'update', label: 'update vs upgrade' },
-  { id: 'cleanup', label: 'remove & purge' },
-  { id: 'challenge', label: 'Challenge' },
+  { id: 'deps', label: 'Dependencies' },
+  { id: 'apt', label: 'APT & dpkg' },
+  { id: 'before', label: 'apt update' },
+  { id: 'install', label: 'Install' },
+  { id: 'cleanup', label: 'Remove' },
+  { id: 'update', label: 'Upgrade' },
+  { id: 'dpkg', label: 'dpkg tools' },
+  { id: 'other', label: 'Snap & co' },
   { id: 'server', label: 'Web servers' },
   { id: 'environments', label: 'Local vs production' },
-  { id: 'cloud', label: 'Why the cloud' },
-  { id: 'practice', label: 'Practice lab' },
+  { id: 'cloud', label: 'Cloud' },
+  { id: 'lab', label: 'Final lab' },
   { id: 'dev', label: 'Real errors' },
 ]
 
@@ -45,13 +47,13 @@ export const why = [
 ]
 
 export const recap = [
-  'A package is a compressed file with a program, its libraries, config files, docs and metadata (name, version, dependencies).',
-  'A package manager installs, updates, configures and removes packages, and installs their dependencies for you.',
-  'Packages come from repositories: trusted, signed servers. apt update refreshes the list of what they offer.',
-  'APT is the brain (finds packages, works out dependencies); dpkg is the hands (unpacks and sets up .deb files).',
-  'sudo apt install x installs; remove uninstalls but keeps settings; purge deletes settings too; autoremove clears unused dependencies.',
-  'update refreshes the list; upgrade installs newer versions; full-upgrade may also add or remove packages to finish the job.',
-  'apt search finds packages and apt show describes one. Neither needs sudo.',
+  'A package is one compressed file with a program, its config files, docs, setup scripts and metadata (name, version, dependencies).',
+  'Two big families: .deb (Debian, Ubuntu: dpkg + apt) and .rpm (Fedora, Red Hat: rpm + dnf). A package from one won’t install on the other.',
+  'Packages come from repositories: trusted, signed servers. sudo apt update refreshes the list of what they offer; it installs nothing.',
+  'Most programs need shared libraries. apt finds and installs these dependencies for you, and marks them “automatically installed”.',
+  'apt search and apt show only look (no sudo). sudo apt install adds; remove keeps settings; purge deletes them; autoremove clears unused dependencies.',
+  'upgrade installs newer versions; full-upgrade may also add or remove packages to finish the job. Habit: sudo apt update && sudo apt upgrade.',
+  'dpkg knows your disk: dpkg -l, -s, -S, -L. sudo dpkg -i file.deb doesn’t fetch dependencies: fix with sudo apt install -f, or use sudo apt install ./file.deb.',
   'Servers and the cloud run Linux because it’s free, stable, secure, light and easy to automate. Keep local and production as alike as you can.',
 ]
 
@@ -86,10 +88,10 @@ export const quiz = [
     why: 'remove keeps the settings in case you reinstall. purge deletes them too.',
   },
   {
-    q: 'What does a package manager do when a program needs three libraries you don’t have?',
-    options: ['Shows an error and stops', 'Asks you to download them from a website', 'Installs them automatically as dependencies', 'Ignores them'],
-    a: 2,
-    why: 'Resolving and installing dependencies is one of a package manager’s main jobs.',
+    q: 'sudo dpkg -i app.deb says “dependency problems - leaving unconfigured”. What fixes it?',
+    options: ['chmod 777 app.deb', 'sudo apt install -f', 'Download the .deb again', 'sudo dpkg -r dpkg'],
+    a: 1,
+    why: 'dpkg installs a file but never downloads what it needs. apt install -f fetches the missing dependencies and finishes the install.',
   },
   {
     q: 'Why is installing from a repository safer than downloading a program from a random website?',

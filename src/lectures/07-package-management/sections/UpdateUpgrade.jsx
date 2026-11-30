@@ -1,12 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { Callout, Reveal, Section, Step } from '../../../design-system'
+import { SimPair } from './TermWin'
 
+// The same packages and versions as the terminals on this page.
 const PKGS = [
-  ['curl', '8.5.0-10.1', '8.5.0-10.6'],
-  ['openssl', '3.0.13-3.1', '3.0.13-3.5'],
-  ['git', '2.43.0-7', '2.43.0-7.1'],
-  ['python3', '3.12.3-2', '3.12.3-2'],
+  ['curl', '8.5.0-2ubuntu10.1', '8.5.0-2ubuntu10.6'],
+  ['openssl', '3.0.13-0ubuntu3.1', '3.0.13-0ubuntu3.5'],
+  ['libssl3t64', '3.0.13-0ubuntu3.1', '3.0.13-0ubuntu3.5'],
+  ['python3', '3.12.3-0ubuntu2', '3.12.3-0ubuntu2'],
 ]
 
 const start = () => ({ list: PKGS.map((p) => p[1]), inst: PKGS.map((p) => p[1]), msg: 'Your computer’s list was downloaded weeks ago. The repository has moved on. Try the two commands in any order.', bad: false })
@@ -88,20 +90,39 @@ function UpdateLab() {
   )
 }
 
+const UPDATED = ['sudo apt update']
+const LIST = ['apt list --upgradable']
+const UPGRADE = ['sudo apt upgrade']
+const FULL = ['sudo apt full-upgrade']
+const UPGRADED = ['sudo apt update', 'sudo apt upgrade']
+
 export default function UpdateUpgrade() {
   return (
     <Section
       id="update"
-      eyebrow="The most confused pair"
+      eyebrow="Part 10 · Keep it up to date"
       title="update vs upgrade"
       intro="Think of a restaurant. apt update gets you today’s menu. apt upgrade actually orders the new dishes. A new menu alone doesn’t feed you."
       tone="alt"
-      steps={1}
+      steps={3}
     >
       <Reveal>
         <UpdateLab />
       </Reveal>
       <Step n={1}>
+        <SimPair main="See what’s waiting: apt list --upgradable" prep={UPDATED} cmds={LIST}>
+          After <code>apt update</code>, this lists every installed package that has a newer version, and the version you have now.
+        </SimPair>
+      </Step>
+      <Step n={2}>
+        <SimPair main="upgrade installs newer versions, but never adds a package" prep={UPDATED} cmds={UPGRADE} short>
+          linux-generic needs a brand-new package to upgrade, so <code>upgrade</code> “keeps it back”.
+        </SimPair>
+        <SimPair main="full-upgrade may add or remove packages to finish the job" prep={UPGRADED} cmds={FULL} short>
+          Use it when something is kept back: a full system upgrade.
+        </SimPair>
+      </Step>
+      <Step n={3}>
         <h3 className="sub">The everyday habit</h3>
         <div className="l7-cmd l7-cmd-big">
           <span className="l7-p">~$</span> sudo apt update <b className="op">&amp;&amp;</b> sudo apt upgrade
@@ -110,10 +131,8 @@ export default function UpdateUpgrade() {
           <code>&amp;&amp;</code> means “if the first command worked, run the second”. So the list is fresh before anything is upgraded. Run it before installing anything
           new, and regularly on every server you look after.
         </p>
+        <Callout>Most security fixes arrive through these two commands. Servers that are never updated are one of the most common ways websites get hacked.</Callout>
       </Step>
-      <Callout>
-        Most security fixes arrive through these two commands. Servers that are never updated are one of the most common ways websites get hacked.
-      </Callout>
     </Section>
   )
 }

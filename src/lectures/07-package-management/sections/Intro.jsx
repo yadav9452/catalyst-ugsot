@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { Callout, Reveal, Section, Step, useStep } from '../../../design-system'
+import { Callout, Reveal, Section, Step } from '../../../design-system'
 
 /* ---------- Hook: how do you install an app on your phone? ---------- */
 
@@ -91,10 +91,10 @@ function Twin({ t }) {
 /* ---------- The problem: install nginx by hand ---------- */
 
 const PARTS = {
-  nginx: { needs: ['nginx-common', 'libpcre2', 'libssl3', 'zlib1g'], what: 'the web server itself' },
+  nginx: { needs: ['nginx-common', 'libpcre2', 'libssl3t64', 'zlib1g'], what: 'the web server itself' },
   'nginx-common': { needs: [], what: 'shared config files' },
   libpcre2: { needs: [], what: 'pattern-matching library' },
-  libssl3: { needs: ['libc6 (newer)'], what: 'encryption library for HTTPS' },
+  libssl3t64: { needs: ['libc6 (newer)'], what: 'encryption library for HTTPS' },
   zlib1g: { needs: [], what: 'compression library' },
   'libc6 (newer)': { needs: [], what: 'the core C library', warn: true },
 }
@@ -210,14 +210,12 @@ const eras = [
 ]
 
 function Timeline() {
-  const { guided, step } = useStep()
-  const [pick, setPick] = useState(0)
-  const active = guided ? Math.max(0, Math.min(step, eras.length) - 1) : pick
+  const [active, setPick] = useState(0)
   return (
     <div className="l7-time">
       <div className="l7-time-track" role="group" aria-label="Pick a point in history">
         {eras.map((e, k) => (
-          <button key={e[0]} type="button" className={`l7-time-dot ${k === active ? 'is-on' : ''} ${k < active ? 'is-past' : ''}`} aria-pressed={k === active} onClick={() => setPick(k)} disabled={guided}>
+          <button key={e[0]} type="button" className={`l7-time-dot ${k === active ? 'is-on' : ''} ${k < active ? 'is-past' : ''}`} aria-pressed={k === active} onClick={() => setPick(k)}>
             <span aria-hidden="true">{e[2]}</span>
             <strong>{e[0]}</strong>
             <small>{e[1]}</small>
@@ -239,7 +237,7 @@ function Timeline() {
 export default function Intro() {
   return (
     <>
-      <Section id="intro" eyebrow="Part 1 · Warm-up" title="How do you install software on your phone?" intro="Pick the way you’d do it. Then see how Linux does the same job." steps={1}>
+      <Section id="intro" eyebrow="Warm-up" title="How do you install software on your phone?" intro="Pick the way you’d do it. Then see how Linux does the same job." steps={1}>
         <Reveal>
           <PhoneHook />
         </Reveal>
@@ -256,11 +254,11 @@ export default function Intro() {
 
       <Section
         id="problem"
-        eyebrow="The problem"
+        eyebrow="Why it matters"
         title="Why package management exists"
         intro="Let’s install nginx, a popular web server, without a package manager. Each piece needs other pieces, called dependencies. Try it."
         tone="alt"
-        steps={1}
+        steps={2}
       >
         <Reveal>
           <DependencyHunt />
@@ -279,16 +277,15 @@ export default function Intro() {
             ))}
           </div>
         </Step>
-      </Section>
-
-      <Section id="history" eyebrow="A short history" title="From copying files by hand to one command" intro="Package management grew up with Linux. Click through the timeline." steps={4}>
-        <Reveal>
+        <Step n={2}>
+          <h3 className="sub">From copying files by hand to one command</h3>
+          <p className="l7-lead">Ubuntu brings out a new version every six months, and programs get fixes every day. Package management grew up to keep up. Click through.</p>
           <Timeline />
-        </Reveal>
-        <Callout>
-          You’ll meet the same idea again and again: npm for JavaScript, pip for Python, Composer for PHP. Learn how apt works today and every package manager will feel
-          familiar.
-        </Callout>
+          <Callout>
+            You’ll meet the same idea again and again: npm for JavaScript, pip for Python, Composer for PHP. Learn how apt works today and every package manager will feel
+            familiar.
+          </Callout>
+        </Step>
       </Section>
     </>
   )
