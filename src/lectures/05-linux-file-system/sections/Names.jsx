@@ -425,7 +425,7 @@ export function WildcardsPart() {
       id="wildcards"
       eyebrow="Part 10 · Wildcards"
       title="Match many files at once"
-      intro="A wildcard is a symbol that stands in for other letters, like a joker in a card game that can be any card. Instead of typing every file name, you type one pattern. Here are all the core wildcards: tap each one."
+      intro="A wildcard is a symbol that stands in for other letters. Instead of typing every file name, you type one pattern. Here are all the core wildcards: tap each one."
       steps={2}
     >
       <CmdSyntax
