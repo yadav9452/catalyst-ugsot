@@ -896,3 +896,17 @@
 .l5-fam-say p { margin: 0 0 10px; }
 .l5-fam-terms { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 17px; line-height: 1.45; }
 .l5-fam-terms strong { display: inline-block; min-width: 64px; margin-right: 6px; color: var(--red-dark); }
+/* 1 Dec: a live terminal at the top of Parts 5–11 (LiveTerminal), so commands can be shown where they are taught */
+.l5-live { margin: 0 0 32px; }
+.l5-live .l5-tty-body { height: 240px; }
+@media (max-width: 600px) { .l5-live .l5-tty-body { height: 200px; } }
+/* 1 Dec: Part 9 command syntax (nano filename · vim filename), same look as the Part 4 command shape */
+.l5-ed-shape { display: grid; gap: 6px; } /* one command per line */
+.l5-ed-say > div { grid-template-columns: 240px minmax(0, 1fr); }
+.l5-ed-say dt { font-size: 19px; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .l5-ed-say > div { grid-template-columns: minmax(0, 1fr); } }
+/* 1 Dec: “The commands” block (CmdSyntax) right under each part’s heading, then the live terminal */
+.l5-cmdsyn { margin: 0 0 28px; }
+.l5 .l5-cmdsyn-head { margin-top: 0; }
+.l5-cmdsyn .l5-ed-say > div { grid-template-columns: 290px minmax(0, 1fr); }
+@media (max-width: 760px) { .l5-cmdsyn .l5-ed-say > div { grid-template-columns: minmax(0, 1fr); } }

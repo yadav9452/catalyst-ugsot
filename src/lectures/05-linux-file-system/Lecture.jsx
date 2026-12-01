@@ -34,10 +34,10 @@ export default function Lecture() {
       <InTerminal part={5} />
       <LookAround />
       <InTerminal part={6} />
-      <Names />
-      <InTerminal part={7} />
       <Folders />
       <Create />
+      <InTerminal part={7} />
+      <Names />
       <InTerminal part={8} />
       <Editors />
       <InTerminal part={9} />

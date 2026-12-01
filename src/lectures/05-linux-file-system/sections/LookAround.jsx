@@ -4,6 +4,8 @@ import { Callout, OsKeys, Reveal, Section, Step } from '../../../design-system'
 import { fileManagerKeys } from '../../../course/shortcuts'
 import { SYSLOG_LINES as logLines } from './fsSim'
 import TermWin, { Cmd, Out } from './TermWin'
+import { LiveTerminal } from './InTerminal'
+import CmdSyntax from './CmdSyntax'
 
 // Part 6 follows The Linux Command Line (William Shotts), chapter 3 “Exploring the System”.
 
@@ -72,8 +74,7 @@ function LsLab() {
   const order = lsFlags.map(([f]) => f).filter((f) => flags.includes(f))
   const cmd = `ls${order.length ? ' -' + order.join('') : ''}`
   const blocks = [{ label: null, rows: listing(home, flags) }]
-  if (flags.includes('R'))
-    Object.entries(inside).forEach(([d, items]) => blocks.push({ label: `./${d}:`, rows: listing(items, flags) }))
+  if (flags.includes('R')) Object.entries(inside).forEach(([d, items]) => blocks.push({ label: `./${d}:`, rows: listing(items, flags) }))
   const note =
     flags.includes('h') && !flags.includes('l')
       ? '-h only changes the sizes, and sizes only show with -l. Switch on -l.'
@@ -386,6 +387,15 @@ export default function LookAround() {
         intro="ls shows what’s in a folder. Options change how it shows it."
         steps={2}
       >
+        <CmdSyntax
+          rows={[
+            ['ls -l', 'Lists with details: permissions, size, date and name.'],
+            ['ls -a', 'Shows hidden files too (names starting with a dot).'],
+            ['cat notes.txt', 'Prints a short file straight into the terminal.'],
+            ['less /var/log/syslog', 'Opens a long file one page at a time. Space = next page, q = quit.'],
+          ]}
+        />
+        <LiveTerminal part={6} />
         <Reveal>
           <LsLab />
         </Reveal>
@@ -415,7 +425,12 @@ export default function LookAround() {
           <Callout label="Quick check">
             <QuickCheck />
           </Callout>
-          <OsKeys title="Seeing hidden files outside the terminal" rows={fileManagerKeys.slice(0, 2)} winLabel="Windows (File Explorer)" macLabel="Mac (Finder)" />
+          <OsKeys
+            title="Seeing hidden files outside the terminal"
+            rows={fileManagerKeys.slice(0, 2)}
+            winLabel="Windows (File Explorer)"
+            macLabel="Mac (Finder)"
+          />
         </Step>
       </Section>
     </>

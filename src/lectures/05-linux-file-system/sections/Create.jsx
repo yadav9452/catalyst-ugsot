@@ -192,7 +192,7 @@ export default function Create() {
     <>
       <Section
         id="create"
-        eyebrow="Part 8 · Now the files"
+        eyebrow="Part 7 · Now the files"
         title="Three ways to make a file"
         intro="Each one has its own job. Then we’ll look at the one trap that catches everybody: > versus >>."
         steps={4}

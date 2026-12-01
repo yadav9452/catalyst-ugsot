@@ -3,6 +3,8 @@ import { Callout, OsKeys, Reveal, Section, Step } from '../../../design-system'
 import { editorKeys } from '../../../course/shortcuts'
 import { nano0, nanoBottom, nanoKey, vim0, vimKey } from './editorSim'
 import { Cmd } from './TermWin'
+import { LiveTerminal } from './InTerminal'
+import CmdSyntax from './CmdSyntax'
 
 /* ---------- nano: type, save, exit (messages as in GNU nano 7.2 on Ubuntu 24.04) ---------- */
 
@@ -38,8 +40,7 @@ function Nano() {
     keys.forEach(dispatch)
     box.current?.focus()
   }
-  const prompt =
-    s.stage === 'name' ? 'File Name to Write: notes.txt' : s.stage === 'ask' ? 'Save modified buffer?' : s.msg ? s.msg : null
+  const prompt = s.stage === 'name' ? 'File Name to Write: notes.txt' : s.stage === 'ask' ? 'Save modified buffer?' : s.msg ? s.msg : null
 
   return (
     <div className="l5-ed">
@@ -264,6 +265,14 @@ export default function Editors() {
         intro="For more than one line, open a real editor inside the terminal. nano is the friendliest; vim is on every server, so it’s worth knowing the basics."
         steps={1}
       >
+        <CmdSyntax
+          rows={[
+            ['nano notes.txt', 'Opens notes.txt in nano, inside the terminal. If the file doesn’t exist yet, nano creates it when you save.'],
+            ['vim notes.txt', 'Opens the same file in vim. Same rule: a new file is created when you save.'],
+            ['nano site/config.txt', 'The file name can be a path, so you can edit a file inside a folder without going there first.'],
+          ]}
+        />
+        <LiveTerminal part={9} />
         <h3 className="sub">
           nano: <code>nano notes.txt</code>
         </h3>

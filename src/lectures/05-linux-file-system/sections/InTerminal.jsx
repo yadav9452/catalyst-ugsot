@@ -98,9 +98,14 @@ const PARTS = {
     tasks: [
       {
         title: "Settings, then logs",
-        label: "Use case: you need the computer’s name, then the server logs.",
-        steps: ["Go to the settings folder. Which file holds the computer’s name?", "Go to the logs folder with a path that starts with ..", "Show where you are."],
-        see: "hostname in /etc, then /var/log.",
+        label: "Use case: you need the computer’s name (kept in /etc) and then the server logs (kept in /var/log).",
+        steps: [
+          "Go into the folder /etc.",
+          "List what’s inside it. Can you spot the file called hostname?",
+          "Now go to /var/log. Don’t type the whole path: start with .. to go up one folder first.",
+          "Show where you are with pwd.",
+        ],
+        see: "hostname in the list, then /var/log when you run pwd.",
         hint: [
           ["cd /etc", "Settings live in /etc. It starts with /, so this is an absolute path from the root."],
           ["ls", "List /etc. The file hostname holds this computer’s name."],
@@ -116,9 +121,14 @@ const PARTS = {
       },
       {
         title: "Shortcuts only",
-        label: "Type one full path. After that, only .. ~ and -",
-        steps: ["Go to /var/log/nginx.", "Go up two folders in one command. Check with pwd.", "Go home, then back to /var in one short command."],
-        see: "/var, and /var again at the end.",
+        label: "Use case: practise the three shortcuts. .. means one folder up, ~ means your home folder, and - means the folder you were just in.",
+        steps: [
+          "Go to /var/log/nginx. This is the only time you type a full path.",
+          "Go up two folders in one command, using .. twice. Check where you are with pwd.",
+          "Go to your home folder using ~.",
+          "Go back to the folder you were just in, using -.",
+        ],
+        see: "/var after pwd, and /var again at the end.",
         hint: [
           ["cd /var/log/nginx", "Your one full path."],
           ["cd ../..", "Each .. is one folder up: nginx → log → var. Two levels in one command."],
@@ -156,9 +166,9 @@ const PARTS = {
     tasks: [
       {
         title: "Who logged in?",
-        label: "Use case: check today’s logins without leaving home (no cd).",
-        steps: ["List the logs folder with details.", "Print auth.log.", "Who logged in, and when?"],
-        see: "student, at 09:12.",
+        label: "Use case: check who logged in today. The log files are in /var/log, and you stay in your home folder (don’t use cd).",
+        steps: ["List the folder /var/log with details (sizes and dates).", "Print the file /var/log/auth.log.", "Read it: who logged in, and at what time?"],
+        see: "student logged in at 09:12.",
         hint: [
           ["ls -l /var/log", "Give ls a path and it lists that folder without you moving. -l adds sizes and dates."],
           ["cat /var/log/auth.log", "cat prints the file. The full path works from anywhere."],
@@ -175,9 +185,13 @@ const PARTS = {
       },
       {
         title: "Disk almost full",
-        label: "Use case: find what to clean up. One ls per step.",
-        steps: ["The biggest file, sizes in K and M.", "The most recently changed file.", "The hidden file other than .bashrc. Print it."],
-        see: "song.mp3 (5.0M), notes.txt, .profile.",
+        label: "Use case: your home folder is almost full. Use ls to find what to clean up. Use one ls command for each step.",
+        steps: [
+          "List the files biggest first, with sizes in K and M (like 5.0M). Which file is the biggest?",
+          "List the files newest first. Which file was changed most recently?",
+          "Show the hidden files too. Which hidden file is there besides .bashrc? Print it.",
+        ],
+        see: "song.mp3 is the biggest (5.0M), notes.txt is the newest, and the other hidden file is .profile.",
         hint: [
           ["ls -lSh", "-l details, -S biggest first, -h sizes in K and M. song.mp3 (5.0M) is on top."],
           ["ls -lt", "-t sorts by time, newest first. notes.txt (Nov 27) is on top."],
@@ -193,7 +207,7 @@ const PARTS = {
       },
     ],
   },
-  7: {
+  8: {
     id: 'try-names',
     title: 'Names in a real terminal',
     quick: [
@@ -209,8 +223,12 @@ const PARTS = {
       {
         title: "Project folders",
         label: "Use case: folders for “My Portfolio”, “Todo App 2026” and “Weather API”.",
-        steps: ["Create them inside projects, with terminal-friendly names.", "List projects.", "Try cd Projects. Why does it fail?"],
-        see: "my-portfolio, todo-app-2026, weather-api. P and p are different.",
+        steps: [
+          "Inside the projects folder, make the three folders with terminal-friendly names: small letters, and - instead of each space.",
+          "List the projects folder to check the names.",
+          "Try cd Projects (with a capital P). Why does it fail?",
+        ],
+        see: "my-portfolio, todo-app-2026 and weather-api. Projects fails because P and p are different letters.",
         hint: [
           ["mkdir projects/my-portfolio projects/todo-app-2026 projects/weather-api", "Small letters, a - instead of each space. mkdir can make several folders at once."],
           ["ls projects", "Check the three names."],
@@ -225,8 +243,8 @@ const PARTS = {
       {
         title: "The space trap",
         label: "Use case: a teammate wants a folder called my photos.",
-        steps: ["Run mkdir my photos, then list. How many folders?", "Now make it as ONE folder.", "Go into it and show where you are."],
-        see: "First my and photos; then one folder, /home/student/my photos.",
+        steps: ["Run mkdir my photos, then list your files. How many folders did it make?", "Now make my photos as ONE folder.", "Go into that folder and show where you are with pwd."],
+        see: "First two folders, my and photos. Then pwd shows /home/student/my photos.",
         hint: [
           ["mkdir my photos", "The space splits the name, so mkdir gets two names and makes TWO folders."],
           ["ls", "You see my and photos."],
@@ -242,7 +260,7 @@ const PARTS = {
       },
     ],
   },
-  8: {
+  7: {
     id: 'try-create',
     title: 'Create folders and files',
     quick: [
@@ -261,10 +279,14 @@ const PARTS = {
     tasks: [
       {
         title: "Website skeleton",
-        label: "Build this in two commands, then show the tree.",
+        label: "Use case: start a new website. Build the folders and files below with just two commands, then show them as a tree.",
         pre: 'portfolio/\n├── index.html\n├── css/\n│   └── style.css\n└── images/',
-        steps: ["All the folders in one command.", "Both files in one command.", "Show the whole tree."],
-        see: "css, images and index.html, with style.css inside css.",
+        steps: [
+          "Make all the folders (portfolio, css and images) with one command.",
+          "Make both files (index.html and style.css) with one command.",
+          "Show everything inside portfolio, folders inside folders too.",
+        ],
+        see: "css, images and index.html inside portfolio, and style.css inside css.",
         hint: [
           ["mkdir -p portfolio/css portfolio/images", "-p also makes the parent folder portfolio. Two folder paths in one command."],
           ["touch portfolio/index.html portfolio/css/style.css", "touch makes empty files. Two paths, two files."],
@@ -280,9 +302,13 @@ const PARTS = {
         title: "Home page, no editor",
         // Its own terminal, so start with the folder from Question 1 already there.
         setup: (fs) => ({ ...fs, [at('portfolio')]: { dir: true }, [at('portfolio/index.html')]: { text: '' } }),
-        label: "Write two lines into portfolio/index.html, then read it from inside portfolio.",
-        steps: ["Line 1: <h1>My Portfolio</h1>", "Line 2: <p>Hello!</p> (keep line 1!)", "Go into portfolio and print the file."],
-        see: "Both lines, <h1> first.",
+        label: "Use case: put two lines of HTML into portfolio/index.html without opening an editor.",
+        steps: [
+          "Write the first line into portfolio/index.html: <h1>My Portfolio</h1>",
+          "Add a second line at the end: <p>Hello!</p> (don’t delete the first line!)",
+          "Go into the portfolio folder and print index.html.",
+        ],
+        see: "Both lines, with <h1>My Portfolio</h1> first.",
         hint: [
           ["echo \"<h1>My Portfolio</h1>\" > portfolio/index.html", "> writes line 1 (and replaces whatever was there). Quotes keep < and > as text."],
           ["echo \"<p>Hello!</p>\" >> portfolio/index.html", ">> adds line 2 at the end. A single > here would wipe line 1."],
@@ -311,8 +337,8 @@ const PARTS = {
       {
         title: "Change the port",
         label: "Use case: site/config.txt says port=3000, but the site needs 8080.",
-        steps: ["Check the file.", "In nano, change 3000 to 8080. Save and exit.", "Check it again."],
-        see: "port=8080.",
+        steps: ["Print site/config.txt to check what it says.", "Open it in nano and change 3000 to 8080. Save and exit.", "Print the file again."],
+        see: "port=8080 on the last line.",
         hint: [
           ["cat site/config.txt", "Read it first: port=3000 is the last line."],
           ["nano site/config.txt", "Open it in nano. The cursor waits at the end of the file."],
@@ -330,9 +356,13 @@ const PARTS = {
       },
       {
         title: "Save, then escape",
-        label: "Use case: notes.txt says Buy milk.",
-        steps: ["In vim, add the line Revise Part 9. Save and quit.", "Open it again, type rubbish, quit without saving.", "Print the file."],
-        see: "Buy milk and Revise Part 9, nothing else.",
+        label: "Use case: notes.txt has one line, Buy milk. Add a line in vim, then practise leaving vim without saving.",
+        steps: [
+          "Open notes.txt in vim. Add a new line: Revise Part 9. Save and quit.",
+          "Open notes.txt in vim again. Type some rubbish, then quit WITHOUT saving.",
+          "Print notes.txt.",
+        ],
+        see: "Two lines: Buy milk and Revise Part 9. No rubbish.",
         hint: [
           ["vim notes.txt", "Opens in NORMAL mode: keys are commands, not text."],
           ["i, Enter, type Revise Part 9", "i switches to INSERT mode. Enter starts a new line under Buy milk."],
@@ -372,9 +402,13 @@ const PARTS = {
     tasks: [
       {
         title: "What broke the site?",
-        label: "Use case: three .log files and one crash.",
-        steps: ["Print all the .log files with one command.", "When did the database fail?", "List the names that start with a capital letter."],
-        see: "09:05. Then BACKUP.001, BACKUP.17, README.md.",
+        label: "Use case: your site crashed. There are three log files here: app.log, debug.log and error.log.",
+        steps: [
+          "Print all three .log files with one command (use a wildcard).",
+          "Read them: at what time did the database fail?",
+          "List only the files whose names start with a capital letter.",
+        ],
+        see: "The database failed at 09:05. Then BACKUP.001, BACKUP.17 and README.md.",
         hint: [
           ["cat *.log", "The shell turns *.log into app.log debug.log error.log, so cat prints all three."],
           ["(read the lines)", "The ERROR line says 09:05: that is when the database failed."],
@@ -387,9 +421,12 @@ const PARTS = {
       },
       {
         title: "Exactly the right files",
-        label: "One pattern per step, and no extra files.",
-        steps: ["Only file0.txt, file1.txt and file2.txt.", "Only the BACKUP files ending in three digits."],
-        see: "file0–file2 (not file10 or fileA). Then only BACKUP.001.",
+        label: "Use case: list exactly the files you need, with one wildcard pattern each time. No extra files may appear.",
+        steps: [
+          "List only file0.txt, file1.txt and file2.txt (not file10.txt, fileA.txt or filea.txt).",
+          "List only the BACKUP file whose name ends in three digits (BACKUP.001, not BACKUP.17).",
+        ],
+        see: "file0.txt file1.txt file2.txt, then only BACKUP.001.",
         hint: [
           ["ls file?.txt", "Try it: ? is ANY one character, so fileA.txt and filea.txt sneak in. Not good enough."],
           ["ls file[0-9].txt", "[0-9] is exactly one digit: file0.txt file1.txt file2.txt. file10.txt has two digits, so it stays out."],
@@ -424,8 +461,12 @@ const PARTS = {
     tasks: [
       {
         title: "Back up, then rename",
-        label: "Use case: you deploy today. Back up first.",
-        steps: ["Make backup/2026-11-29 in one command.", "Copy all .html files into it with one command.", "Rename about-draft.html to about.html."],
+        label: "Use case: you put your website online today. Make a backup of the .html files first.",
+        steps: [
+          "Make the folder backup/2026-11-29 (a folder inside a folder) with one command.",
+          "Copy all the .html files into it with one command (use a wildcard).",
+          "Rename about-draft.html to about.html.",
+        ],
         see: "The backup has index.html and about-draft.html; the main folder has about.html.",
         hint: [
           ["mkdir -p backup/2026-11-29", "-p makes backup and the dated folder inside it in one go. A good name: no spaces."],
@@ -441,9 +482,13 @@ const PARTS = {
       },
       {
         title: "Clean up safely",
-        label: "Use case: remove the clutter. rm has no undo.",
-        steps: ["Check, then delete all .log files with one pattern.", "Remove the empty temp folder.", "Move notes.txt into a new docs folder."],
-        see: "about.html, backup, docs and index.html.",
+        label: "Use case: remove the clutter from your website folder. Careful: rm has no undo.",
+        steps: [
+          "List all the .log files first, to see what will be deleted. Then delete them with the same pattern.",
+          "Remove the empty folder temp.",
+          "Make a new folder docs and move notes.txt into it.",
+        ],
+        see: "Only about-draft.html, docs and index.html are left: no .log files and no temp.",
         hint: [
           ["ls *.log", "See exactly what the pattern hits (old.log, debug.log) before deleting anything."],
           ["rm *.log", "Same pattern, now with rm. No undo, which is why you checked first."],
@@ -460,6 +505,19 @@ const PARTS = {
       },
     ],
   },
+}
+
+/**
+ * A live terminal at the top of each of Parts 5–11, so the instructor can type a command and show its output
+ * right where the command is taught, without scrolling down to the practice section. Same files as that part’s practice.
+ */
+export function LiveTerminal({ part }) {
+  const p = PARTS[part]
+  return (
+    <div className="l5-live">
+      <Terminal setup={p.setup} welcome={['Type a command and press Enter. Tab completes names, ↑ repeats, ↺ Reset starts again.']} label={`Part ${part} live terminal: type a command`} />
+    </div>
+  )
 }
 
 export default function InTerminal({ part }) {

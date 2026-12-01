@@ -3,6 +3,8 @@ import { useRef, useState } from 'react'
 import { Callout, Reveal, Section, Step } from '../../../design-system'
 import { globToRegex } from './fsSim'
 import TermWin, { Cmd, Out, Prompt } from './TermWin'
+import { LiveTerminal } from './InTerminal'
+import CmdSyntax from './CmdSyntax'
 
 /* ---------- Name checker ---------- */
 
@@ -203,7 +205,9 @@ function Wildcards() {
           </div>
         ))}
       </div>
-      <p className="eyebrow l5-wild-flabel">All {files.length} files in {CWD}: the lit ones match</p>
+      <p className="eyebrow l5-wild-flabel">
+        All {files.length} files in {CWD}: the lit ones match
+      </p>
       <ul className="l5-wild-files">
         {files.map((f) => {
           const on = hits.includes(f)
@@ -239,7 +243,11 @@ const wilds = [
     name: 'Star',
     say: 'Any letters, as many as you like (even none).',
     pat: '*.log',
-    yes: [['', 'app', '.log'], ['', 'error', '.log'], ['', 'debug', '.log']],
+    yes: [
+      ['', 'app', '.log'],
+      ['', 'error', '.log'],
+      ['', 'debug', '.log'],
+    ],
     no: ['notes.txt', 'doesn’t end in .log'],
   },
   {
@@ -247,7 +255,11 @@ const wilds = [
     name: 'Question mark',
     say: 'Exactly one letter or digit. No more, no less.',
     pat: 'file?.txt',
-    yes: [['file', '1', '.txt'], ['file', '2', '.txt'], ['file', 'A', '.txt']],
+    yes: [
+      ['file', '1', '.txt'],
+      ['file', '2', '.txt'],
+      ['file', 'A', '.txt'],
+    ],
     no: ['file10.txt', '10 is two characters, not one'],
   },
   {
@@ -255,7 +267,11 @@ const wilds = [
     name: 'Square brackets',
     say: 'One character, picked from the list inside.',
     pat: 'file[123].txt',
-    yes: [['file', '1', '.txt'], ['file', '2', '.txt'], ['file', '3', '.txt']],
+    yes: [
+      ['file', '1', '.txt'],
+      ['file', '2', '.txt'],
+      ['file', '3', '.txt'],
+    ],
     no: ['file4.txt', '4 isn’t in the list'],
   },
   {
@@ -263,7 +279,11 @@ const wilds = [
     name: 'Not in the list',
     say: 'One character that is NOT in the list. The ! means “not”.',
     pat: '[!f]*',
-    yes: [['', 'a', 'pp.log'], ['', 'n', 'otes.txt'], ['', 'R', 'EADME.md']],
+    yes: [
+      ['', 'a', 'pp.log'],
+      ['', 'n', 'otes.txt'],
+      ['', 'R', 'EADME.md'],
+    ],
     no: ['file1.txt', 'starts with f'],
   },
   {
@@ -271,7 +291,10 @@ const wilds = [
     name: 'Character class',
     say: 'One character from a ready-made group, like “any capital letter”.',
     pat: '[[:upper:]]*',
-    yes: [['', 'R', 'EADME.md'], ['', 'B', 'ACKUP.001']],
+    yes: [
+      ['', 'R', 'EADME.md'],
+      ['', 'B', 'ACKUP.001'],
+    ],
     no: ['notes.txt', 'n is not a capital'],
     classes: [
       ['[:alnum:]', 'any letter or digit'],
@@ -370,13 +393,19 @@ export default function Names() {
     <>
       <Section
         id="names"
-        eyebrow="Part 7 · Naming rules"
+        eyebrow="Part 8 · Naming rules"
         title="Good names save you trouble"
         intro="Linux allows almost any name, but some names fight the shell. Type a name and see."
         steps={1}
       >
         <div className="l5-rules">
-          {['Case-sensitive: File.txt ≠ file.txt', 'Prefer small letters: my-site, not My-Site', 'Avoid spaces', 'Join words with _ or -', 'Avoid > < | : & ; * ? and friends'].map((r, i) => (
+          {[
+            'Case-sensitive: File.txt ≠ file.txt',
+            'Prefer small letters: my-site, not My-Site',
+            'Avoid spaces',
+            'Join words with _ or -',
+            'Avoid > < | : & ; * ? and friends',
+          ].map((r, i) => (
             <Reveal key={r} className="l5-rule" delay={i * 0.08}>
               {r}
             </Reveal>
@@ -393,48 +422,57 @@ export default function Names() {
 export function WildcardsPart() {
   return (
     <Section
-        id="wildcards"
-        eyebrow="Part 10 · Wildcards"
-        title="Match many files at once"
-        intro="A wildcard is a symbol that stands in for other letters, like a joker in a card game that can be any card. Instead of typing every file name, you type one pattern. Here are all the core wildcards: tap each one."
-        steps={2}
-      >
-        <Reveal>
-          <WildIdea />
-        </Reveal>
-        <Step n={1}>
-          <h3 className="sub">Now try them with ls</h3>
-          <p>Tap a pattern, or click the terminal and type your own after ls.</p>
-          <Wildcards />
-        </Step>
-        <Step n={2} className="l5-table-wrap">
-          <h3 className="sub">All the core wildcards in one table</h3>
-          <table className="l5-table">
-            <thead>
-              <tr>
-                <th>Wildcard</th>
-                <th>Matches</th>
-                <th>Example</th>
-                <th>Finds</th>
+      id="wildcards"
+      eyebrow="Part 10 · Wildcards"
+      title="Match many files at once"
+      intro="A wildcard is a symbol that stands in for other letters, like a joker in a card game that can be any card. Instead of typing every file name, you type one pattern. Here are all the core wildcards: tap each one."
+      steps={2}
+    >
+      <CmdSyntax
+        rows={[
+          ['ls *.log', '* means any letters, any number of them: every file ending in .log.'],
+          ['ls file?.txt', '? means exactly one character: file1.txt, fileA.txt, but not file10.txt.'],
+          ['ls file[0-9].txt', '[ ] means one character from the list: here one digit, 0 to 9.'],
+          ['cat *.log', 'Patterns work with any command, not only ls.'],
+        ]}
+      />
+      <LiveTerminal part={10} />
+      <Reveal>
+        <WildIdea />
+      </Reveal>
+      <Step n={1}>
+        <h3 className="sub">Now try them with ls</h3>
+        <p>Tap a pattern, or click the terminal and type your own after ls.</p>
+        <Wildcards />
+      </Step>
+      <Step n={2} className="l5-table-wrap">
+        <h3 className="sub">All the core wildcards in one table</h3>
+        <table className="l5-table">
+          <thead>
+            <tr>
+              <th>Wildcard</th>
+              <th>Matches</th>
+              <th>Example</th>
+              <th>Finds</th>
+            </tr>
+          </thead>
+          <tbody>
+            {table.map(([w, m, e, f]) => (
+              <tr key={w}>
+                <td>
+                  <code>{w}</code>
+                </td>
+                <td>{m}</td>
+                <td>
+                  <code>{e}</code>
+                </td>
+                <td className="l5-muted">{f}</td>
               </tr>
-            </thead>
-            <tbody>
-              {table.map(([w, m, e, f]) => (
-                <tr key={w}>
-                  <td>
-                    <code>{w}</code>
-                  </td>
-                  <td>{m}</td>
-                  <td>
-                    <code>{e}</code>
-                  </td>
-                  <td className="l5-muted">{f}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Step>
-        <Callout>Wildcards show up in developer tools too: .gitignore lines like *.log, and build tools matching src/**/*.js.</Callout>
+            ))}
+          </tbody>
+        </table>
+      </Step>
+      <Callout>Wildcards show up in developer tools too: .gitignore lines like *.log, and build tools matching src/**/*.js.</Callout>
     </Section>
   )
 }

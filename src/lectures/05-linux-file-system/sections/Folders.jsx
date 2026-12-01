@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Reveal, Section } from '../../../design-system'
 import { expandBraces } from './fsSim'
 import TermWin, { Cmd, Out } from './TermWin'
+import { LiveTerminal } from './InTerminal'
+import CmdSyntax from './CmdSyntax'
 
 /* ---------- mkdir and mkdir -p ---------- */
 
@@ -109,11 +111,20 @@ export default function Folders() {
     <>
       <Section
         id="mkdir"
-        eyebrow="Part 8 · Creating folders and files"
+        eyebrow="Part 7 · Creating folders and files"
         title="First the folders: mkdir, and the magic of -p"
         intro="Click the commands from top to bottom. Watch which ones fail, and why."
         tone="alt"
       >
+        <CmdSyntax
+          rows={[
+            ['mkdir website', 'Makes a new, empty folder.'],
+            ['mkdir -p website/css/img', '-p makes the folders inside folders too, all in one go.'],
+            ['touch index.html', 'Makes a new, empty file.'],
+            ['echo "Hello" > hello.txt', 'Writes text into a file. > replaces what was there; >> adds to the end.'],
+          ]}
+        />
+        <LiveTerminal part={7} />
         <Reveal>
           <Mkdir />
         </Reveal>

@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Reveal, Section, Step } from '../../../design-system'
 import { HOME, makeFs, run } from './fsSim'
 import TermWin, { Cmd, Out, Prompt } from './TermWin'
+import { LiveTerminal } from './InTerminal'
+import CmdSyntax from './CmdSyntax'
 
 /* ---------- The book’s classic rm trap: rm *.html vs rm * .html ---------- */
 
@@ -25,7 +27,7 @@ function SpaceTrap() {
             <span>
               {c.split(' ').map((w, i) => (
                 <span key={i}>
-                  {i > 0 && <b className={c === 'rm * .html' && i === 2 ? 'l5-trap-space' : ''}>{' '}</b>}
+                  {i > 0 && <b className={c === 'rm * .html' && i === 2 ? 'l5-trap-space' : ''}> </b>}
                   {w}
                 </span>
               ))}
@@ -39,13 +41,17 @@ function SpaceTrap() {
       </div>
       <TermWin cwd="~/site" className="l5-trap-term">
         {cmd && <Cmd cwd="~/site">{cmd}</Cmd>}
-        {cmd === 'ls *.html' && <Out>about.html  index.html</Out>}
+        {cmd === 'ls *.html' && <Out>about.html index.html</Out>}
         {cmd === 'rm * .html' && <Out kind="err">rm: cannot remove &apos;.html&apos;: No such file or directory</Out>}
         {cmd === 'rm *.html' && <Out kind="dim"># no message: the 2 .html files are deleted</Out>}
         {cmd && cmd.startsWith('rm') && <Cmd cwd="~/site">ls</Cmd>}
         {cmd &&
           cmd.startsWith('rm') &&
-          (gone.length === site.length ? <Out kind="dim"># nothing left: every file is gone</Out> : <Out>{site.filter((f) => !gone.includes(f)).join('  ')}</Out>)}
+          (gone.length === site.length ? (
+            <Out kind="dim"># nothing left: every file is gone</Out>
+          ) : (
+            <Out>{site.filter((f) => !gone.includes(f)).join('  ')}</Out>
+          ))}
         <Cmd cwd="~/site" cursor />
       </TermWin>
       <ul className="l5-trap-files" aria-label="Files in the folder">
@@ -64,7 +70,8 @@ function SpaceTrap() {
         {cmd === 'rm *.html' && 'Deleted the 2 .html files. Exactly what you wanted.'}
         {cmd === 'rm * .html' && (
           <>
-            The space split it in two: <code>*</code> (every file) and <code>.html</code>. All 5 files are gone, then: <code>rm: cannot remove '.html': No such file or directory</code>
+            The space split it in two: <code>*</code> (every file) and <code>.html</code>. All 5 files are gone, then:{' '}
+            <code>rm: cannot remove '.html': No such file or directory</code>
           </>
         )}
         {cmd === 'ls *.html' && 'ls shows what would be deleted. Looks right? Press ↑, change ls to rm, press Enter.'}
@@ -300,7 +307,6 @@ function TryEach() {
   )
 }
 
-
 // One line per command: what it does, with a tiny before → after picture.
 const whatEach = [
   ['cp', 'copy', 'Makes a second copy. The original stays.', '📄', '📄 📄'],
@@ -320,6 +326,15 @@ export default function FileOps() {
         tone="alt"
         steps={2}
       >
+        <CmdSyntax
+          rows={[
+            ['cp index.html backup/', 'Copies a file into a folder. The original stays where it was.'],
+            ['cp -r site backup', '-r copies a whole folder, with everything inside it.'],
+            ['mv draft.html about.html', 'Moves a file, or renames it when you give a new name.'],
+            ['rm old.log', 'Deletes a file for good. There is no Recycle Bin, so check first.'],
+          ]}
+        />
+        <LiveTerminal part={11} />
         <div className="l5-what4">
           {whatEach.map(([c, word, d, from, to], i) => (
             <Reveal key={c} className="l5-what4-card" delay={i * 0.08}>
