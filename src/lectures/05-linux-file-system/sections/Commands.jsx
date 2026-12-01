@@ -563,6 +563,36 @@ export default function Commands() {
         <p className="l5-ca-shape">
           <span className="k0">command</span> <span className="k1">-option</span> <span className="k2">argument</span>
         </p>
+        <dl className="l5-ca-say">
+          <div>
+            <dt className="k0">command</dt>
+            <dd>
+              <strong>What to do.</strong> The name of the program you run. It always comes first.
+              <span className="l5-ca-eg">
+                <code>ls</code> lists files · <code>mkdir</code> makes a folder · <code>cp</code> copies
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt className="k1">-option</dt>
+            <dd>
+              <strong>How to do it.</strong> It starts with a dash and changes how the command works. You can leave it out.
+              <span className="l5-ca-eg">
+                <code>ls -l</code> shows details · <code>ls -a</code> shows hidden files · <code>ls -la</code> does both
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt className="k2">argument</dt>
+            <dd>
+              <strong>What to do it to.</strong> The file or folder the command works on. Some commands need two: from where, and to where.
+              <span className="l5-ca-eg">
+                <code>ls Documents</code> lists the Documents folder · <code>cp notes.txt backup</code> copies notes.txt into backup
+              </span>
+            </dd>
+          </div>
+        </dl>
+        <p className="l5-ca-space">A space goes between each part, and the order is always the same: command, then options, then arguments.</p>
         <CmdAnatomy />
         <h3 className="sub">Example: make a folder</h3>
         <MakeFolder />
