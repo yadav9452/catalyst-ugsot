@@ -56,14 +56,79 @@ export const why = [
 ];
 
 export const recap = [
-  "Linux has one tree that starts at / (the root directory). Extra disks appear inside it.",
-  "/ is the root directory, root is the admin user, /root is root’s home folder.",
-  "Key folders: /home (users), /etc (settings), /var (logs and changing data), /bin and /usr/bin (programs), /tmp (temporary).",
-  "Absolute paths start at /. Relative paths start from where you are. Shortcuts: .  ..  ~",
-  "pwd shows where you are, cd moves you, ls lists (-l details, -a hidden, -R everything inside).",
-  "touch creates, echo/cat with > overwrites and >> appends; nano and vim edit; mkdir -p builds nested folders.",
-  "cp copies (-r for folders), mv moves and renames, rm deletes for good: -i asks, -n never overwrites.",
-  "Avoid spaces and special characters in names. Wildcards * ? [ ] match many files at once.",
+  {
+    title: "Linux keeps everything in one tree.",
+    rows: [["/", "the top of the tree (the root folder)"]],
+    note: "Extra disks and USB drives show up as folders inside it.",
+  },
+  {
+    title: "Three names that look alike:",
+    rows: [
+      ["/", "the root folder, top of the tree"],
+      ["root", "the admin user"],
+      ["/root", "the admin’s home folder"],
+    ],
+  },
+  {
+    title: "Folders to know:",
+    rows: [
+      ["/home", "each user’s own folder"],
+      ["/etc", "settings"],
+      ["/var", "logs and data that keeps changing"],
+      ["/bin, /usr/bin", "programs (commands)"],
+      ["/tmp", "temporary files"],
+    ],
+  },
+  {
+    title: "Paths: how you write where a file is.",
+    rows: [
+      ["/home/student", "absolute: starts at /"],
+      ["notes", "relative: starts from where you are"],
+      [".", "this folder"],
+      ["..", "one folder up"],
+      ["~", "your home folder"],
+    ],
+  },
+  {
+    title: "Find your way around:",
+    rows: [
+      ["pwd", "where am I?"],
+      ["cd", "go to a folder"],
+      ["ls", "list what’s here"],
+      ["ls -l", "list with details"],
+      ["ls -a", "show hidden files too"],
+      ["ls -R", "list everything inside, folder by folder"],
+    ],
+  },
+  {
+    title: "Make and edit files:",
+    rows: [
+      ["touch", "make an empty file"],
+      [">", "write into a file (replaces what was there)"],
+      [">>", "add to the end of a file"],
+      ["nano, vim", "open a file and edit it"],
+      ["mkdir -p", "make folders inside folders in one go"],
+    ],
+  },
+  {
+    title: "Copy, move and delete:",
+    rows: [
+      ["cp", "copy (cp -r for folders)"],
+      ["mv", "move or rename"],
+      ["rm", "delete for good (no bin)"],
+      ["-i", "ask me first (cp, mv, rm)"],
+      ["-n", "never overwrite a file (cp, mv)"],
+    ],
+  },
+  {
+    title: "Good names and wildcards:",
+    rows: [
+      ["my-file.txt", "use - or _ instead of spaces and special characters"],
+      ["*", "any letters"],
+      ["?", "exactly one letter"],
+      ["[ ]", "one of the letters inside"],
+    ],
+  },
 ];
 
 export const quiz = [
