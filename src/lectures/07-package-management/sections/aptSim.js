@@ -400,12 +400,13 @@ function aptShow(st, name) {
   }
 }
 
-function aptList(st, flags) {
+function aptList(st, flags, names = []) {
   const out = [o('Listing... Done')]
+  const match = (n) => !names.length || names.includes(n)
   if (flags.includes('--upgradable')) {
-    for (const n of upgradable(st).sort()) out.push(o(`${n}/noble-updates ${REPO[n].v} amd64 [upgradable from: ${st.pkgs[n].v}]`))
+    for (const n of upgradable(st).filter(match).sort()) out.push(o(`${n}/noble-updates ${REPO[n].v} amd64 [upgradable from: ${st.pkgs[n].v}]`))
   } else if (flags.includes('--installed')) {
-    for (const n of Object.keys(st.pkgs).sort()) out.push(o(`${n}/noble,now ${st.pkgs[n].v} amd64 [installed${st.pkgs[n].auto ? ',automatic' : ''}]`))
+    for (const n of Object.keys(st.pkgs).filter(match).sort()) out.push(o(`${n}/noble,now ${st.pkgs[n].v} amd64 [installed${st.pkgs[n].auto ? ',automatic' : ''}]`))
   } else out.push(o('(Try apt list --installed or apt list --upgradable)', 'dim'))
   return { state: st, out }
 }
@@ -452,7 +453,7 @@ function apt(st, args, root, tool) {
     case 'show':
       return aptShow(st, names[0])
     default:
-      return aptList(st, flags)
+      return aptList(st, flags, names)
   }
 }
 

@@ -24,10 +24,10 @@ const cases = [
     'sudo apt full-upgrade',
   ],
   [
-    '$ sudo dpkg -i chrome.deb',
-    'dpkg: dependency problems - leaving unconfigured',
-    'dpkg installs a file but never downloads what it needs.',
-    'sudo apt install -f',
+    '$ sudo apt install chrome.deb',
+    'E: Unable to locate package chrome.deb',
+    'Without ./ apt looks for a package called chrome.deb in the repositories.',
+    'sudo apt install ./chrome.deb',
   ],
   [
     '$ sudo apt install nginx',

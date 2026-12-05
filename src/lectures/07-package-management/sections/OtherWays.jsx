@@ -9,7 +9,7 @@ export default function OtherWays() {
   return (
     <Section
       id="other"
-      eyebrow="Part 10 · Other ways to install"
+      eyebrow="Part 10 · Other package managers"
       title="apt isn’t the only package manager"
       intro="Each one has its own job. Pick the right tool for each task."
       steps={2}

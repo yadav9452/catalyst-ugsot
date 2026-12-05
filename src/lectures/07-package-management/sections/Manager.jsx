@@ -9,7 +9,7 @@ const jobs = [
   ['⬇️', 'Downloads it for you', ['No websites, no zip files.', 'apt knows where the software lives and fetches it.'], 'Get:1 http://archive.ubuntu.com/ubuntu noble/main amd64 nginx …'],
   ['🔏', 'Checks it’s genuine', ['Every package is digitally signed.', 'A file changed on the way is refused.'], 'W: GPG error: … The following signatures were invalid'],
   ['🧩', 'Brings what it needs', ['Programs need other packages (dependencies).', 'apt finds them all and installs them first.'], 'The following additional packages will be installed:\n  nginx-common'],
-  ['🗂', 'Remembers what’s installed', ['It keeps a list: every package, its version, its files.', 'That’s how it can update or remove things later.'], 'dpkg -l nginx\nii  nginx  1.24.0-2ubuntu7  …'],
+  ['🗂', 'Remembers what’s installed', ['It keeps a list: every package, its version, its files.', 'That’s how it can update or remove things later.'], 'apt list --installed nginx\nnginx/noble,now 1.24.0-2ubuntu7 amd64 [installed]'],
   ['🧹', 'Removes it cleanly', ['It knows every file a package added.', 'It takes them all away, plus leftovers nobody needs.'], 'sudo apt remove nginx\nsudo apt autoremove'],
   ['🔄', 'Keeps everything up to date', ['One command checks every program for a newer version.', 'Security fixes arrive the same way.'], 'sudo apt update && sudo apt upgrade'],
 ]
