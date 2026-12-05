@@ -41,76 +41,13 @@ export const why = [
 ]
 
 export const recap = [
-  {
-    title: 'Who you are (Parts 1–2)',
-    rows: [
-      ['whoami', 'Your username'],
-      ['id', 'Your UID and all your groups'],
-      ['/etc/passwd', 'One line per account: name, UID, home, shell'],
-      ['UID 0', 'root, the admin. Regular users start at 1000'],
-    ],
-    note: 'Every user gets a primary group with the same name. Extra groups (sudo, devs) give extra access.',
-  },
-  {
-    title: 'Reading ls -l (Parts 3–4)',
-    rows: [
-      ['ls -l', 'Lists files with their permissions, owner and group'],
-      ['- d l', 'First character: file, directory (folder), link'],
-      ['rw- r-- r--', 'Then three letters each for owner, group and others'],
-    ],
-    note: 'Linux checks owner, then group, then others, and uses only the first set that matches you.',
-  },
-  {
-    title: 'What r, w and x allow (Parts 5–6)',
-    rows: [
-      ['r', 'File: read it · Folder: list the names'],
-      ['w', 'File: change it · Folder: add, rename or delete inside'],
-      ['x', 'File: run it · Folder: enter it (cd)'],
-      ['-', 'That permission is missing'],
-    ],
-    note: 'Deleting a file depends on the folder’s w. A script needs both r and x.',
-  },
-  {
-    title: 'Changing permissions with chmod (Parts 7–8)',
-    rows: [
-      ['u+x', 'Add run for the owner. Letters change one permission'],
-      ['go-w', 'Take write away from group and others'],
-      ['755', 'rwxr-xr-x: scripts and folders'],
-      ['644', 'rw-r--r--: normal files'],
-      ['600', 'rw-------: secrets like .env and SSH keys'],
-    ],
-    note: 'r = 4, w = 2, x = 1: add them for each digit. Numbers set all nine at once. Avoid 777.',
-  },
-  {
-    title: 'Default permissions with umask (Part 9)',
-    rows: [
-      ['umask', 'Show the current mask'],
-      ['022', 'New files 644, new folders 755'],
-      ['002', 'New files 664, new folders 775 (good for teams)'],
-    ],
-    note: 'New files start at 666 and folders at 777; the umask switches bits off. It lasts until the terminal closes.',
-  },
-  {
-    title: 'Acting as someone else (Parts 10–11)',
-    rows: [
-      ['sudo command', 'Run one command as root, with your own password'],
-      ['sudo -i', 'A root shell on Ubuntu (prompt ends in #)'],
-      ['su - demo', 'Become demo until you type exit'],
-      ['sudo -l', 'What you’re allowed to run with sudo'],
-    ],
-    note: 'On Ubuntu, su - fails because root has no password. Use sudo only when a command needs it.',
-  },
-  {
-    title: 'Users, groups and owners (Parts 12–13)',
-    rows: [
-      ['useradd -m riya', 'New user with a home folder'],
-      ['groupadd devs', 'New group'],
-      ['usermod -aG devs riya', 'Add riya to devs. -a keeps her other groups'],
-      ['chown riya:devs f', 'New owner and group (chgrp changes only the group)'],
-      ['-R', 'Do it to a folder and everything inside'],
-    ],
-    note: 'These need sudo. A new group only counts after the user logs in again.',
-  },
+  'whoami shows your username. id shows your UID and groups. root is UID 0.',
+  'ls -l shows permissions in three sets: owner, group, others.',
+  'r = read, w = change, x = run a file or enter a folder.',
+  'chmod changes permissions: u+x adds one, 755 / 644 / 600 set them all.',
+  'umask decides a new file’s permissions. 022 gives files 644, folders 755.',
+  'sudo runs one command as root. su - user switches to another user.',
+  'useradd, groupadd and usermod -aG manage users. chown changes the owner.',
 ]
 
 export const quiz = [

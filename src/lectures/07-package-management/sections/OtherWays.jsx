@@ -1,78 +1,57 @@
-import { Callout, Reveal, Section, Step } from '../../../design-system'
+import { Callout, Section, Step } from '../../../design-system'
 import TermWin from './TermWin'
 
-/* Book: “Distribution-Independent Package Formats” (Snaps, Flatpaks, AppImages), kept short on purpose. */
+/* Part 10: apt isn't the only package manager. Two kinds of package managers. */
 
-const formats = [
-  ['🧩', 'Snap', 'Made by Canonical, the company behind Ubuntu. Built into Ubuntu.', 'sudo snap install code --classic'],
-  ['📦', 'Flatpak', 'Popular for desktop apps on many Linux systems.', 'flatpak install flathub org.gimp.GIMP'],
-  ['🗂', 'AppImage', 'One file you download, make executable and run. Nothing to install.', 'chmod +x App.AppImage && ./App.AppImage'],
-]
-
-const good = ['One build runs on any Linux', 'The app brings everything it needs', 'Often runs in a sandbox, cut off from the rest of the system']
-const bad = ['Much bigger downloads and more disk space', 'Can be slower to start', 'Doesn’t share the system’s libraries or fixes']
-
-const devTools = [
-  '$ npm install express',
-  '# JavaScript packages for your project (into node_modules)',
-  '$ pip install requests',
-  '# Python packages',
-  '$ brew install tree',
-  '# Homebrew: the package manager for Mac',
-]
+const devTools = ['$ npm install express', '# JavaScript library, only for this project', '$ pip install requests', '# Python library, only for this project']
 
 export default function OtherWays() {
   return (
     <Section
       id="other"
-      eyebrow="Part 12 · Other ways to install"
-      title="Universal packages, and the package managers developers use"
-      intro="apt is the main way to install software on Ubuntu. You’ll meet a few others too: here’s when each one fits."
-      steps={1}
+      eyebrow="Part 10 · Other ways to install"
+      title="apt isn’t the only package manager"
+      intro="Each one has its own job. Pick the right tool for each task."
+      steps={2}
     >
-      <Reveal>
-        <div className="card-grid three">
-          {formats.map(([icon, t, d, c]) => (
-            <div key={t} className="card">
-              <span className="card-icon" aria-hidden="true">
-                {icon}
-              </span>
-              <h4>{t}</h4>
-              <p>{d}</p>
-              <code className="l7-card-cmd">{c}</code>
-            </div>
-          ))}
-        </div>
-        <div className="l7-procon">
-          <div>
-            <p className="l7-pick-label">👍 Good</p>
-            <ul>
-              {good.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="l7-pick-label">👎 Not so good</p>
-            <ul>
-              {bad.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </Reveal>
+      <ul className="l7-trio">
+        <li>
+          <code>apt</code>
+          <span>Programs for your Ubuntu computer or server. Use it first.</span>
+        </li>
+        <li>
+          <code>snap</code>
+          <span>Apps that bring everything they need. Built into Ubuntu. Bigger downloads.</span>
+        </li>
+        <li>
+          <code>npm · pip</code>
+          <span>Libraries for one project: npm for JavaScript, pip for Python.</span>
+        </li>
+        <li>
+          <code>brew</code>
+          <span>The package manager for Mac (Homebrew).</span>
+        </li>
+      </ul>
       <Step n={1}>
-        <div className="l7-two l7-two-top">
-          <div>
-            <p className="l7-main">Your code has package managers too.</p>
-            <p className="l7-lead">
-              apt installs programs for the whole computer. npm and pip install libraries for one project. Same idea: a repository, dependencies, one command.
-            </p>
-          </div>
-          <TermWin lines={devTools} />
-        </div>
-        <Callout>Rule of thumb: on a server, use apt first. Reach for snap or a vendor’s .deb only when apt doesn’t have the program or its version is too old.</Callout>
+        <h3 className="sub">For the computer, or for one project?</h3>
+        <ul className="l7-points">
+          <li>
+            <strong>apt, snap, brew</strong> install programs for the whole computer.
+          </li>
+          <li>
+            <strong>npm, pip</strong> install libraries into one project folder (npm puts them in <code>node_modules</code>).
+          </li>
+          <li>Same idea every time: a repository, dependencies, one command.</li>
+        </ul>
+        <TermWin lines={devTools} />
+      </Step>
+      <Step n={2}>
+        <Callout label="Rule of thumb">
+          <ul className="l7-points">
+            <li>On a server: apt first.</li>
+            <li>Use snap only when apt doesn’t have the program, or its version is too old.</li>
+          </ul>
+        </Callout>
       </Step>
     </Section>
   )

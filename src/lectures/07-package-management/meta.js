@@ -5,23 +5,20 @@ export const hero = {
   title: 'Package Management and',
   accent: 'Software Installation',
   subtitle:
-    'One command installs a program and everything it needs. Learn what packages and package managers are, use apt like a pro, and see why the servers behind the web run Linux.',
+    'One command installs a program and everything it needs. Learn what packages and package managers are, and use apt like a pro.',
   visual: HeroApt,
 }
 
 export const goals = [
-  ['Packages', 'What a package is, who makes it, and the .deb and .rpm families'],
+  ['Packages', 'What a package is and what’s inside one'],
   ['How apt works', 'Repositories, dependencies, and how APT and dpkg share the work'],
-  ['apt commands', 'update, search, show, install, remove, purge, autoremove, upgrade and full-upgrade'],
-  ['dpkg tools', 'Check what’s installed, find which package owns a file, and install a downloaded .deb'],
-  ['Linux on the web', 'Why servers and the cloud run Linux, and local vs production environments'],
+  ['apt commands', 'update, search, show, install (also a downloaded .deb), remove, purge, autoremove, upgrade and full-upgrade'],
 ]
 
 // Top-bar links. Each id must match a <Section id="..."> in the lecture.
 export const chapters = [
   { id: 'intro', label: 'Warm-up' },
   { id: 'package', label: 'Packages' },
-  { id: 'families', label: '.deb vs .rpm' },
   { id: 'manager', label: 'Package managers' },
   { id: 'repos', label: 'Repositories' },
   { id: 'deps', label: 'Dependencies' },
@@ -30,12 +27,7 @@ export const chapters = [
   { id: 'install', label: 'Install' },
   { id: 'cleanup', label: 'Remove' },
   { id: 'update', label: 'Upgrade' },
-  { id: 'dpkg', label: 'dpkg tools' },
-  { id: 'other', label: 'Snap & co' },
-  { id: 'server', label: 'Web servers' },
-  { id: 'environments', label: 'Local vs production' },
-  { id: 'cloud', label: 'Cloud' },
-  { id: 'lab', label: 'Final lab' },
+  { id: 'other', label: 'Other tools' },
   { id: 'dev', label: 'Real errors' },
 ]
 
@@ -47,14 +39,12 @@ export const why = [
 ]
 
 export const recap = [
-  'A package is one compressed file with a program, its config files, docs, setup scripts and metadata (name, version, dependencies).',
-  'Two big families: .deb (Debian, Ubuntu: dpkg + apt) and .rpm (Fedora, Red Hat: rpm + dnf). A package from one won’t install on the other.',
-  'Packages come from repositories: trusted, signed servers. sudo apt update refreshes the list of what they offer; it installs nothing.',
-  'Most programs need shared libraries. apt finds and installs these dependencies for you, and marks them “automatically installed”.',
-  'apt search and apt show only look (no sudo). sudo apt install adds; remove keeps settings; purge deletes them; autoremove clears unused dependencies.',
-  'upgrade installs newer versions; full-upgrade may also add or remove packages to finish the job. Habit: sudo apt update && sudo apt upgrade.',
-  'dpkg knows your disk: dpkg -l, -s, -S, -L. sudo dpkg -i file.deb doesn’t fetch dependencies: fix with sudo apt install -f, or use sudo apt install ./file.deb.',
-  'Servers and the cloud run Linux because it’s free, stable, secure, light and easy to automate. Keep local and production as alike as you can.',
+  'A package is one file with a program and everything it needs to install.',
+  'Packages come from repositories. sudo apt update refreshes the list; it installs nothing.',
+  'apt installs the dependencies (other packages a program needs) for you.',
+  'apt search and apt show only look. sudo apt install adds a program.',
+  'remove keeps settings, purge deletes them, autoremove clears unused dependencies.',
+  'Stay safe: run sudo apt update && sudo apt upgrade regularly.',
 ]
 
 export const quiz = [
@@ -88,10 +78,10 @@ export const quiz = [
     why: 'remove keeps the settings in case you reinstall. purge deletes them too.',
   },
   {
-    q: 'sudo dpkg -i app.deb says “dependency problems - leaving unconfigured”. What fixes it?',
-    options: ['chmod 777 app.deb', 'sudo apt install -f', 'Download the .deb again', 'sudo dpkg -r dpkg'],
-    a: 1,
-    why: 'dpkg installs a file but never downloads what it needs. apt install -f fetches the missing dependencies and finishes the install.',
+    q: 'You downloaded code.deb from the VS Code website. Which command installs it with its dependencies?',
+    options: ['sudo apt install ./code.deb', 'chmod +x code.deb', 'apt search code.deb', 'sudo apt install code.deb.zip'],
+    a: 0,
+    why: 'Starting with ./ tells apt it’s a file, not a package name. apt reads the .deb and fetches its dependencies from the repository.',
   },
   {
     q: 'Why is installing from a repository safer than downloading a program from a random website?',
@@ -104,12 +94,6 @@ export const quiz = [
     options: ['apt install and apt remove', 'apt update and apt upgrade', 'apt search and apt show', 'apt purge and apt autoremove'],
     a: 2,
     why: 'Searching and reading package details change nothing on the system, so any user can run them.',
-  },
-  {
-    q: 'Which is a good reason most cloud servers run Linux?',
-    options: ['It has the nicest desktop', 'It’s free, stable and easy to control from the command line', 'It only runs websites', 'It never needs updates'],
-    a: 1,
-    why: 'No licence fees, long uptimes and full control over SSH and scripts make Linux ideal for thousands of servers.',
   },
 ]
 

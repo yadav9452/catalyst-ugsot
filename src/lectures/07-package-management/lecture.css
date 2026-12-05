@@ -205,15 +205,6 @@
 .l7-flow-btns { display: flex; gap: 8px; }
 
 /* ---------- Sort games ---------- */
-.l7-sort { background: light-dark(#fff, #1c1c1c); border: 1px solid var(--line); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); margin-top: 24px; }
-.l7-sort-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.l7-sort-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto 24px; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 12px; background: var(--alt); transition: background 0.3s; }
-.l7-sort-list li.is-right { background: light-dark(#e7f7ee, #1d2b23); }
-.l7-sort-list li.is-wrong { background: light-dark(#fdecec, #281b1b); }
-.l7-sort-mark { font-weight: 800; }
-.is-right .l7-sort-mark { color: light-dark(#146c3c, #b1f1ce); }
-.is-wrong .l7-sort-mark { color: var(--red); }
-@media (max-width: 600px) { .l7-sort-list li { grid-template-columns: minmax(0, 1fr) 24px; } .l7-sort-list li .l7-seg { grid-row: 2; } }
 
 /* ---------- Inside apt install ---------- */
 .l7-inside { background: light-dark(#fff, #1c1c1c); border: 1px solid var(--line); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); }
@@ -291,18 +282,6 @@
 .l7-chal-score { font-family: var(--display); font-size: 64px; font-weight: 700; color: var(--red); line-height: 1; }
 
 /* ---------- Web server request ---------- */
-.l7-req { background: light-dark(#fff, #1c1c1c); border: 1px solid var(--line); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
-.l7-req-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; width: 100%; }
-@media (max-width: 900px) { .l7-req-path { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 480px) { .l7-req-path { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.l7-req-hop { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px; border-radius: 16px; border: 2px solid var(--line); background: var(--alt); font-size: 14px; transition: border-color 0.3s, background 0.3s, transform 0.3s; }
-.l7-req-hop > span { font-size: 30px; }
-.l7-req-hop.is-server { border-style: dashed; }
-.l7-req-hop.is-past { background: var(--rose); }
-.l7-req-hop.is-on { border-style: solid; border-color: var(--red); background: var(--rose); transform: translateY(-4px); }
-.l7-req-hop:disabled { cursor: default; color: inherit; }
-.l7-req-card { width: 100%; padding: 16px 18px; border-radius: 16px; background: var(--alt); font-size: 18px; }
-.l7-req-apt { margin-top: 8px; font-size: 16px; }
 .l7-lec { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
 
 /* ---------- Environments ---------- */
@@ -453,3 +432,71 @@
 .l7-procon > div { background: light-dark(#fff, #1c1c1c); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
 .l7-procon ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 16px; }
 @media (max-width: 700px) { .l7-procon { grid-template-columns: minmax(0, 1fr); } }
+.l7-points { margin: 0 0 14px; padding-left: 22px; display: grid; gap: 4px; font-size: 18px; }
+.l7-points li::marker { color: var(--red); }
+.l7-job-part { margin: 12px 0 0; display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--rose); color: var(--red-dark); font-weight: 700; font-size: 15px; }
+.l7-job-detail .l7-points { font-size: 17px; }
+.l7-job { font-size: 18px; }
+.l7-apt-name { display: flex; align-items: center; gap: 14px; margin: 0 0 28px; padding: 16px 20px; border-radius: 14px; background: var(--rose); border-left: 5px solid var(--red); font-size: 21px; line-height: 1.45; }
+.l7-apt-name > span:first-child { font-size: 32px; flex: none; }
+.l7-apt-name strong { color: var(--red); font-family: var(--mono); font-size: 1.15em; }
+@media (max-width: 640px) { .l7-apt-name { font-size: 18px; } }
+.l7-trio { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.l7-trio > li { display: grid; gap: 8px; align-content: start; padding: 16px 18px; border-radius: 14px; background: light-dark(#fff, #1c1c1f); border: 1px solid var(--line); border-top: 4px solid var(--red); }
+.l7-trio code { justify-self: start; font-size: 17px; font-weight: 700; }
+.l7-trio span { font-size: 17px; }
+.l7-trio .l7-points { margin: 0; font-size: 17px; list-style: disc; }
+/* Part 2: steps fill the terminal's height */
+.l7-mgr { align-items: stretch; }
+.l7-mgr-left { display: flex; flex-direction: column; min-width: 0; }
+.l7-mgr-steps { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.l7-mgr-steps li { flex: 1; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 12px; background: light-dark(#fff, #1c1c1f); border: 1px solid var(--line); }
+.l7-mgr-steps li > b { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #fff; font-size: 14px; }
+.l7-mgr-steps li > span { display: grid; gap: 2px; min-width: 0; }
+.l7-mgr-steps strong { font-size: 17px; }
+.l7-mgr-steps small { font-size: 15px; color: var(--muted); overflow-wrap: anywhere; }
+/* Part 5 · apt and dpkg explained */
+.l7-ad-what { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-bottom: 8px; }
+.l7-ad-what > div { padding: 18px 20px; border-radius: 16px; background: light-dark(#fff, #1c1c1f); border: 1px solid var(--line); border-top: 4px solid var(--red); }
+.l7-ad-what h3 { margin: 0 0 10px; font-size: 21px; }
+.l7-ad-what h3 code { font-size: 1em; }
+.l7-ad-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.l7-ad-flow li { display: flex; align-items: stretch; gap: 10px; min-width: 0; }
+.l7-ad-flow li > div { flex: 1; display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; padding: 14px 10px; border-radius: 14px; background: var(--alt); border: 1px solid var(--line); }
+.l7-ad-flow li > div > span { font-size: 30px; }
+.l7-ad-flow strong { font-size: 18px; }
+.l7-ad-flow small { font-size: 15px; color: var(--muted); }
+.l7-ad-arrow { align-self: center; font-size: 24px; color: var(--red); font-weight: 800; }
+.l7-ad-sum { margin: 16px 0 0; font-size: 19px; font-weight: 700; padding: 12px 16px; border-radius: 12px; background: var(--rose); color: light-dark(var(--red-dark), #ffd0d3); }
+@media (max-width: 760px) {
+  .l7-ad-flow { grid-template-columns: minmax(0, 1fr); }
+  .l7-ad-flow li { flex-direction: column; align-items: stretch; }
+  .l7-ad-arrow { transform: rotate(90deg); }
+}
+/* Part 5 · install stepper */
+.l7-is { display: grid; gap: 16px; padding: 20px; border-radius: 18px; background: light-dark(#fff, #1c1c1f); border: 1px solid var(--line); }
+.l7-is-lanes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.l7-is-lanes li { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 14px 8px; min-height: 170px; border-radius: 14px; background: var(--alt); border: 2px solid transparent; transition: border-color 0.3s, background 0.3s, transform 0.3s; text-align: center; }
+.l7-is-lanes li.is-on { border-color: var(--red); background: var(--rose); transform: translateY(-3px); }
+.l7-is-icon { font-size: 32px; }
+.l7-is-lanes strong { font-size: 18px; }
+.l7-is-debs { display: grid; gap: 6px; justify-items: center; }
+.l7-is-deb { display: inline-block; padding: 3px 10px; border-radius: 8px; background: var(--solid); color: #ffd479; font-family: var(--mono); font-size: 13px; font-weight: 700; }
+.l7-is-deb.is-done { background: light-dark(#15803d, #1d6b3a); color: #fff; }
+.l7-is-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: stretch; }
+.l7-is-say h4 { margin: 0 0 8px; font-size: 21px; }
+.l7-is-count { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--red); text-transform: uppercase; letter-spacing: 0.06em; }
+.l7-is-log { margin: 0; min-height: 210px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.l7-is-log .is-cmd { color: #8be28b; font-weight: 700; }
+.l7-is-btns { display: flex; gap: 10px; justify-content: flex-end; }
+@media (max-width: 760px) {
+  .l7-is-lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .l7-is-lanes li { min-height: 130px; }
+  .l7-is-body { grid-template-columns: minmax(0, 1fr); }
+}
+.l7-is-log { font-size: 16px; }
+/* Part 6: full-width terminals that wrap instead of cutting lines off */
+.l7-before .sub { margin-top: 0; }
+.l7-before-2 { margin-top: 40px; }
+.l7-tw-wrap .l7-tw-body { max-height: none; font-size: 17px; }
+.l7-tw-wrap .l7-tw-body p { white-space: pre-wrap; overflow-wrap: anywhere; }

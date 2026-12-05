@@ -3,16 +3,15 @@ import { useState } from 'react'
 import { Reveal, Section, Step } from '../../../design-system'
 import { SimWin } from './TermWin'
 
-/* ---------- Seven jobs ---------- */
+/* ---------- Six jobs ---------- */
 
 const jobs = [
-  ['⬇️', 'Downloads packages from repositories', 'You never visit a website. apt knows where the software lives and fetches it.', 'Get:1 http://archive.ubuntu.com/ubuntu noble/main amd64 git …'],
-  ['🧩', 'Resolves and installs dependencies', 'It works out every piece a program needs, and the pieces those need, and installs them all.', 'The following additional packages will be installed:\n  git-man liberror-perl'],
-  ['🗂', 'Maintains a local database', 'It remembers what is installed, which version, and why. That’s how it can update or remove things later.', 'dpkg -l git\nii  git  1:2.43.0-1ubuntu7.1  …'],
-  ['🔄', 'Handles updates and upgrades', 'One command checks every installed program for newer versions and installs them.', 'sudo apt update && sudo apt upgrade'],
-  ['🧹', 'Removes software cleanly', 'It knows every file a package added, so it can take them all away again, plus unused dependencies.', 'sudo apt remove git\nsudo apt autoremove'],
-  ['⚖️', 'Prevents package conflicts', 'Two programs that can’t live together, or need different versions of a library? It stops before anything breaks.', 'The following packages have unmet dependencies…'],
-  ['🔏', 'Verifies package authenticity', 'Every package is digitally signed. A file that was tampered with is refused.', 'W: GPG error: … The following signatures were invalid'],
+  ['⬇️', 'Downloads it for you', ['No websites, no zip files.', 'apt knows where the software lives and fetches it.'], 'Get:1 http://archive.ubuntu.com/ubuntu noble/main amd64 nginx …'],
+  ['🔏', 'Checks it’s genuine', ['Every package is digitally signed.', 'A file changed on the way is refused.'], 'W: GPG error: … The following signatures were invalid'],
+  ['🧩', 'Brings what it needs', ['Programs need other packages (dependencies).', 'apt finds them all and installs them first.'], 'The following additional packages will be installed:\n  nginx-common'],
+  ['🗂', 'Remembers what’s installed', ['It keeps a list: every package, its version, its files.', 'That’s how it can update or remove things later.'], 'dpkg -l nginx\nii  nginx  1.24.0-2ubuntu7  …'],
+  ['🧹', 'Removes it cleanly', ['It knows every file a package added.', 'It takes them all away, plus leftovers nobody needs.'], 'sudo apt remove nginx\nsudo apt autoremove'],
+  ['🔄', 'Keeps everything up to date', ['One command checks every program for a newer version.', 'Security fixes arrive the same way.'], 'sudo apt update && sudo apt upgrade'],
 ]
 
 function Jobs() {
@@ -36,7 +35,11 @@ function Jobs() {
             {j[0]}
           </span>
           <h3>{j[1]}</h3>
-          <p>{j[2]}</p>
+          <ul className="l7-points">
+            {j[2].map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
           <pre className="l7-pre">{j[3]}</pre>
         </motion.div>
       </AnimatePresence>
@@ -51,23 +54,44 @@ export default function Manager() {
   return (
     <Section
       id="manager"
-      eyebrow="Part 3 · What a package manager does"
-      title="You say what. It works out how."
-      intro="A package manager is a tool for installing, updating, configuring and removing packages. On Ubuntu it’s called apt."
+      eyebrow="Part 2 · What a package manager does"
+      title="One tool that installs, updates and removes software"
+      intro="A package manager installs, updates and removes packages for you."
       steps={1}
     >
-      <Reveal className="l7-two l7-two-top">
-        <div>
-          <p className="l7-main">One command, many jobs.</p>
-          <p className="l7-lead">
-            Remember the nginx hunt? You type <code>sudo apt install nginx</code>. apt finds it, sees it needs nginx-common, downloads both, checks they’re genuine and
-            installs them in the right order. You did none of that by hand.
-          </p>
+      <p className="l7-apt-name">
+        <span aria-hidden="true">📦</span>
+        <span>
+          On Ubuntu, the package manager is <strong>apt</strong>. Debian and Linux Mint use apt too. Other Linux systems have their own, like{' '}
+          <code>dnf</code> on Fedora.
+        </span>
+      </p>
+      <Reveal className="l7-two l7-mgr">
+        <div className="l7-mgr-left">
+          <p className="l7-main">You say what. apt works out how.</p>
+          <ol className="l7-mgr-steps">
+            {[
+              ['You type one line', <code key="c">sudo apt install nginx</code>],
+              ['apt reads its list', 'It checks the package list to find nginx.'],
+              ['It finds the dependencies', 'nginx also needs nginx-common (“additional packages”).'],
+              ['It asks you first', 'How big the download is, then Do you want to continue? [Y/n]'],
+              ['It downloads and checks', 'Both packages are fetched and checked to be genuine.'],
+              ['It installs in the right order', 'nginx-common first, then nginx. Done.'],
+            ].map(([t, d], k) => (
+              <li key={k}>
+                <b>{k + 1}</b>
+                <span>
+                  <strong>{t}</strong>
+                  <small>{d}</small>
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
         <SimWin prep={UPDATED} cmds={NGINX} short />
       </Reveal>
       <Step n={1}>
-        <h3 className="sub">Its seven jobs: tap each one</h3>
+        <h3 className="sub">Six jobs it does for you: tap each one</h3>
         <Jobs />
       </Step>
     </Section>

@@ -23,22 +23,10 @@ const updated = (st) => ({ ...st, fresh: true })
 const withNginx = (st) => ({ ...exec(updated(st), ['sudo apt install nginx']), sudoAsked: false })
 const withNginxGit = (st) => ({ ...exec(updated(st), ['sudo apt install nginx git']), sudoAsked: false })
 const upgradedOnce = (st) => ({ ...exec(updated(st), ['sudo apt upgrade']), sudoAsked: false })
-/** A live web server that hasn’t been looked after for a while. */
-const oldServer = (st) => ({
-  ...st,
-  pkgs: {
-    ...st.pkgs,
-    nginx: { v: '1.24.0-2ubuntu7', auto: false },
-    'nginx-common': { v: '1.24.0-2ubuntu7', auto: true },
-    'libnl-3-200': { v: '3.7.0-0.3build1', auto: true },
-  },
-})
-
-const DEB = 'code_1.95.3-1731513102_amd64.deb'
 
 export const PARTS = {
   1: {
-    covers: 'Parts 4–6',
+    covers: 'Parts 3–5',
     id: 'try-how',
     title: 'Look inside before you install',
     setup: updated,
@@ -88,7 +76,7 @@ export const PARTS = {
     ],
   },
   2: {
-    covers: 'Parts 7–8',
+    covers: 'Parts 6–7',
     id: 'try-install',
     title: 'Install your first programs',
     quick: [
@@ -145,7 +133,7 @@ export const PARTS = {
     ],
   },
   3: {
-    covers: 'Part 9',
+    covers: 'Part 8',
     id: 'try-remove',
     title: 'Remove software cleanly',
     setup: withNginxGit,
@@ -200,7 +188,7 @@ export const PARTS = {
     ],
   },
   4: {
-    covers: 'Part 10',
+    covers: 'Part 9',
     id: 'try-update',
     title: 'Keep a system up to date',
     quick: [
@@ -244,116 +232,6 @@ export const PARTS = {
           ['You used full-upgrade', (st) => did(st, /apt(-get)?\s+(full|dist)-upgrade/)],
           ['Nothing is waiting any more', (st) => st.fresh && upgradable(st).length === 0],
           ['You checked again afterwards', (st) => after(st, /(full|dist)-upgrade/, /^apt\s+list\s+--upgradable$/)],
-        ],
-      },
-    ],
-  },
-  5: {
-    covers: 'Part 11',
-    id: 'try-dpkg',
-    title: 'dpkg in a real terminal',
-    setup: updated,
-    quick: [
-      ['dpkg -l', 'Every installed package'],
-      ['dpkg -s curl', 'One package’s status'],
-      ['dpkg -S /usr/bin/curl', 'Which package owns this file?'],
-      ['dpkg -L curl', 'Every file of a package'],
-      ['ls Downloads', 'A file you downloaded'],
-      [`sudo dpkg -i Downloads/${DEB}`, 'dpkg installs it… almost'],
-      ['sudo apt install -f', 'apt fixes the missing pieces'],
-      ['code --version', 'VS Code works'],
-    ],
-    tasks: [
-      {
-        title: 'Who owns this file?',
-        label: 'Use case: you find /usr/sbin/nginx and /usr/bin/curl on a server you didn’t set up. Which packages put them there?',
-        steps: ['Ask dpkg which package owns /usr/sbin/nginx.', 'Do the same for /usr/bin/curl.', 'Show the status of that package.', 'List every file nginx put on the disk.'],
-        see: 'nginx: /usr/sbin/nginx, curl: /usr/bin/curl, Status: install ok installed.',
-        setup: withNginx,
-        hint: [
-          ['dpkg -S /usr/sbin/nginx', '-S searches: which installed package owns this file?'],
-          ['dpkg -S /usr/bin/curl', 'curl.'],
-          ['dpkg -s curl', '-s = status: version, what it depends on, and “install ok installed”.'],
-          ['dpkg -L nginx', '-L lists the files.'],
-        ],
-        tests: [
-          ['You found the owner of /usr/sbin/nginx', (st) => did(st, /^dpkg\s+(-S|--search)\s+\/usr\/sbin\/nginx$/)],
-          ['You found the owner of /usr/bin/curl', (st) => did(st, /^dpkg\s+(-S|--search)\s+\/usr\/bin\/curl$/)],
-          ['You showed curl’s status', (st) => did(st, /^dpkg\s+(-s|--status)\s+curl$/)],
-          ['You listed nginx’s files', (st) => did(st, /^dpkg\s+(-L|--listfiles)\s+nginx$/)],
-        ],
-      },
-      {
-        title: 'Install a downloaded .deb',
-        label: 'Use case: VS Code isn’t in Ubuntu’s repositories, so you downloaded its .deb file from the website. Install it with dpkg.',
-        steps: ['Find the file in your Downloads folder.', 'Install it with dpkg.', 'Read the error: what’s missing? Let apt fix it.', 'Check that VS Code runs.'],
-        see: 'dpkg: dependency problems…, then apt installs libsecret-1-0 and libxkbfile1, then 1.95.3.',
-        hint: [
-          ['ls Downloads', DEB],
-          [`sudo dpkg -i Downloads/${DEB}`, 'dpkg unpacks it but stops: it doesn’t fetch dependencies.'],
-          ['sudo apt install -f', '-f = fix broken: apt downloads the missing libraries and finishes the job.'],
-          ['code --version', '1.95.3: it works. (Next time: sudo apt install ./Downloads/… does both steps at once.)'],
-        ],
-        tests: [
-          ['You found the file', (st) => did(st, /^ls\s+(\.\/|~\/)?Downloads\/?$/)],
-          ['You tried dpkg -i', (st) => did(st, /^sudo\s+dpkg\s+(-i|--install)\s/, null)],
-          ['VS Code and its libraries are installed', (st) => has(st, 'code') && has(st, 'libxkbfile1') && has(st, 'libsecret-1-0')],
-          ['code --version ran', (st) => did(st, /^code\s+(--version|-v)$/)],
-        ],
-      },
-    ],
-  },
-  6: {
-    covers: 'Parts 13–15',
-    id: 'try-server',
-    title: 'Run a web server',
-    quick: [
-      ['sudo apt update', 'Always first'],
-      ['sudo apt install nginx', 'The web server'],
-      ['systemctl status nginx', 'Is it running?'],
-      ['curl localhost', 'Ask it for the home page'],
-      ['ls /var/www/html', 'Where the page lives'],
-      ['nginx -v', 'Which version?'],
-    ],
-    tasks: [
-      {
-        title: 'Put a website online',
-        label: 'Use case: you just rented a cloud server running Ubuntu. Get a web server running and check it answers.',
-        steps: ['Refresh the package list.', 'Install nginx.', 'Check that it’s running.', 'Ask it for its home page.', 'Find the file it sends.'],
-        see: 'active (running), then the “Welcome to nginx!” HTML, then index.nginx-debian.html.',
-        hint: [
-          ['sudo apt update', 'A new server has an old list.'],
-          ['sudo apt install nginx', 'Ubuntu starts the web server for you straight away.'],
-          ['systemctl status nginx', 'Active: active (running).'],
-          ['curl localhost', 'curl asks this server for its home page, like a browser would.'],
-          ['ls /var/www/html', 'The page nginx sends. Your website will go here.'],
-        ],
-        tests: [
-          ['You refreshed the list', (st) => st.fresh],
-          ['nginx is installed', (st) => has(st, 'nginx')],
-          ['You checked it’s running', (st) => did(st, /^systemctl\s+status\s+nginx(\.service)?$/)],
-          ['The home page answered', (st) => did(st, /^curl\s+(https?:\/\/)?(localhost|127\.0\.0\.1)\/?$/)],
-          ['You found the page file', (st) => did(st, /^ls\s+\/var\/www\/html\/?$/)],
-        ],
-      },
-      {
-        title: 'Patch day in production',
-        label: 'Use case: a live web server that nobody has updated for a while. Install every update, clean up, and make sure the site still works.',
-        steps: ['Refresh the list and see what can be upgraded.', 'Install every update, including anything kept back.', 'Remove packages nobody needs.', 'Check the website still answers.'],
-        see: 'nginx upgraded, libnl-3-200 removed, and the Welcome to nginx! page at the end.',
-        setup: oldServer,
-        hint: [
-          ['sudo apt update', 'The newest list.'],
-          ['apt list --upgradable', 'nginx, nginx-common, curl, openssl… and linux-generic.'],
-          ['sudo apt full-upgrade', 'Everything, including the kept-back one, in one go.'],
-          ['sudo apt autoremove', 'libnl-3-200 was left behind by an old htop.'],
-          ['curl localhost', 'Still answering: patch day done.'],
-        ],
-        tests: [
-          ['You listed the upgrades after updating', (st) => after(st, /apt\s+update/, /^apt\s+list\s+--upgradable$/)],
-          ['Nothing is waiting to be upgraded', (st) => st.fresh && upgradable(st).length === 0],
-          ['Unused packages are removed', (st) => !st.pkgs['libnl-3-200']],
-          ['The site answered after the updates', (st) => after(st, /apt\s+(full-|dist-)?upgrade|autoremove/, /^curl\s+(https?:\/\/)?(localhost|127\.0\.0\.1)\/?$/)],
         ],
       },
     ],

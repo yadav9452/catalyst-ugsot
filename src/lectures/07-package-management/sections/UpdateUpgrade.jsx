@@ -1,7 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { Callout, Reveal, Section, Step } from '../../../design-system'
-import { SimPair } from './TermWin'
+import { Reveal, Section, Step } from '../../../design-system'
 
 // The same packages and versions as the terminals on this page.
 const PKGS = [
@@ -90,48 +89,64 @@ function UpdateLab() {
   )
 }
 
-const UPDATED = ['sudo apt update']
-const LIST = ['apt list --upgradable']
-const UPGRADE = ['sudo apt upgrade']
-const FULL = ['sudo apt full-upgrade']
-const UPGRADED = ['sudo apt update', 'sudo apt upgrade']
 
 export default function UpdateUpgrade() {
   return (
     <Section
       id="update"
-      eyebrow="Part 10 · Keep it up to date"
-      title="update vs upgrade"
-      intro="Think of a restaurant. apt update gets you today’s menu. apt upgrade actually orders the new dishes. A new menu alone doesn’t feed you."
+      eyebrow="Part 9 · Keep it up to date"
+      title="update first, then upgrade"
+      intro="Two commands that always go together."
       tone="alt"
-      steps={3}
+      steps={2}
     >
+      <ul className="l7-trio">
+        <li>
+          <code>sudo apt update</code>
+          <span>Downloads the latest list of versions. Installs nothing. (Like getting today’s menu.)</span>
+        </li>
+        <li>
+          <code>sudo apt upgrade</code>
+          <span>Installs the newer versions from that list. (Like ordering from it.)</span>
+        </li>
+      </ul>
+      <p className="l7-main">Try them in both orders: upgrade with an old list does nothing.</p>
       <Reveal>
         <UpdateLab />
       </Reveal>
       <Step n={1}>
-        <SimPair main="See what’s waiting: apt list --upgradable" prep={UPDATED} cmds={LIST}>
-          After <code>apt update</code>, this lists every installed package that has a newer version, and the version you have now.
-        </SimPair>
-      </Step>
-      <Step n={2}>
-        <SimPair main="upgrade installs newer versions, but never adds a package" prep={UPDATED} cmds={UPGRADE} short>
-          linux-generic needs a brand-new package to upgrade, so <code>upgrade</code> “keeps it back”.
-        </SimPair>
-        <SimPair main="full-upgrade may add or remove packages to finish the job" prep={UPGRADED} cmds={FULL} short>
-          Use it when something is kept back: a full system upgrade.
-        </SimPair>
-      </Step>
-      <Step n={3}>
         <h3 className="sub">The everyday habit</h3>
         <div className="l7-cmd l7-cmd-big">
           <span className="l7-p">~$</span> sudo apt update <b className="op">&amp;&amp;</b> sudo apt upgrade
         </div>
-        <p className="l7-lead l7-mt">
-          <code>&amp;&amp;</code> means “if the first command worked, run the second”. So the list is fresh before anything is upgraded. Run it before installing anything
-          new, and regularly on every server you look after.
-        </p>
-        <Callout>Most security fixes arrive through these two commands. Servers that are never updated are one of the most common ways websites get hacked.</Callout>
+        <ul className="l7-points l7-mt">
+          <li>
+            <code>&amp;&amp;</code> means: if the first command worked, run the second.
+          </li>
+          <li>
+            <strong>Why both?</strong> update gets the newest list. upgrade installs from that list. Without update first, upgrade sees nothing new.
+          </li>
+          <li>
+            <strong>Why regularly?</strong> Most security fixes arrive this way. A server that’s never updated stays open to known attacks.
+          </li>
+        </ul>
+      </Step>
+      <Step n={2}>
+        <h3 className="sub">Two more you’ll meet</h3>
+        <ul className="l7-points">
+          <li>
+            <code>apt list --upgradable</code> shows what has a newer version waiting.
+          </li>
+          <li>
+            <strong>Why?</strong> See what will change before you upgrade, which matters on a live server.
+          </li>
+          <li>
+            <code>sudo apt full-upgrade</code> may add or remove packages to finish the job.
+          </li>
+          <li>
+            <strong>Why?</strong> upgrade “keeps back” updates that need a new package, often the Linux kernel. full-upgrade installs them.
+          </li>
+        </ul>
       </Step>
     </Section>
   )

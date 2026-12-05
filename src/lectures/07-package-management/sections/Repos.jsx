@@ -1,6 +1,5 @@
-import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { Callout, Reveal, Section, Step } from '../../../design-system'
+import { Reveal, Section, Step } from '../../../design-system'
 
 /* ---------- Where apt looks ---------- */
 
@@ -43,44 +42,6 @@ function SourcesFile() {
   )
 }
 
-/* ---------- Signatures ---------- */
-
-function Signature() {
-  const [tampered, setTampered] = useState(false)
-  return (
-    <div className="l7-sig">
-      <div className="l7-sig-row">
-        <span className="l7-sig-box" aria-hidden="true">
-          🗄
-          <small>Ubuntu repository</small>
-        </span>
-        <motion.span className="l7-sig-pkg" aria-hidden="true" animate={{ x: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}>
-          📦 nginx.deb {tampered ? '😈' : '🔏'}
-        </motion.span>
-        <span className="l7-sig-box" aria-hidden="true">
-          💻
-          <small>your apt</small>
-        </span>
-      </div>
-      <div className="l7-seg" role="group" aria-label="On the way to you, the package is…">
-        <button type="button" className={!tampered ? 'is-on' : ''} aria-pressed={!tampered} onClick={() => setTampered(false)}>
-          untouched
-        </button>
-        <button type="button" className={tampered ? 'is-on' : ''} aria-pressed={tampered} onClick={() => setTampered(true)}>
-          changed by an attacker
-        </button>
-      </div>
-      <AnimatePresence mode="wait">
-        <motion.p key={String(tampered)} className={`l7-msg ${tampered ? 'is-bad' : ''}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} aria-live="polite">
-          {tampered
-            ? '🛑 The signature no longer matches Ubuntu’s key. apt refuses to install it, and tells you the signature is invalid.'
-            : '✅ The signature matches Ubuntu’s key, so apt knows the package is genuine and installs it.'}
-        </motion.p>
-      </AnimatePresence>
-    </div>
-  )
-}
-
 const whys = [
   ['🏛', 'Centralisation', 'All software comes from official, checked servers. One place to look.'],
   ['🔏', 'Security', 'Packages are digitally signed, and apt checks the signature before installing.'],
@@ -89,22 +50,15 @@ const whys = [
 ]
 
 /* Book: a distribution keeps several repositories for different stages, plus third-party ones. */
-const kinds = [
-  ['✅', 'Stable (what you use)', 'Tested packages for everyday use: Ubuntu’s main and universe. apt uses these by default.'],
-  ['🧪', 'Testing', 'Packages just built, for brave people hunting bugs before everyone gets them.'],
-  ['🚧', 'Development', 'Work in progress for the next big release of Ubuntu.'],
-  ['🏢', 'Third-party', 'Run by someone else, like the makers of Node.js or Docker. You add them yourself, with their key.'],
-]
-
 export default function Repos() {
   return (
     <Section
       id="repos"
-      eyebrow="Part 4 · Repositories"
+      eyebrow="Part 3 · Repositories"
       title="Where packages live"
       intro="A repository is a store of packages on the internet: thousands of them, each built for your Linux, with their versions, dependencies and digital signatures."
       tone="alt"
-      steps={3}
+      steps={2}
     >
       <Reveal>
         <div className="card-grid four">
@@ -125,26 +79,15 @@ export default function Repos() {
         <SourcesFile />
       </Step>
       <Step n={2}>
-        <h3 className="sub">Not every repository is the same</h3>
-        <div className="card-grid four">
-          {kinds.map(([icon, t, d]) => (
-            <div key={t} className="card">
-              <span className="card-icon" aria-hidden="true">
-                {icon}
-              </span>
-              <h4>{t}</h4>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-      </Step>
-      <Step n={3}>
-        <h3 className="sub">Why it’s safe: digital signatures</h3>
-        <Signature />
-        <Callout>
-          Sometimes a tool isn’t in Ubuntu’s repositories, or you need a newer version (Node.js is a common example). Its makers then give you a line to add their own
-          repository and key. Only add repositories from sources you trust: you’re letting them install software as root.
-        </Callout>
+        <h3 className="sub">Two more things to know</h3>
+        <ul className="l7-points">
+          <li>
+            <strong>Safe:</strong> every package is digitally signed. apt checks the signature and refuses anything changed on the way.
+          </li>
+          <li>
+            <strong>Third-party repositories:</strong> some tools (like Node.js or Docker) have their own. Add one only if you trust its makers: it installs software as root.
+          </li>
+        </ul>
       </Step>
     </Section>
   )
