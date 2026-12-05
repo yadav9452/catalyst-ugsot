@@ -235,7 +235,7 @@ export default function Accounts() {
     <>
       <Section
         id="accounts"
-        eyebrow="Part 13 · Accounts"
+        eyebrow="Part 12 · Accounts"
         title="Create, change and delete accounts"
         intro="These commands change the system for everyone, so they all need sudo. Click them in order and watch what happens."
         tone="alt"
@@ -279,9 +279,9 @@ export default function Accounts() {
 
       <Section
         id="groups"
-        eyebrow="Part 14 · Groups"
+        eyebrow="Part 13 · Groups"
         title="Give access to a team, not one person at a time"
-        intro="You met groups in Part 2. Now make one and add people to it. (Giving the group a folder comes in Part 15.)"
+        intro="You met groups in Part 2. Now make one and add people to it. (Giving the group a folder comes in Part 14.)"
         steps={1}
       >
         <p className="l6-main">Make a group, then read its line in /etc/group.</p>

@@ -64,7 +64,10 @@ function Question({ t, i, number, done, passed, open, onToggle }) {
     <div className="l6-q">
       <p className="l6-q-title">
         Question {number + i} · {t.title}
-        {done && <span className="l6-q-solved">✓ Solved</span>}
+        {/* always rendered (hidden until solved) so the title never re-wraps */}
+        <span className={`l6-q-solved ${done ? '' : 'is-hidden'}`} aria-hidden={!done}>
+          ✓ Solved
+        </span>
       </p>
       <p className="l6-q-text">{t.label}</p>
       {t.steps && (

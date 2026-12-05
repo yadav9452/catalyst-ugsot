@@ -50,7 +50,13 @@ export function Decoder({ start = '-rwxr-x---', showNumber = true }) {
     <div className="l6-dec">
       <label className="l6-dec-input">
         Type a permission string
-        <input value={typed} onChange={(e) => onType(e.target.value.trim())} maxLength={10} spellCheck="false" className={valid ? '' : 'is-bad'} />
+        <input
+          value={typed}
+          onChange={(e) => onType(e.target.value.trim())}
+          maxLength={10}
+          spellCheck="false"
+          className={valid ? '' : 'is-bad'}
+        />
       </label>
       <div className="l6-dec-sets">
         <div className="l6-dec-set l6c-t l6-dec-type">
@@ -64,7 +70,13 @@ export function Decoder({ start = '-rwxr-x---', showNumber = true }) {
           >
             {type}
           </motion.button>
-          <motion.div key={type} className="l6-dec-typename" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} aria-live="polite">
+          <motion.div
+            key={type}
+            className="l6-dec-typename"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            aria-live="polite"
+          >
             <span>
               <span aria-hidden="true">{icon}</span> <strong>{tName}</strong>
             </span>
@@ -175,8 +187,6 @@ function Challenge({ title, str, qs }) {
   )
 }
 
-const yn = ['Allowed', 'Not allowed']
-
 /* ---------- Eight real examples (TLCL Table 9-3): a real ls -l listing, tap a line to see what it allows ---------- */
 
 const bookLines = [
@@ -185,8 +195,20 @@ const bookLines = [
   ['-rw-r--r--', 'student', '310', 'index.html', 'The owner can change it; everyone else can only read it. Normal for web pages.'],
   ['-rwxr-xr-x', 'student', '64', 'deploy.sh', 'The owner can do everything; everyone else can read and run it. Normal for scripts.'],
   ['-rw-rw----', 'devs', '120', 'team-notes.txt', 'The owner and the devs group can read and change it. Others get nothing.'],
-  ['lrwxrwxrwx', 'student', '4', 'latest -> v2.0', 'A link (shortcut). Links always show rwxrwxrwx: the real rules are on the file it points to.'],
-  ['drwxrwx---', 'devs', '4096', 'shared', 'A folder the owner and the group can open, list, and add or delete files in. Others are locked out.'],
+  [
+    'lrwxrwxrwx',
+    'student',
+    '4',
+    'latest -> v2.0',
+    'A link (shortcut). Links always show rwxrwxrwx: the real rules are on the file it points to.',
+  ],
+  [
+    'drwxrwx---',
+    'devs',
+    '4096',
+    'shared',
+    'A folder the owner and the group can open, list, and add or delete files in. Others are locked out.',
+  ],
   ['drwxr-x---', 'devs', '4096', 'reports', 'A folder the owner controls. The group can open and list it, but not add or delete files.'],
 ]
 
@@ -209,20 +231,21 @@ function BookCards() {
         <Cmd>ls -l</Cmd>
         <div role="group" aria-label="Tap a line of the listing">
           {bookLines.map(([st, g, size, n], k) => (
-            <button
-              key={n}
-              type="button"
-              aria-pressed={i === k}
-              className={`l6-lsline ${i === k ? 'is-on' : ''}`}
-              onClick={() => setI(k)}
-            >
+            <button key={n} type="button" aria-pressed={i === k} className={`l6-lsline ${i === k ? 'is-on' : ''}`} onClick={() => setI(k)}>
               <span className="l6-lsline-perm">{st}</span> {st[0] === 'd' ? 2 : 1} student {g.padEnd(7)} {size.padStart(4)} Nov 29 10:00 {n}
             </button>
           ))}
         </div>
       </TermWin>
       <AnimatePresence mode="wait">
-        <motion.div key={i} className="l6-lsx" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} aria-live="polite">
+        <motion.div
+          key={i}
+          className="l6-lsx"
+          initial={{ opacity: 0, x: 12 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -12 }}
+          aria-live="polite"
+        >
           <p className="l6-lsx-head">
             <code>{str}</code>
             <span>
@@ -275,9 +298,9 @@ export default function Reading() {
       id="read"
       eyebrow="Part 6 · Reading the string"
       title="Read it left to right: type first, then three sets"
-      intro="Ten characters: the first says what kind of thing it is (file, folder…). Then three sets of three: the owner’s, the group’s, and everyone else’s. A letter means allowed, a dash means not allowed."
+      intro="Put Parts 3–5 together: one type character, then the owner’s, group’s and others’ letters. A letter means allowed, a dash means not allowed."
       tone="alt"
-      steps={3}
+      steps={2}
     >
       <p className="l6-main">Tap the type or any letter, or type a whole string, and read what it allows.</p>
       <Reveal>
@@ -285,19 +308,7 @@ export default function Reading() {
       </Reveal>
       <Callout label="Key rule">The order never changes: r, then w, then x. A dash in a position means that permission is missing.</Callout>
       <Step n={1}>
-        <p className="l6-main">Challenge 1: is read, write and execute allowed in r-x? Answer, then check.</p>
-        <Challenge
-          title="Decode one set"
-          str="r-x"
-          qs={[
-            ['Read?', yn, 0],
-            ['Write?', yn, 1],
-            ['Execute?', yn, 0],
-          ]}
-        />
-      </Step>
-      <Step n={2}>
-        <p className="l6-main">Challenge 2: decode a whole line, -rwxr-x---, then check.</p>
+        <p className="l6-main">Challenge: decode a whole line, -rwxr-x---, then check.</p>
         <Challenge
           title="Decode it"
           str="-rwxr-x---"
@@ -309,7 +320,7 @@ export default function Reading() {
           ]}
         />
       </Step>
-      <Step n={3}>
+      <Step n={2}>
         <p className="l6-main">Eight real examples: tap a line of the listing to see what it allows.</p>
         <BookCards />
       </Step>

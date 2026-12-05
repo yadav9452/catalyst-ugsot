@@ -11,7 +11,7 @@
 .l11-hero-tag {
   font-family: var(--mono);
   font-size: 2rem;
-  background: var(--ink);
+  background: var(--solid);
   color: var(--page-bg);
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
@@ -45,7 +45,7 @@
   font-family: var(--mono);
   font-size: 1.5rem;
   padding: 0.5rem 1rem;
-  background: var(--ink);
+  background: var(--solid);
   color: var(--page-bg);
   border-radius: 0.5rem;
   opacity: 0;
@@ -88,7 +88,7 @@
 }
 
 .l11-tab-btn.is-active {
-  background: var(--ink);
+  background: var(--solid);
   color: var(--page-bg);
 }
 
@@ -125,7 +125,7 @@
 }
 
 .l11-code-block {
-  background: var(--ink);
+  background: var(--solid);
   color: var(--page-bg);
   padding: 1rem;
   border-radius: 0.5rem;

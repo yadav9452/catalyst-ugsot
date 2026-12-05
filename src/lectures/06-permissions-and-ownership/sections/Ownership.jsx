@@ -32,7 +32,8 @@ function ChownBuilder() {
   const [tool, setTool] = useState('both')
   const [u, setU] = useState('demo')
   const [g, setG] = useState('demo')
-  const cmd = { user: `sudo chown ${u}`, group: `sudo chown :${g}`, both: `sudo chown ${u}:${g}`, chgrp: `sudo chgrp ${g}` }[tool] + ' report.txt'
+  const cmd =
+    { user: `sudo chown ${u}`, group: `sudo chown :${g}`, both: `sudo chown ${u}:${g}`, chgrp: `sudo chgrp ${g}` }[tool] + ' report.txt'
   const run = () =>
     setFile((f) => ({
       owner: tool === 'user' || tool === 'both' ? u : f.owner,
@@ -202,12 +203,11 @@ function ChownForms() {
   )
 }
 
-
 export default function Ownership() {
   return (
     <Section
       id="chown"
-      eyebrow="Part 15 · chown and chgrp"
+      eyebrow="Part 14 · chown and chgrp"
       title="chown and chgrp: who owns it, which group"
       intro="chmod changes what each class may do. chown changes who the owner and group are. Giving a file away needs sudo."
       tone="alt"
@@ -224,25 +224,28 @@ export default function Ownership() {
       <Step n={2}>
         <p className="l6-main">chgrp changes only the group.</p>
         <div className="l6-two">
-        <TermWin
-          lines={[
-            '$ ls -l error.log',
-            '-rw-rw-r-- 1 student student 120 Nov 29 10:00 error.log',
-            '$ chgrp devs error.log',
-            '$ ls -l error.log',
-            '-rw-rw-r-- 1 student devs    120 Nov 29 10:00 error.log',
-          ]}
-        />
-        <p className="l6-lead">
-          <code>chgrp</code> (change group) changes only the group: <code>chgrp devs error.log</code> does the same as <code>chown :devs error.log</code>. No sudo needed here: you own error.log and you’re in devs.
-        </p>
-              </div>
-</Step>
+          <TermWin
+            lines={[
+              '$ ls -l error.log',
+              '-rw-rw-r-- 1 student student 120 Nov 29 10:00 error.log',
+              '$ chgrp devs error.log',
+              '$ ls -l error.log',
+              '-rw-rw-r-- 1 student devs    120 Nov 29 10:00 error.log',
+            ]}
+          />
+          <p className="l6-lead">
+            <code>chgrp</code> (change group) changes only the group: <code>chgrp devs error.log</code> does the same as{' '}
+            <code>chown :devs error.log</code>. No sudo needed here: you own error.log and you’re in devs.
+          </p>
+        </div>
+      </Step>
       <Step n={3}>
         <p className="l6-main">For folders, add -R to change everything inside too.</p>
         <Recursive />
         <Callout label="Careful">
-          Double-check the path before any -R command: sudo chown -R on the wrong folder can change thousands of files. chmod -R and chgrp -R work the same way.
+          Double-check the path before any -R command: sudo chown -R on the wrong folder can change thousands of files. chgrp -R works the
+          same way. Be extra careful with chmod -R: it gives files and folders the same mode, so chmod -R 644 site/ takes x off every folder
+          and nobody can open them.
         </Callout>
       </Step>
       <Step n={4}>

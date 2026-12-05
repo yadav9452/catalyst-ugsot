@@ -204,7 +204,7 @@ export default function Su() {
   return (
     <Section
       id="su"
-      eyebrow="Part 12 · su"
+      eyebrow="Part 11 · su"
       title="su: become another user for a while"
       intro="sudo borrows root’s power for one command. su (switch user) starts a whole new shell as someone else, until you type exit."
       tone="alt"

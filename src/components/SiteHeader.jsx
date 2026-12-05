@@ -1,6 +1,7 @@
 import { motion, useScroll, useSpring } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import ThemeToggle from './ThemeToggle'
 
 /**
  * Sticky top bar: co-branded logo (links home), optional lecture badge,
@@ -15,10 +16,9 @@ export default function SiteHeader({ lectureNumber, chapters = [] }) {
   useEffect(() => {
     if (!chapters.length) return
     const els = chapters.map((c) => document.getElementById(c.id)).filter(Boolean)
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)), {
+      rootMargin: '-45% 0px -50% 0px',
+    })
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
   }, [chapters])
@@ -29,7 +29,10 @@ export default function SiteHeader({ lectureNumber, chapters = [] }) {
     const a = ul?.querySelector('a.is-active')
     if (!ul || !a) return
     const left = a.getBoundingClientRect().left - ul.getBoundingClientRect().left + ul.scrollLeft
-    ul.scrollTo({ left: left - ul.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth' })
+    ul.scrollTo({
+      left: left - ul.clientWidth / 2 + a.clientWidth / 2,
+      behavior: 'smooth',
+    })
   }, [active])
 
   return (
@@ -39,19 +42,22 @@ export default function SiteHeader({ lectureNumber, chapters = [] }) {
           <img src={`${import.meta.env.BASE_URL}catalyst-logo.png`} alt="upGrad School of Technology × Catalyst" />
           {lectureNumber && <span className="nav-lecture">Lecture {lectureNumber}</span>}
         </Link>
-        {chapters.length > 0 && (
-          <nav aria-label="Chapters">
-            <ul className="nav-links" ref={listRef}>
-              {chapters.map((c) => (
-                <li key={c.id}>
-                  <a href={`#${c.id}`} className={active === c.id ? 'is-active' : ''}>
-                    {c.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        <div className="nav-end">
+          {chapters.length > 0 && (
+            <nav aria-label="Chapters">
+              <ul className="nav-links" ref={listRef}>
+                {chapters.map((c) => (
+                  <li key={c.id}>
+                    <a href={`#${c.id}`} className={active === c.id ? 'is-active' : ''}>
+                      {c.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          <ThemeToggle />
+        </div>
       </div>
       {chapters.length > 0 && <motion.div className="nav-progress" style={{ scaleX }} aria-hidden="true" />}
     </header>

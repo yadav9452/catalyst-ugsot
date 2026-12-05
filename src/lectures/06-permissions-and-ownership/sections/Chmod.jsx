@@ -13,17 +13,23 @@ function StringDiff({ before, after }) {
   return (
     <div className="l6-diff" aria-label={`Before ${a}, after ${b}`}>
       <span className="l6-diff-row">
-        <small>before</small>
-        <code>-{a}</code>
+        <small className="l6-diff-tag">before</small>
+        <code>
+          {("-" + a).split("").map((ch, i) => (
+            <span key={i} className={ch === "-" ? "is-dash" : ""}>
+              {ch}
+            </span>
+          ))}
+        </code>
       </span>
       <span className="l6-diff-row">
-        <small>after</small>
+        <small className="l6-diff-tag is-after">after</small>
         <code>
-          -
+          <span className="is-dash">-</span>
           {b.split("").map((ch, i) => (
             <motion.span
               key={i + ch}
-              className={ch !== a[i] ? (ch === "-" ? "is-off" : "is-new") : ""}
+              className={ch !== a[i] ? (ch === "-" ? "is-off" : "is-new") : ch === "-" ? "is-dash" : ""}
               initial={{ y: ch !== a[i] ? -10 : 0 }}
               animate={{ y: 0 }}
             >
@@ -33,6 +39,40 @@ function StringDiff({ before, after }) {
         </code>
       </span>
     </div>
+  );
+}
+
+/** What a chmod changed, per class: [{ k, name, gained: ["x (run)"], lost: [...] }] (only classes that changed). */
+const CLASS_NAMES = ["owner", "group", "others"];
+const CLASS_CSS = ["l6c-u", "l6c-g", "l6c-o"];
+const LETTER_NAMES = { r: "read", w: "write", x: "run" };
+function changes(from, to) {
+  const a = modeToString(from);
+  const b = modeToString(to);
+  return CLASS_NAMES.map((name, k) => {
+    const gained = [];
+    const lost = [];
+    for (let i = k * 3; i < k * 3 + 3; i++) {
+      const l = "rwx"[i % 3];
+      if (a[i] === "-" && b[i] !== "-") gained.push(`${l} (${LETTER_NAMES[l]})`);
+      if (a[i] !== "-" && b[i] === "-") lost.push(`${l} (${LETTER_NAMES[l]})`);
+    }
+    return { k, name, gained, lost };
+  }).filter((c) => c.gained.length || c.lost.length);
+}
+
+/** A permission string coloured by class; with `from`, gained letters are boxed green and lost ones red. */
+function PermStr({ mode, from }) {
+  const b = modeToString(mode);
+  const a = from === undefined ? b : modeToString(from);
+  return (
+    <code className="l6-ps">
+      {b.split("").map((ch, i) => (
+        <span key={i} className={`${CLASS_CSS[Math.floor(i / 3)]} ${ch === a[i] ? "" : ch === "-" ? "is-lose" : "is-gain"}`}>
+          {ch}
+        </span>
+      ))}
+    </code>
   );
 }
 
@@ -155,20 +195,42 @@ function SymbolicBuilder() {
             ↺ Back to rw-r--r--
           </button>
         </div>
-        <p
-          className={`l6-sym-status ${last ? "is-done" : ""}`}
-          aria-live="polite"
-        >
-          {last
-            ? `✓ Ran chmod ${last.spec} deploy.sh: ${modeToString(last.from)} → ${modeToString(last.to)}. The file now starts from ${modeToString(last.to)}.`
-            : !who
+        {last ? (
+          <div className="l6-sym-done" aria-live="polite">
+            <p className="l6-sym-done-title">
+              ✓ Done: <code>chmod {last.spec} deploy.sh</code>
+            </p>
+            <ul>
+              <li>
+                Before: <PermStr mode={last.from} />
+              </li>
+              <li>
+                After: <PermStr mode={last.to} from={last.from} />
+              </li>
+              {changes(last.from, last.to).map((c) => (
+                <li key={c.name}>
+                  <b className={`l6-ps-who ${CLASS_CSS[c.k]}`}>{c.name}</b>
+                  {c.gained.length > 0 && <> gained {c.gained.join(", ")}</>}
+                  {c.gained.length > 0 && c.lost.length > 0 && " ·"}
+                  {c.lost.length > 0 && <> lost {c.lost.join(", ")}</>}
+                </li>
+              ))}
+              <li>
+                Next chmod starts from <PermStr mode={last.to} />
+              </li>
+            </ul>
+          </div>
+        ) : (
+          <p className="l6-sym-status" aria-live="polite">
+            {!who
               ? "Pick who first (u, g, o or a)."
               : !valid
                 ? "Pick at least one permission (r, w or x)."
                 : after === mode
                   ? `Nothing would change: deploy.sh is already ${modeToString(mode)}. Try another choice.`
                   : "Press Run it to apply this to deploy.sh."}
-        </p>
+          </p>
+        )}
         {op === "=" && (
           <p className="small">
             = wipes that class first, then sets only what you picked.
@@ -296,6 +358,194 @@ export function OctalGrid({ mode, setMode, readOnly = false }) {
         <code className="l6-oct-big">{digits}</code>
         <code>-{modeToString(mode)}</code>
         <span className="l6-prompt">chmod {digits} file</span>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Why 4, 2 and 1? Three on/off switches, each place worth double the next ---------- */
+
+const BITS = [
+  ["r", "read", 4],
+  ["w", "write", 2],
+  ["x", "execute", 1],
+];
+
+const WORDS = ["nothing", "run only", "write only", "write + run", "read only", "read + run", "read + write", "read, write + run"];
+
+function WhyNumbers() {
+  const [n, setN] = useState(5);
+  const on = (v) => (n & v) !== 0;
+  return (
+    <div className="l6-w421">
+      <div className="l6-w421-text">
+        <p className="l6-w421-title">Why 4, 2 and 1?</p>
+        <ul>
+          <li>Each letter is a switch: on or off.</li>
+          <li>Three switches, so three places, like digits in a number.</li>
+          <li>Each place is worth double the one on its right: 1, then 2, then 4.</li>
+          <li>Add up the places that are on: r-x = 4 + 0 + 1 = 5.</li>
+          <li>All three on (rwx): 4 + 2 + 1 = 7, the biggest digit.</li>
+          <li>All three off (---): 0 + 0 + 0 = 0, the smallest.</li>
+          <li>Every mix in between gives its own number, so one digit is enough.</li>
+        </ul>
+      </div>
+      <div className="l6-w421-play">
+        <div className="l6-w421-switches" role="group" aria-label="Turn r, w and x on or off">
+          {BITS.map(([l, name, v]) => (
+            <button key={l} type="button" className={`l6-w421-sw l6-k-${l} ${on(v) ? "is-on" : ""}`} aria-pressed={on(v)} onClick={() => setN(n ^ v)}>
+              <b>{on(v) ? l : "-"}</b>
+              <small>{name}</small>
+              <span>{on(v) ? v : 0}</span>
+            </button>
+          ))}
+        </div>
+        <p className="l6-w421-how">
+          {BITS.map(([l, , v], i) => (
+            <span key={l}>
+              {i > 0 && <i>+</i>}
+              <span className={`l6-k-${l} ${on(v) ? "" : "is-off"}`}>
+                {l} {on(v) ? "on" : "off"} → {on(v) ? 1 : 0} × {v}
+              </span>
+            </span>
+          ))}
+        </p>
+        <p className="l6-w421-sum" aria-live="polite">
+          {BITS.map(([l, , v], i) => (
+            <span key={l}>
+              {i > 0 && " + "}
+              <span className={`l6-k-${l} ${on(v) ? "" : "is-off"}`}>{on(v) ? v : 0}</span>
+            </span>
+          ))}{" "}
+          = <b>{n}</b>{" "}
+          <code>
+            {BITS.map(([l, , v]) => (
+              <span key={l} className={`l6-k-${l} ${on(v) ? "" : "is-off"}`}>
+                {on(v) ? l : "-"}
+              </span>
+            ))}
+          </code>
+        </p>
+        <p className="l6-w421-words">
+          {n} means: <strong>{WORDS[n]}</strong>
+        </p>
+        <div className="l6-w421-all" role="group" aria-label="All eight combinations">
+          {Array.from({ length: 8 }, (_, k) => (
+            <button key={k} type="button" className={k === n ? "is-on" : ""} aria-pressed={k === n} onClick={() => setN(k)}>
+              <b>{k}</b>
+              <code>
+                {BITS.map(([l, , v]) => (
+                  <span key={l} className={`l6-k-${l} ${k & v ? "" : "is-off"}`}>
+                    {k & v ? l : "-"}
+                  </span>
+                ))}
+              </code>
+              <small>{WORDS[k]}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 9 letters shrink into 3 digits (and grow back): one branch per class ---------- */
+
+const CLASS3 = [
+  ["user", "l6c-u"],
+  ["group", "l6c-g"],
+  ["others", "l6c-o"],
+];
+const SHRINK_EXAMPLES = [0o755, 0o644, 0o600, 0o750];
+
+function ShrinkTree() {
+  const [mode, setMode] = useState(0o755);
+  const [open, setOpen] = useState([true, true, true]);
+  const str = modeToString(mode);
+  const all = (v) => setOpen([v, v, v]);
+  const fold = { initial: { opacity: 0, y: 30, scale: 0.6 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 30, scale: 0.6 } };
+  return (
+    <div className="l6-shr">
+      <div className="l6-shr-term" aria-label={`ls -l shows -${str}, chmod uses ${octal(mode)}`}>
+        <p>
+          <span className="l6-gs-prompt">student@laptop:~$</span> ls -l deploy.sh
+        </p>
+        <p>
+          -
+          {CLASS3.map(([, c], k) => (
+            <span key={c} className={`l6-shr-set ${c} ${open[k] ? "is-lit" : ""}`}>
+              {str.slice(k * 3, k * 3 + 3)}
+            </span>
+          ))}{" "}
+          1 student student 53 Nov 29 10:00 deploy.sh
+        </p>
+        <p>
+          <span className="l6-gs-prompt">student@laptop:~$</span> chmod{" "}
+          {CLASS3.map(([, c], k) => (
+            <span key={c} className={`l6-shr-set ${c} ${open[k] ? "" : "is-lit"}`}>
+              {octal(mode)[k]}
+            </span>
+          ))}{" "}
+          deploy.sh
+        </p>
+      </div>
+      <div className="l6-shr-bar">
+        <div className="l6-seg" role="group" aria-label="Example permissions">
+          {SHRINK_EXAMPLES.map((m) => (
+            <button key={m} type="button" className={m === mode ? "is-on" : ""} aria-pressed={m === mode} onClick={() => setMode(m)}>
+              {octal(m)}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => all(false)} disabled={!open.some(Boolean)}>
+          Shrink all ↓
+        </button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => all(true)} disabled={open.every(Boolean)}>
+          Expand all ↑
+        </button>
+      </div>
+      <div className="l6-shr-tree">
+        {CLASS3.map(([name, c], k) => {
+          const letters = str.slice(k * 3, k * 3 + 3).split("");
+          const digit = octal(mode)[k];
+          return (
+            <div key={name} className={`l6-shr-branch ${c}`}>
+              <p className="l6-shr-name">{name}</p>
+              <AnimatePresence initial={false}>
+                {open[k] && (
+                  <motion.div key="open" className="l6-shr-open" {...fold}>
+                    <div className="l6-shr-row">
+                      {letters.map((l, i) => (
+                        <span key={i} className={`l6-shr-letter ${l === "-" ? "is-off" : ""}`}>
+                          {l}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="l6-shr-row l6-shr-vals">
+                      {letters.map((l, i) => (
+                        <span key={i}>{l === "-" ? 0 : [4, 2, 1][i]}</span>
+                      ))}
+                    </div>
+                    <p className="l6-shr-sum">
+                      {letters.map((l, i) => (l === "-" ? 0 : [4, 2, 1][i])).join(" + ")} =
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <motion.button
+                layout
+                type="button"
+                className="l6-shr-digit"
+                aria-expanded={open[k]}
+                aria-label={`${name}: ${digit}. ${open[k] ? "Shrink" : "Expand"} it`}
+                onClick={() => setOpen(open.map((o, i) => (i === k ? !o : o)))}
+              >
+                {digit}
+                <small>{open[k] ? "tap to shrink" : "tap to expand"}</small>
+              </motion.button>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -500,9 +750,15 @@ export default function Chmod() {
         tone="alt"
         steps={3}
       >
-        <p className="l6-main">
-          Tap the cells: each class adds up to one digit.
-        </p>
+        <p className="l6-main">First, where do 4, 2 and 1 come from? Tap the switches.</p>
+        <Reveal>
+          <WhyNumbers />
+        </Reveal>
+        <p className="l6-main">Nine letters shrink into three digits, one per class. Tap a digit to open or shrink it.</p>
+        <Reveal>
+          <ShrinkTree />
+        </Reveal>
+        <p className="l6-main">Now tap the cells: each class adds up to one digit.</p>
         <Reveal>
           <NumericPlay />
         </Reveal>
@@ -514,6 +770,10 @@ export default function Chmod() {
           <Callout label="To remove a permission">
             Just leave it out of the sum. chmod with a number replaces the whole
             setting, so 644 turns any x off.
+          </Callout>
+          <Callout label="Letters or numbers?">
+            Letters (u+x) change one permission and leave the rest alone. Numbers (755) replace all nine at once. Use letters for a quick fix,
+            numbers when you want an exact result.
           </Callout>
           <div className="l6-digits">
             {[
@@ -563,37 +823,6 @@ export default function Chmod() {
           <Challenge3 />
         </Step>
       </Section>
-
-      <Section
-        id="exercise"
-        eyebrow="Part 9 · Worked example"
-        title="reports.txt: user execute only, group read, others read + execute"
-        intro="Work out each digit, then check: 1 · 4 · 5."
-      >
-        <p className="l6-main">
-          Work out each digit for reports.txt, then check it in the terminal.
-        </p>
-        <div className="l6-two">
-          <Reveal>
-            <OctalGrid mode={0o145} setMode={() => {}} readOnly />
-          </Reveal>
-          <Reveal delay={0.1}>
-            <TermWin
-              lines={[
-                "$ chmod 145 reports.txt",
-                "$ ls -l reports.txt",
-                "---xr--r-x 1 student student 9 Nov 29 10:00 reports.txt",
-              ]}
-            />
-          </Reveal>
-        </div>
-        <Callout label="Real life">
-          145 is decoding practice only. A script’s owner needs r as well as x
-          to run it. In real projects you’ll use the values above: 644, 755,
-          600, 700.
-        </Callout>
-      </Section>
-
 
       <InTerminal part={4} />
     </>

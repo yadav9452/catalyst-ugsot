@@ -26,14 +26,26 @@ function Anatomy() {
         </span>
         <div>
           {parts.map(([t, k], i) => (
-            <button key={k} type="button" className={`l6-anat-part l6a-${k} ${on === i ? 'is-on' : ''}`} onClick={() => setOn(i)} aria-pressed={on === i}>
+            <button
+              key={k}
+              type="button"
+              className={`l6-anat-part l6a-${k} ${on === i ? 'is-on' : ''}`}
+              onClick={() => setOn(i)}
+              aria-pressed={on === i}
+            >
               {t}
             </button>
           ))}
         </div>
       </div>
       <AnimatePresence mode="wait">
-        <motion.p key={on} className="l6-anat-explain" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+        <motion.p
+          key={on}
+          className="l6-anat-explain"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+        >
           <strong>{parts[on][1]}</strong> {parts[on][2]}
         </motion.p>
       </AnimatePresence>
@@ -56,17 +68,17 @@ const meaning = {
   file: {
     r: ['Read', 'Open it and see what’s inside: cat, less, an editor. Copying needs r too.'],
     w: ['Write', 'Change it: edit, add with >>, or empty it with >.'],
-    x: ['Execute', 'Run it as a program or script: ./deploy.sh'],
+    x: ['Execute', 'Run it as a program: ./deploy.sh. A script needs r as well, so Linux can read it.'],
   },
   dir: {
-    r: ['List', 'See the names inside it with ls.'],
+    r: ['List', 'See the names inside it with ls. Without x you get the names only, no details.'],
     w: ['Create & delete inside', 'Make, rename or delete files in it (needs x as well).'],
     x: ['Enter', 'cd into it, or reach anything inside it.'],
   },
 }
 
 function FileVsFolder() {
-  const [kind, setKind] = useState('file')
+  const [kind, setKind] = useState('dir')
   return (
     <div className="l6-fvf">
       <div className="l6-seg" role="group" aria-label="Show the meaning for">
@@ -141,7 +153,12 @@ function DeleteLab() {
         </AnimatePresence>
       </div>
       <div className="l6-del-side">
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => setTried(ok ? 'gone' : 'denied')} disabled={tried === 'gone'}>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          onClick={() => setTried(ok ? 'gone' : 'denied')}
+          disabled={tried === 'gone'}
+        >
           rm shared/old.txt
         </button>
         {tried === 'gone' && (
@@ -151,7 +168,12 @@ function DeleteLab() {
         )}
         <AnimatePresence mode="wait">
           {tried && (
-            <motion.p key={tried} className={`l6-del-msg ${tried === 'denied' ? 'is-bad' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <motion.p
+              key={tried}
+              className={`l6-del-msg ${tried === 'denied' ? 'is-bad' : ''}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
               {tried === 'denied'
                 ? `rm: cannot remove 'shared/old.txt': Permission denied${fileW ? '  (even though the file itself has w!)' : ''}`
                 : `Deleted${!fileW ? ', even though the file had no w! Deleting changes the folder’s list, so the folder’s w is what counts.' : '.'}`}
@@ -196,7 +218,13 @@ function WhoAmI() {
       </div>
       <div className="l6-who-pick" role="group" aria-label="Who is asking?">
         {visitors.map((x) => (
-          <button key={x.k} type="button" className={`l6-who-btn ${v.k === x.k ? 'is-on' : ''}`} onClick={() => setV(x)} aria-pressed={v.k === x.k}>
+          <button
+            key={x.k}
+            type="button"
+            className={`l6-who-btn ${v.k === x.k ? 'is-on' : ''}`}
+            onClick={() => setV(x)}
+            aria-pressed={v.k === x.k}
+          >
             <span aria-hidden="true">{x.icon}</span> {x.k}
             <small>groups: {x.groups.join(', ')}</small>
           </button>
@@ -223,7 +251,13 @@ function WhoAmI() {
           )
         })}
       </ol>
-      <motion.p key={cls + v.k} className="l6-who-result" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.6 }}>
+      <motion.p
+        key={cls + v.k}
+        className="l6-who-result"
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ delay: 0.6 }}
+      >
         {v.k} uses the <strong>{{ u: 'user', g: 'group', o: 'others' }[cls]}</strong> set <code>{set}</code>:{' '}
         {set === '---' ? 'no access at all.' : set === 'r--' ? 'can read, can’t change.' : 'can read and change.'}
       </motion.p>
@@ -239,10 +273,10 @@ export default function Rwx() {
         eyebrow="Part 3 · Reading ls -l"
         title="ls -l shows who may do what"
         intro="Run ls -l and every line starts with a ten-character code. Click each part of the line below."
-        steps={2}
+        steps={1}
       >
         <p className="l6-main">Tap each part of an ls -l line to see what it means.</p>
-        <div className="l6-two">
+        <div className="l6-two l6-two-top">
           <Reveal>
             <Anatomy />
           </Reveal>
@@ -286,50 +320,30 @@ export default function Rwx() {
           />
           <p className="small">Look at the first letter of each line: b, c and l. Most days you’ll only see - and d.</p>
         </Step>
-        <Step n={2}>
-          <p className="l6-main">So the ten characters split into four parts: type, user, group, others.</p>
-          <div className="l6-strip2" role="img" aria-label="- is the file type, rw- is the user, r-- is the group, r-- is others">
-            {[
-              ['-', 'type', 'l6c-t'],
-              ['rw-', 'user (owner)', 'l6c-u'],
-              ['r--', 'group', 'l6c-g'],
-              ['r--', 'others', 'l6c-o'],
-            ].map(([t, l, c]) => (
-              <span key={l} className={`l6-strip2-part ${c}`}>
-                <code>{t}</code>
-                <small>{l}</small>
-              </span>
-            ))}
-          </div>
-        </Step>
-      </Section>
-
-      <Section
-        id="rwx"
-        eyebrow="Part 4 · r, w and x"
-        title="r, w and x: same letters, two meanings"
-        intro="For a file they’re about its contents. For a folder they’re about the list of names inside it."
-        tone="alt"
-        steps={1}
-      >
-        <p className="l6-main">Switch between a file and a folder: the same three letters mean different things.</p>
-        <Reveal>
-          <FileVsFolder />
-        </Reveal>
-        <Step n={1}>
-          <p className="l6-main">Surprise: try to delete a file. The folder’s w decides, not the file’s.</p>
-          <DeleteLab />
-        </Step>
       </Section>
 
       <Section
         id="classes"
-        eyebrow="Part 5 · Owner, group, others"
+        eyebrow="Part 4 · Owner, group, others"
         title="Every file has an owner and a group"
         intro="Permissions are written for three classes of people: the user who owns the file, its group, and everyone else."
+        tone="alt"
         steps={1}
       >
-        <p className="l6-main">Every file has three classes of people: its owner, its group and everyone else.</p>
+        <p className="l6-main">After the type come three sets of letters: one set for each class of people.</p>
+        <div className="l6-strip2" role="img" aria-label="- is the file type, rw- is the user, r-- is the group, r-- is others">
+          {[
+            ['-', 'type', 'l6c-t'],
+            ['rw-', 'user (owner)', 'l6c-u'],
+            ['r--', 'group', 'l6c-g'],
+            ['r--', 'others', 'l6c-o'],
+          ].map(([t, l, c]) => (
+            <span key={l} className={`l6-strip2-part ${c}`}>
+              <code>{t}</code>
+              <small>{l}</small>
+            </span>
+          ))}
+        </div>
         <div className="card-grid three">
           {[
             ['u', '🧑‍💻', 'User (owner)', 'Usually whoever created the file. Only the owner (or root) can change its permissions.'],
@@ -354,6 +368,23 @@ export default function Rwx() {
         <Callout label="Remember">
           Linux stops at the first class that matches you. If you’re the owner, the group and others letters don’t apply to you at all.
         </Callout>
+      </Section>
+
+      <Section
+        id="rwx"
+        eyebrow="Part 5 · r, w and x"
+        title="r, w and x: same letters, two meanings"
+        intro="For a file they’re about its contents. For a folder they’re about the list of names inside it."
+        steps={1}
+      >
+        <p className="l6-main">You saw r, w and x on a file in the warm-up. Now switch to a folder: the same letters mean something new.</p>
+        <Reveal>
+          <FileVsFolder />
+        </Reveal>
+        <Step n={1}>
+          <p className="l6-main">Surprise: try to delete a file. The folder’s w decides, not the file’s.</p>
+          <DeleteLab />
+        </Step>
       </Section>
     </>
   )

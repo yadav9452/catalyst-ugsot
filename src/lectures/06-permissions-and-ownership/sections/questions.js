@@ -78,10 +78,10 @@ export const PARTS = {
     ],
     tasks: [
       {
-        title: 'Your ID card',
-        label: 'Use case: a teammate will give your group access to the project folder. They ask for your username, your UID and your groups.',
-        steps: ['Print just your username.', 'Show your UID and every group in one command.', 'Show only the group names.'],
-        see: 'student, uid=1000(student), and the groups student sudo devs.',
+        title: 'Make your ID card',
+        label: 'Use case: a teammate wants to give you access to the project folder. First they need three facts about you: your username, your UID and your groups.',
+        steps: ['Print your username.', 'Print your UID and all your groups with one command.', 'Print only your group names, without the numbers.'],
+        see: 'First student, then a line starting uid=1000(student), then student sudo devs.',
         hint: [
           ['whoami', 'Prints your username: student.'],
           ['id', 'uid=1000(student) is your number. gid is your primary group. groups= lists all of them.'],
@@ -94,10 +94,10 @@ export const PARTS = {
         ],
       },
       {
-        title: 'Meet your teammate demo',
-        label: 'Use case: demo joins your project. Find demo’s UID, home folder and shell, then find a group you both share.',
-        steps: ['Find demo’s line in /etc/passwd.', 'Show demo’s UID and groups.', 'Show your own groups. Which group is in both lists?'],
-        see: 'demo:x:1001:1001::/home/demo:/bin/sh, and devs in both lists.',
+        title: 'Meet your new teammate, demo',
+        label: 'Use case: demo has just joined your project. Before you share files, find out who demo is and which group you both belong to.',
+        steps: ['Show demo’s line from /etc/passwd. Note the UID, home folder and shell.', 'Print demo’s UID and groups.', 'Print your own groups. Which group is in both lists?'],
+        see: 'demo:x:1001:1001::/home/demo:/bin/sh, and devs in both your list and demo’s.',
         hint: [
           ['grep demo /etc/passwd', 'One line: name : x : UID 1001 : GID 1001 : (comment) : home /home/demo : shell /bin/sh.'],
           ['id demo', 'uid=1001(demo) … groups=1001(demo),1002(devs).'],
@@ -223,7 +223,7 @@ export const PARTS = {
     ],
   },
   4: {
-    covers: 'Parts 8–9',
+    covers: 'Part 8',
     id: 'try-numeric',
     title: 'chmod with numbers in a real terminal',
     quick: [
@@ -279,7 +279,7 @@ export const PARTS = {
     ],
   },
   5: {
-    covers: 'Part 10',
+    covers: 'Part 9',
     id: 'try-umask',
     title: 'umask in a real terminal',
     quick: [
@@ -337,7 +337,7 @@ export const PARTS = {
     ],
   },
   6: {
-    covers: 'Parts 11–12',
+    covers: 'Parts 10–11',
     id: 'try-su',
     title: 'sudo and su in a real terminal',
     quick: [
@@ -415,7 +415,7 @@ export const PARTS = {
     ],
   },
   7: {
-    covers: 'Part 13',
+    covers: 'Part 12',
     id: 'try-accounts',
     title: 'User accounts in a real terminal',
     quick: [
@@ -486,7 +486,7 @@ export const PARTS = {
     ],
   },
   8: {
-    covers: 'Part 14',
+    covers: 'Part 13',
     id: 'try-groups',
     title: 'Groups in a real terminal',
     quick: [
@@ -548,7 +548,7 @@ export const PARTS = {
     ],
   },
   9: {
-    covers: 'Part 15',
+    covers: 'Part 14',
     id: 'try-chown',
     title: 'chown and chgrp in a real terminal',
     quick: [
@@ -608,69 +608,6 @@ export const PARTS = {
           [
             'You changed index.html through the group',
             (st) => node(st, at('site/index.html'))?.owner === 'demo' && checkedAfter(st, /chown/, /^touch\s+site\/index\.html$/),
-          ],
-        ],
-      },
-    ],
-  },
-  10: {
-    covers: 'Part 16',
-    id: 'try-special',
-    title: 'Special permissions in a real terminal',
-    quick: [
-      ['ls -l /usr/bin/passwd', 's: setuid'],
-      ['ls -ld /tmp', 't: the sticky bit'],
-      ['rm /tmp/demo-notes.txt', 'Refused: sticky bit'],
-      ['mkdir team', 'A new folder'],
-      ['chgrp devs team', 'Group devs'],
-      ['chmod g+s team', 'setgid with letters'],
-      ['chmod 2775 team', 'setgid with numbers'],
-      ['touch team/a.txt', 'A new file inside'],
-      ['ls -l team', 'Its group is devs'],
-    ],
-    tasks: [
-      {
-        title: 'Spot s and t',
-        label: 'Use case: you see a strange s and t in ls -l. Find them, and see what the t does.',
-        steps: ['Find the s on the passwd program.', 'Find the t on /tmp.', 'Try to delete demo’s file in /tmp. Why can’t you, when /tmp is rwxrwxrwt?'],
-        see: '-rwsr-xr-x for passwd, drwxrwxrwt for /tmp, and Operation not permitted for demo’s file.',
-        hint: [
-          ['ls -l /usr/bin/passwd', 'rws: s in the owner’s x spot = setuid. passwd runs as root, so it can save your new password.'],
-          ['ls -ld /tmp', 'rwt: t in others’ x spot = the sticky bit.'],
-          ['rm /tmp/demo-notes.txt', 'Refused: in a sticky folder you may only delete your own files.'],
-        ],
-        tests: [
-          ['You found setuid on passwd', (st) => did(st, /^ls\s+-l\s+\/usr\/bin\/passwd$/)],
-          ['You found the sticky bit on /tmp', (st) => did(st, LS_LD('\\/tmp'))],
-          ['Deleting demo’s file was refused', (st) => refused(st, /^rm\s+(-\w+\s+)?\/tmp\/demo-notes\.txt$/)],
-          ['demo’s file is still there', (st) => did(st, /^rm\s/, { ok: null }) && !!node(st, '/tmp/demo-notes.txt')],
-        ],
-      },
-      {
-        title: 'A team folder that keeps its group',
-        label: 'Use case: you and demo share a folder through devs. Every new file in it should belong to devs too.',
-        steps: [
-          'Make a folder team and put it in the group devs.',
-          'Turn on setgid with letters.',
-          'Now set it all with numbers: setgid + rwxrwxr-x.',
-          'Make a file inside and check its group.',
-        ],
-        see: 'drwxrwsr-x student devs team, and team/a.txt in the group devs.',
-        hint: [
-          ['mkdir team', 'A new folder: group student.'],
-          ['chgrp devs team', 'Now the group is devs.'],
-          ['chmod g+s team', 'g+s = setgid. You’ll see rws in the group part.'],
-          ['chmod 2775 team', '2 = setgid, then 775 = rwxrwxr-x.'],
-          ['touch team/a.txt', 'A new file inside.'],
-          ['ls -l team', 'a.txt’s group is devs, not student: setgid handed it down.'],
-        ],
-        tests: [
-          ['team is in the group devs', (st) => node(st, at('team'))?.group === 'devs'],
-          ['You used g+s (letters)', (st) => did(st, /^chmod\s+g\+s\s+team\/?$/)],
-          ['team is drwxrwsr-x (2775)', (st) => mode(st, 'team') === 0o2775],
-          [
-            'A new file inside team got the group devs',
-            (st) => Object.keys(st.fs).some((p) => p.startsWith(at('team/')) && !st.fs[p].dir && st.fs[p].group === 'devs'),
           ],
         ],
       },

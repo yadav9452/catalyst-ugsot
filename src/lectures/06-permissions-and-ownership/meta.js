@@ -14,7 +14,7 @@ export const goals = [
   ['Read permissions', 'Decode -rwxr-x--- at a glance, for files and for folders'],
   ['chmod & umask', 'Change permissions in letters (u+x) and numbers (755), and set the defaults'],
   ['Admin work', 'sudo, su, useradd, usermod -aG, groupadd, chown and chgrp'],
-  ['Special permissions', 'Spot setuid, setgid and the sticky bit, and set up a team folder'],
+  ['Team folders', 'Set up a shared folder with a group, chown, chmod 2775 and umask 0002'],
 ]
 
 // Top-bar links. Each id must match a <Section id="..."> in the lecture.
@@ -32,7 +32,6 @@ export const chapters = [
   { id: 'accounts', label: 'Accounts' },
   { id: 'groups', label: 'Groups' },
   { id: 'chown', label: 'chown' },
-  { id: 'special', label: 's & t' },
   { id: 'lab', label: 'Team lab' },
   { id: 'dev', label: 'Real errors' },
 ]
@@ -45,14 +44,87 @@ export const why = [
 ]
 
 export const recap = [
-  'id, whoami, groups and /etc/passwd show who you are. Root is UID 0; regular users start at 1000.',
-  'ls -l shows the type (- file, d folder, l link), then rwx for user (owner), group and others.',
-  'Files: r read, w change, x run. Folders: r list, w create/delete inside, x enter.',
-  'chmod u+x, g-w, o=r (letters) or chmod 755, 644, 600 (numbers: r=4, w=2, x=1). Avoid 777.',
-  'umask filters new files: 666 with 022 gives 644, folders 777 give 755.',
-  'sudo runs one command as root. su - demo becomes demo until exit; on Ubuntu, sudo -i gives a root shell.',
-  'useradd -m, usermod -aG, groupadd and chown user:group (-R for folders) need sudo.',
-  'Special bits: setuid s (passwd), setgid s (team folders, 2775), sticky t (/tmp).',
+  {
+    title: 'Who you are (Parts 1–2)',
+    rows: [
+      ['whoami', 'Your username'],
+      ['id', 'Your UID and all your groups'],
+      ['/etc/passwd', 'One line per account: name, UID, home, shell'],
+      ['UID 0', 'root, the admin. Regular users start at 1000'],
+    ],
+    note: 'Every user gets a primary group with the same name. Extra groups (sudo, devs) give extra access.',
+  },
+  {
+    title: 'Reading ls -l (Parts 3–4)',
+    rows: [
+      ['ls -l', 'Lists files with their permissions, owner and group'],
+      ['- d l', 'First character: file, directory (folder), link'],
+      ['rw- r-- r--', 'Then three letters each for owner, group and others'],
+    ],
+    note: 'Linux checks owner, then group, then others, and uses only the first set that matches you.',
+  },
+  {
+    title: 'What r, w and x allow (Parts 5–6)',
+    rows: [
+      ['r', 'File: read it · Folder: list the names'],
+      ['w', 'File: change it · Folder: add, rename or delete inside'],
+      ['x', 'File: run it · Folder: enter it (cd)'],
+      ['-', 'That permission is missing'],
+    ],
+    note: 'Deleting a file depends on the folder’s w. A script needs both r and x.',
+  },
+  {
+    title: 'Changing permissions with chmod (Parts 7–8)',
+    rows: [
+      ['u+x', 'Add run for the owner. Letters change one permission'],
+      ['go-w', 'Take write away from group and others'],
+      ['755', 'rwxr-xr-x: scripts and folders'],
+      ['644', 'rw-r--r--: normal files'],
+      ['600', 'rw-------: secrets like .env and SSH keys'],
+    ],
+    note: 'r = 4, w = 2, x = 1: add them for each digit. Numbers set all nine at once. Avoid 777.',
+  },
+  {
+    title: 'Default permissions with umask (Part 9)',
+    rows: [
+      ['umask', 'Show the current mask'],
+      ['022', 'New files 644, new folders 755'],
+      ['002', 'New files 664, new folders 775 (good for teams)'],
+    ],
+    note: 'New files start at 666 and folders at 777; the umask switches bits off. It lasts until the terminal closes.',
+  },
+  {
+    title: 'Acting as someone else (Parts 10–11)',
+    rows: [
+      ['sudo command', 'Run one command as root, with your own password'],
+      ['sudo -i', 'A root shell on Ubuntu (prompt ends in #)'],
+      ['su - demo', 'Become demo until you type exit'],
+      ['sudo -l', 'What you’re allowed to run with sudo'],
+    ],
+    note: 'On Ubuntu, su - fails because root has no password. Use sudo only when a command needs it.',
+  },
+  {
+    title: 'Users, groups and owners (Parts 12–14)',
+    rows: [
+      ['useradd -m riya', 'New user with a home folder'],
+      ['groupadd devs', 'New group'],
+      ['usermod -aG devs riya', 'Add riya to devs. -a keeps her other groups'],
+      ['chown riya:devs f', 'New owner and group (chgrp changes only the group)'],
+      ['-R', 'Do it to a folder and everything inside'],
+    ],
+    note: 'These need sudo. A new group only counts after the user logs in again.',
+  },
+  {
+    title: 'The team folder (Part 15)',
+    rows: [
+      ['groupadd webdev', 'A group for the team'],
+      ['usermod -aG webdev demo', 'Put each teammate in it'],
+      ['chown :webdev site', 'Give the folder to the group'],
+      ['chmod 2775 site', 'Group may write; the 2 makes new files join webdev'],
+      ['umask 0002', 'New files stay writable for the group'],
+    ],
+    note: 'Never use 777 for a shared folder: a group gives access to exactly the right people.',
+  },
 ]
 
 export const quiz = [
@@ -99,10 +171,10 @@ export const quiz = [
     why: 'Ubuntu locks root’s password, so su - can’t log in as root. sudo -i (or sudo su -) asks for your own password instead.',
   },
   {
-    q: '/tmp shows drwxrwxrwt. What does the t (sticky bit) mean?',
-    options: ['Files in /tmp are temporary', 'Only root can use /tmp', 'Everyone can add files, but only a file’s owner can delete it', 'Files run as their owner'],
-    a: 2,
-    why: 'The sticky bit lets everyone write into a shared folder without being able to delete each other’s files.',
+    q: 'A team folder uses chmod 2775. What does the 2 in front do?',
+    options: ['Makes the folder faster', 'New files inside join the folder’s group', 'Lets everyone write', 'Hides the folder'],
+    a: 1,
+    why: 'The 2 turns on setgid: every new file gets the folder’s group, so the whole team can work on it. 775 is the usual rwxrwxr-x.',
   },
 ]
 

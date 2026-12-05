@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { Reveal, Section, Step } from '../../../design-system'
+import RwxActions from './RwxActions'
 
 /* ---------- Hook: who may see your diary? ---------- */
 
@@ -59,67 +60,6 @@ function Diary() {
   )
 }
 
-/* ---------- Security: how far can a hacked app reach? ---------- */
-
-const targets = [
-  ['/var/www/site/index.html', 'the website itself', 'app'],
-  ['/var/www/site/uploads/', 'user uploads', 'app'],
-  ['/home/student/.env', 'your API keys', 'root'],
-  ['/home/student/.ssh/id_ed25519', 'your SSH key', 'root'],
-  ['/etc/shadow', 'every password hash', 'root'],
-  ['/etc/passwd + sudo', 'create new admin users', 'root'],
-]
-
-function BlastRadius() {
-  const [asRoot, setAsRoot] = useState(false)
-  return (
-    <div className="l6-blast">
-      <div className="l6-blast-head">
-        <p>
-          <span aria-hidden="true">💥</span> A bug lets an attacker take over your web app. The app runs as…
-        </p>
-        <div className="l6-seg" role="group" aria-label="The web app runs as">
-          <button type="button" className={!asRoot ? 'is-on' : ''} onClick={() => setAsRoot(false)} aria-pressed={!asRoot}>
-            www-data <small>(its own small user)</small>
-          </button>
-          <button type="button" className={asRoot ? 'is-on' : ''} onClick={() => setAsRoot(true)} aria-pressed={asRoot}>
-            root <small>(the all-powerful admin)</small>
-          </button>
-        </div>
-      </div>
-      <ul className="l6-blast-list">
-        {targets.map(([path, what, need], k) => {
-          const hit = asRoot || need === 'app'
-          return (
-            <motion.li
-              key={path}
-              className={hit ? 'is-hit' : 'is-safe'}
-              animate={{ x: hit ? [0, -4, 4, 0] : 0 }}
-              transition={{ delay: k * 0.05, duration: 0.35 }}
-            >
-              <span aria-hidden="true">{hit ? '🔥' : '🛡'}</span>
-              <code>{path}</code>
-              <span>{what}</span>
-              <b>{hit ? 'attacker can reach it' : 'Permission denied'}</b>
-            </motion.li>
-          )
-        })}
-      </ul>
-      <p className="l6-blast-score">
-        Damage: <strong>{asRoot ? '6 / 6: the whole server' : '2 / 6: just the website'}</strong>
-      </p>
-    </div>
-  )
-}
-
-const rules = [
-  ['🔑', 'Least privilege', 'Give every user and program only the access it needs, nothing more.'],
-  ['🤫', 'Secrets stay private', '.env files and SSH keys should be readable by you alone.'],
-  ['🚫', 'Never chmod 777', 'It lets anyone change your files. It is never the right fix for an error.'],
-  ['👑', 'Root only when needed', 'One wrong rm or chmod as root can break the whole system.'],
-]
-
-
 export default function Intro() {
   return (
     <>
@@ -128,6 +68,7 @@ export default function Intro() {
         eyebrow="Warm-up"
         title="Can you share your secrets with fifty others?"
         intro="Of course not. You choose who may read your diary, and who may write in it. Try it."
+        tone="alt"
         steps={2}
       >
         <p className="l6-main">Tap the buttons: choose who may read or write your diary.</p>
@@ -142,55 +83,10 @@ export default function Intro() {
           </p>
         </Step>
         <Step n={2}>
-          <p className="l6-main">There are only three permissions: r (read), w (write) and x (execute).</p>
-          <div className="l6-rwx3">
-          {[
-            ['r', 'Read', 'Open it and look inside', '👀'],
-            ['w', 'Write', 'Change it, add to it, empty it', '✏️'],
-            ['x', 'Execute', 'Run it as a program', '▶️'],
-          ].map(([l, t, d, e], k) => (
-            <motion.div key={l} className="l6-rwx-card" whileHover={{ y: -6 }} transition={{ type: 'spring', stiffness: 300 }}>
-              <span className="l6-rwx-letter">{l}</span>
-              <span aria-hidden="true" className="l6-rwx-emoji">
-                {e}
-              </span>
-              <h3>{t}</h3>
-              <p>{d}</p>
-              <small>Permission {k + 1} of 3</small>
-            </motion.div>
-          ))}
-                  </div>
-</Step>
+          <p className="l6-main">There are only three permissions: r (read), w (write) and x (execute). Tap a card to watch it.</p>
+          <RwxActions />
+        </Step>
       </Section>
-
-      <Section
-        id="security"
-        eyebrow="Why it matters"
-        title="Permissions are your server’s seat belts"
-        intro="The servers you’ll deploy websites to run Linux. When something goes wrong, permissions decide how bad it gets."
-        tone="alt"
-        steps={1}
-      >
-        <p className="l6-main">Switch who the hacked app runs as, and see how much an attacker can reach.</p>
-        <Reveal>
-          <BlastRadius />
-        </Reveal>
-        <Step n={1}>
-          <p className="l6-main">Four rules that keep a server safe.</p>
-          <div className="card-grid four">
-          {rules.map(([icon, t, d]) => (
-            <div key={t} className="card">
-              <span className="card-icon" aria-hidden="true">
-                {icon}
-              </span>
-              <h4>{t}</h4>
-              <p>{d}</p>
-            </div>
-          ))}
-                  </div>
-</Step>
-      </Section>
-
     </>
   )
 }

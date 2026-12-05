@@ -46,7 +46,7 @@ export default function Practice() {
   return (
     <Section
       id="lab"
-      eyebrow="Part 17 · Team folder lab"
+      eyebrow="Part 15 · Team folder lab"
       title="Set up a folder your whole team can work in"
       intro="You and demo are building a website together in /var/www/site. Use everything from today: a group, chown, chmod with setgid, a fresh login and umask."
       tone="red"

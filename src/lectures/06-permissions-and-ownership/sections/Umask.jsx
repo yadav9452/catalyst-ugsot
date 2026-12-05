@@ -57,7 +57,13 @@ function UmaskCalc() {
         </div>
         <div>
           {masks.map(([v, t]) => (
-            <button key={v} type="button" className={`l6-chip ${mask === v ? 'is-on' : ''}`} onClick={() => setMask(v)} aria-pressed={mask === v}>
+            <button
+              key={v}
+              type="button"
+              className={`l6-chip ${mask === v ? 'is-on' : ''}`}
+              onClick={() => setMask(v)}
+              aria-pressed={mask === v}
+            >
               umask {v}
               <small>{t}</small>
             </button>
@@ -72,7 +78,9 @@ function UmaskCalc() {
           <Prompt /> ls -l{kind === 'dir' ? 'd' : ''} → {kind === 'dir' ? 'd' : '-'}
           {modeToString(result)} … {kind === 'file' ? 'new.txt' : 'newdir'}
         </p>
-        {mask === '000' && <p className="l6-warn">Everyone on the computer may now change your new files. That’s why nobody uses umask 000.</p>}
+        {mask === '000' && (
+          <p className="l6-warn">Everyone on the computer may now change your new files. That’s why nobody uses umask 000.</p>
+        )}
       </div>
     </div>
   )
@@ -84,22 +92,33 @@ const umaskRows = [
   ['Change it for this terminal only', 'umask 077', 'umask 077'],
 ]
 
-
 export default function Umask() {
   return (
     <Section
       id="umask"
-      eyebrow="Part 10 · umask"
+      eyebrow="Part 9 · umask"
       title="Where do a new file’s permissions come from?"
       intro="They aren’t random. Linux starts from a base value, then your umask switches some permissions off."
       steps={3}
     >
+      <Callout label="What is umask?">
+        <ul className="l6-umask-what">
+          <li>umask is short for “user mask”.</li>
+          <li>It’s a setting in your terminal: a list of permissions to switch off.</li>
+          <li>Every new file or folder you create passes through it.</li>
+          <li>It never changes files that already exist.</li>
+          <li>
+            Type <code>umask</code> to see yours, for example <code>0022</code>.
+          </li>
+        </ul>
+      </Callout>
       <p className="l6-main">A new file gets its permissions in two steps: a starting value, then the umask filter.</p>
       <div className="card-grid two">
         <Reveal className="card">
           <h4>Step 1 · The starting point</h4>
           <p>
-            Files start at <code>666</code> rw-rw-rw- (never x, for safety). Folders start at <code>777</code> rwxrwxrwx (they need x to be entered).
+            Files start at <code>666</code> rw-rw-rw- (never x, for safety). Folders start at <code>777</code> rwxrwxrwx (they need x to be
+            entered).
           </p>
         </Reveal>
         <Reveal className="card" delay={0.08}>
@@ -111,8 +130,12 @@ export default function Umask() {
         <p className="l6-main">Try different umasks and watch which permissions get switched off.</p>
         <UmaskCalc />
         <Callout label="Shortcut">
-          People often say “666 minus 022 = 644”. Strictly, umask switches bits off rather than subtracting, but for the common values 022 and 002 the
-          subtraction gives the right answer.
+          People often say “666 minus 022 = 644”. Strictly, umask switches bits off rather than subtracting, but for the common values 022
+          and 002 the subtraction gives the right answer.
+        </Callout>
+        <Callout label="Only for now">
+          A umask you set lasts until you close the terminal. A new terminal starts with the default again. To keep it, add the line to
+          ~/.bashrc.
         </Callout>
       </Step>
       <Step n={2}>
@@ -139,9 +162,7 @@ export default function Umask() {
             <li>
               With <code>0000</code> nothing is switched off: others can write to the file too (<code>rw-rw-rw-</code>). Not safe!
             </li>
-            <li>
-              The first 0 of a four-digit umask is for the special bits (Part 16). You can ignore it.
-            </li>
+            <li>The first 0 of a four-digit umask is for rarely used special settings. You can ignore it.</li>
           </ol>
         </div>
       </Step>
