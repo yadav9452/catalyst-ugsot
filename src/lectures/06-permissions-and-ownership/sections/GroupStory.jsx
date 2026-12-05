@@ -398,7 +398,7 @@ export default function GroupStory() {
               </dl>
             </motion.div>
           ))}
-          {s.cmds.length > 0 && <p className="l6-gs-later">You’ll type these yourself in Parts 12–14.</p>}
+          {s.cmds.length > 0 && <p className="l6-gs-later">You’ll type these yourself in Parts 12–13.</p>}
         </div>
       </div>
 

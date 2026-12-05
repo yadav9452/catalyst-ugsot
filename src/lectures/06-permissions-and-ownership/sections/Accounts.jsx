@@ -1,113 +1,150 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { useState } from 'react'
-import { Callout, Reveal, Section, Step } from '../../../design-system'
-import TermWin, { Cmd, Out } from './TermWin'
-import InTerminal from './InTerminal'
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+import { Callout, Reveal, Section, Step } from "../../../design-system";
+import TermWin, { Cmd, Out } from "./TermWin";
+import InTerminal from "./InTerminal";
 
-/* ---------- A tiny admin console: run account commands, watch the system change ---------- */
+/* ---------- Account lifecycle: five numbered steps, the system view updates after each ---------- */
 
-const start = () => ({
-  users: [{ name: 'student', uid: 1000, groups: ['student', 'sudo'], pw: true }],
-  homes: ['student'],
-  groups: ['student', 'sudo'],
-  log: [],
-})
+const FLOW = [
+  {
+    label: "Add riya",
+    cmd: (o) => `sudo useradd ${o.m ? "-m " : ""}-s /bin/bash riya`,
+    note: (o) =>
+      o.m
+        ? "riya gets a UID (1001), her own group, and a home folder."
+        : "riya exists, but has no home folder. That’s why we normally add -m.",
+  },
+  {
+    label: "Give her a password",
+    cmd: () => "sudo passwd riya",
+    out: "passwd: password updated successfully",
+    note: () => "Now riya can log in.",
+  },
+  {
+    label: "Make a team",
+    cmd: () => "sudo groupadd design",
+    note: () => "A new group appears in /etc/group. No members yet.",
+  },
+  {
+    label: "Add riya to the team",
+    cmd: () => "sudo usermod -aG design riya",
+    note: () => "design is added to riya’s groups. Her other groups stay.",
+  },
+  {
+    label: "Remove riya",
+    cmd: (o) => `sudo userdel ${o.r ? "-r " : ""}riya`,
+    note: (o) =>
+      o.r
+        ? "riya and her home folder are gone. design stays, now empty."
+        : "riya is gone, but /home/riya is left behind. Use -r next time.",
+  },
+];
+
+// The system after the first n steps (pure, so Reset and options just recompute it).
+function systemAfter(n, o) {
+  const riya = n >= 1 && n < 5;
+  return {
+    users: [
+      { name: "student", uid: 1000, pw: true, groups: ["student", "sudo"] },
+      ...(riya
+        ? [
+            {
+              name: "riya",
+              uid: 1001,
+              pw: n >= 2,
+              groups: ["riya", ...(n >= 4 ? ["design"] : [])],
+            },
+          ]
+        : []),
+    ],
+    groups: [
+      ["student", "student"],
+      ["sudo", "student"],
+      ...(riya ? [["riya", "riya"]] : []),
+      ...(n >= 3 ? [["design", n >= 4 && riya ? "riya" : ""]] : []),
+    ],
+    homes: ["student", ...(n >= 1 && o.m && !(n >= 5 && o.r) ? ["riya"] : [])],
+  };
+}
 
 function AdminConsole() {
-  const [s, setS] = useState(start)
-  const [withM, setWithM] = useState(true)
-  const [withR, setWithR] = useState(true)
-  const has = (n) => s.users.some((u) => u.name === n)
-  const nu = s.users.find((u) => u.name === 'newuser')
-
-  const runCmd = (line, change, out = '') =>
-    setS((x) => {
-      const next = change(x)
-      return { ...next, log: [...x.log, { line, out }].slice(-5) }
-    })
-
-  const cmds = [
-    {
-      line: `sudo useradd ${withM ? '-m ' : ''}newuser`,
-      ok: !has('newuser'),
-      do: () =>
-        runCmd(`sudo useradd ${withM ? '-m ' : ''}newuser`, (x) => ({
-          ...x,
-          users: [...x.users, { name: 'newuser', uid: 1001, groups: ['newuser'], pw: false }],
-          groups: [...x.groups, 'newuser'],
-          homes: withM ? [...x.homes, 'newuser'] : x.homes,
-        })),
-      opt: (
-        <label className="l6-check">
-          <input type="checkbox" checked={withM} onChange={(e) => setWithM(e.target.checked)} /> -m (make the home folder)
-        </label>
-      ),
-    },
-    {
-      line: 'sudo passwd newuser',
-      ok: has('newuser') && !nu?.pw,
-      do: () =>
-        runCmd(
-          'sudo passwd newuser',
-          (x) => ({ ...x, users: x.users.map((u) => (u.name === 'newuser' ? { ...u, pw: true } : u)) }),
-          'passwd: password updated successfully',
-        ),
-    },
-    {
-      line: 'sudo groupadd analytics',
-      ok: !s.groups.includes('analytics'),
-      do: () => runCmd('sudo groupadd analytics', (x) => ({ ...x, groups: [...x.groups, 'analytics'] })),
-    },
-    {
-      line: 'sudo usermod -aG analytics newuser',
-      ok: has('newuser') && s.groups.includes('analytics') && !nu?.groups.includes('analytics'),
-      do: () =>
-        runCmd('sudo usermod -aG analytics newuser', (x) => ({
-          ...x,
-          users: x.users.map((u) => (u.name === 'newuser' ? { ...u, groups: [...u.groups, 'analytics'] } : u)),
-        })),
-    },
-    {
-      line: `sudo userdel ${withR ? '-r ' : ''}newuser`,
-      ok: has('newuser'),
-      do: () =>
-        runCmd(`sudo userdel ${withR ? '-r ' : ''}newuser`, (x) => ({
-          ...x,
-          users: x.users.filter((u) => u.name !== 'newuser'),
-          groups: x.groups.filter((g) => g !== 'newuser'),
-          homes: withR ? x.homes.filter((h) => h !== 'newuser') : x.homes,
-        })),
-      opt: (
-        <label className="l6-check">
-          <input type="checkbox" checked={withR} onChange={(e) => setWithR(e.target.checked)} /> -r (also delete the home folder)
-        </label>
-      ),
-    },
-  ]
-
-  const orphan = s.homes.includes('newuser') && !has('newuser')
-  const noHome = has('newuser') && !s.homes.includes('newuser')
+  const [n, setN] = useState(0);
+  const [o, setO] = useState({ m: true, r: true });
+  const sys = systemAfter(n, o);
+  const orphan = n >= 5 && sys.homes.includes("riya");
 
   return (
-    <div className="l6-admin">
-      <div className="l6-admin-cmds">
-        {cmds.map((c, i) => (
-          <div key={i} className="l6-admin-cmd">
-            <button type="button" className="l6-cmdbtn" onClick={c.do} disabled={!c.ok}>
-              <b>{c.line}</b>
-            </button>
-            {c.opt}
-          </div>
-        ))}
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setS(start())}>
-          ↺ Reset the system
-        </button>
-      </div>
-      <div className="l6-admin-state">
+    <div className="l6-flow">
+      <ol className="l6-flow-steps">
+        {FLOW.map((f, i) => {
+          const state = i < n ? "is-done" : i === n ? "is-now" : "is-later";
+          return (
+            <li key={i} className={`l6-flow-step ${state}`}>
+              <span className="l6-flow-num" aria-hidden="true">
+                {i < n ? "✓" : i + 1}
+              </span>
+              <div className="l6-flow-body">
+                <p className="l6-flow-label">{f.label}</p>
+                <button
+                  type="button"
+                  className="l6-cmdbtn"
+                  onClick={() => setN(i + 1)}
+                  disabled={i !== n}
+                >
+                  <b>{f.cmd(o)}</b>
+                </button>
+                {i === 0 && n === 0 && (
+                  <label className="l6-check">
+                    <input
+                      type="checkbox"
+                      checked={o.m}
+                      onChange={(e) => setO({ ...o, m: e.target.checked })}
+                    />{" "}
+                    -m: make the home folder
+                  </label>
+                )}
+                {i === 4 && n === 4 && (
+                  <label className="l6-check">
+                    <input
+                      type="checkbox"
+                      checked={o.r}
+                      onChange={(e) => setO({ ...o, r: e.target.checked })}
+                    />{" "}
+                    -r: also delete the home folder
+                  </label>
+                )}
+                {i < n && (
+                  <motion.p
+                    className="l6-flow-note"
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    {f.note(o)}
+                  </motion.p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+        <li className="l6-flow-end">
+          {n === 5 && <strong>That’s the whole life of an account. </strong>}
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => setN(0)}
+            disabled={n === 0}
+          >
+            ↺ Start again
+          </button>
+        </li>
+      </ol>
+
+      <div className="l6-flow-sys" aria-live="polite">
         <div className="l6-admin-box">
-          <p className="l6-pick-label">Users (/etc/passwd)</p>
-          <AnimatePresence>
-            {s.users.map((u) => (
+          <p className="l6-pick-label">Users · /etc/passwd</p>
+          <AnimatePresence initial={false}>
+            {sys.users.map((u) => (
               <motion.div
                 key={u.name}
                 className="l6-admin-user"
@@ -116,11 +153,19 @@ function AdminConsole() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
               >
-                <strong>{u.name}</strong> <span className="small">UID {u.uid}</span>
-                <span className={`l6-pill ${u.pw ? 'is-ok' : 'is-warn'}`}>{u.pw ? 'password set' : 'no password yet'}</span>
+                <strong>{u.name}</strong>{" "}
+                <span className="small">UID {u.uid}</span>
+                <span className={`l6-pill ${u.pw ? "is-ok" : "is-warn"}`}>
+                  {u.pw ? "password set" : "no password yet"}
+                </span>
                 <span className="l6-admin-groups">
+                  <span className="small">groups:</span>
                   {u.groups.map((g) => (
-                    <motion.code key={g} initial={{ scale: 0 }} animate={{ scale: 1 }}>
+                    <motion.code
+                      key={g}
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                    >
                       {g}
                     </motion.code>
                   ))}
@@ -130,13 +175,33 @@ function AdminConsole() {
           </AnimatePresence>
         </div>
         <div className="l6-admin-box">
-          <p className="l6-pick-label">Home folders (/home)</p>
+          <p className="l6-pick-label">Groups · /etc/group</p>
+          <div className="l6-flow-groups">
+            <AnimatePresence initial={false}>
+              {sys.groups.map(([g, who]) => (
+                <motion.span
+                  key={g}
+                  className={`l6-flow-group ${g === "design" ? "is-new" : ""}`}
+                  layout
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  exit={{ scale: 0 }}
+                >
+                  <code>{g}</code>
+                  <small>{who || "no members"}</small>
+                </motion.span>
+              ))}
+            </AnimatePresence>
+          </div>
+        </div>
+        <div className="l6-admin-box">
+          <p className="l6-pick-label">Home folders · /home</p>
           <div className="l6-admin-homes">
-            <AnimatePresence>
-              {s.homes.map((h) => (
+            <AnimatePresence initial={false}>
+              {sys.homes.map((h) => (
                 <motion.span
                   key={h}
-                  className={`l6-admin-home ${orphan && h === 'newuser' ? 'is-orphan' : ''}`}
+                  className={`l6-admin-home ${orphan && h === "riya" ? "is-orphan" : ""}`}
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   exit={{ scale: 0 }}
@@ -146,42 +211,50 @@ function AdminConsole() {
               ))}
             </AnimatePresence>
           </div>
-          {noHome && <p className="l6-warn">newuser has no home folder. Next time add -m.</p>}
-          {orphan && <p className="l6-warn">The user is gone but /home/newuser is still there. Use -r to remove it too.</p>}
+          {orphan && (
+            <p className="l6-warn">
+              Left behind: nobody owns /home/riya any more.
+            </p>
+          )}
         </div>
         <TermWin compact className="l6-admin-log">
-          {s.log.length === 0 && <Out kind="dim"># Click a command on the left. Most of these print nothing when they work.</Out>}
-          {s.log.map((l, i) => (
+          {n === 0 && (
+            <Out kind="dim">
+              # Press step 1. Most of these commands print nothing when they
+              work.
+            </Out>
+          )}
+          {FLOW.slice(0, n).map((f, i) => (
             <div key={i}>
-              <Cmd>{l.line}</Cmd>
-              {l.out && <Out>{l.out}</Out>}
+              <Cmd>{f.cmd(o)}</Cmd>
+              {f.out && <Out>{f.out}</Out>}
             </div>
           ))}
         </TermWin>
       </div>
     </div>
-  )
+  );
 }
 
 /* ---------- The -G trap ---------- */
 
 function GTrap() {
-  const [flag, setFlag] = useState('-aG')
-  const [done, setDone] = useState(false)
-  const before = ['newuser', 'sudo', 'analytics']
-  const after = flag === '-aG' ? [...before, 'web'] : ['newuser', 'web']
-  const list = done ? after : before
+  const [flag, setFlag] = useState("-aG");
+  const [done, setDone] = useState(false);
+  const before = ["riya", "sudo", "design"];
+  const after = flag === "-aG" ? [...before, "web"] : ["riya", "web"];
+  const list = done ? after : before;
   return (
     <div className="l6-trap">
       <div className="l6-seg" role="group" aria-label="Option">
-        {['-aG', '-G'].map((f) => (
+        {["-aG", "-G"].map((f) => (
           <button
             key={f}
             type="button"
-            className={flag === f ? 'is-on' : ''}
+            className={flag === f ? "is-on" : ""}
             onClick={() => {
-              setFlag(f)
-              setDone(false)
+              setFlag(f);
+              setDone(false);
             }}
             aria-pressed={flag === f}
           >
@@ -190,16 +263,16 @@ function GTrap() {
         ))}
       </div>
       <TermWin compact className="l6-cmdwin">
-        <Cmd>sudo usermod {flag} web newuser</Cmd>
+        <Cmd>sudo usermod {flag} web riya</Cmd>
       </TermWin>
       <div className="l6-trap-groups">
-        <span className="small">groups newuser →</span>
+        <span className="small">groups riya →</span>
         <AnimatePresence mode="popLayout">
           {list.map((g) => (
             <motion.code
               key={g}
               layout
-              className={g === 'web' ? 'is-new' : g === 'sudo' ? 'is-sudo' : ''}
+              className={g === "web" ? "is-new" : g === "sudo" ? "is-sudo" : ""}
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0, opacity: 0, y: 20 }}
@@ -210,53 +283,153 @@ function GTrap() {
         </AnimatePresence>
       </div>
       <div className="l6-sym-btns">
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => setDone(true)} disabled={done}>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          onClick={() => setDone(true)}
+          disabled={done}
+        >
           Run it
         </button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDone(false)}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => setDone(false)}
+        >
           ↺ Undo
         </button>
       </div>
       {done && (
-        <motion.p className={`l6-del-msg ${flag === '-G' ? 'is-bad' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          {flag === '-G'
-            ? 'Ouch: -G without -a replaced the whole list. newuser lost sudo and analytics!'
-            : 'web was appended. newuser kept sudo and analytics.'}
+        <motion.p
+          className={`l6-del-msg ${flag === "-G" ? "is-bad" : ""}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+        >
+          {flag === "-G"
+            ? "Ouch: -G without -a replaced the whole list. riya lost sudo and design!"
+            : "web was appended. riya kept sudo and design."}
         </motion.p>
       )}
     </div>
-  )
+  );
 }
 
-
+const CHEAT = [
+  {
+    title: "Accounts",
+    icon: "👤",
+    rows: [
+      [
+        "sudo useradd -m -s /bin/bash riya",
+        "Add a person, with a home folder and bash",
+      ],
+      ["sudo passwd riya", "Give them a password, so they can log in"],
+      ["sudo userdel -r riya", "Remove them and their home folder"],
+    ],
+  },
+  {
+    title: "Groups",
+    icon: "👥",
+    rows: [
+      ["sudo groupadd design", "Make a team"],
+      [
+        "sudo usermod -aG design riya",
+        "Add riya to the team, keep her other groups",
+      ],
+    ],
+  },
+];
 
 export default function Accounts() {
   return (
     <>
       <Section
         id="accounts"
-        eyebrow="Part 12 · Accounts"
-        title="Create, change and delete accounts"
-        intro="These commands change the system for everyone, so they all need sudo. Click them in order and watch what happens."
+        eyebrow="Part 12 · Accounts and groups"
+        title="Add people, then put them in teams"
+        intro="Five commands do the whole job. They all need sudo, because they change the system for everyone."
         tone="alt"
-        steps={2}
+        steps={3}
       >
-        <p className="l6-main">Click the commands in order and watch users and home folders appear and disappear.</p>
+        <div className="l6-acc-cheat">
+          {CHEAT.map((c) => (
+            <div key={c.title} className="l6-acc-card">
+              <h4>
+                <span aria-hidden="true">{c.icon}</span> {c.title}
+              </h4>
+              <ul>
+                {c.rows.map(([cmd, say]) => (
+                  <li key={cmd}>
+                    <code>{cmd}</code>
+                    <span>{say}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <p className="l6-main">
+          Run the five commands in order. After each one, the right side shows
+          what changed on the system.
+        </p>
         <Reveal>
           <AdminConsole />
         </Reveal>
+
         <Step n={1}>
-          <p className="l6-main">useradd options let you choose the UID, the home folder and the shell yourself.</p>
-          <div className="l6-two">
+          <h3 className="sub">1 · useradd: two options to remember</h3>
+          <ul className="l6-umask-what l6-ex600">
+            <li>
+              <code>-m</code> makes the home folder. Without it, the person has
+              nowhere to keep files.
+            </li>
+            <li>
+              <code>-s /bin/bash</code> gives them the bash shell. Without it,
+              they get a very basic one.
+            </li>
+            <li>
+              <code>id riya</code> checks the result: her UID and groups.
+            </li>
+          </ul>
           <TermWin
-            lines={['$ sudo useradd -u 1006 -d /home/newuser -m -s /bin/bash newuser', '$ id newuser', 'uid=1006(newuser) gid=1010(newuser) groups=1010(newuser)']}
+            lines={[
+              "$ sudo useradd -m -s /bin/bash riya",
+              "$ id riya",
+              "uid=1001(riya) gid=1001(riya) groups=1001(riya)",
+            ]}
           />
-          <ul className="l6-forms">
+          <Callout label="Good to know">
+            <ul className="l6-umask-what">
+              <li>
+                Easier on Ubuntu: <code>sudo adduser riya</code> asks a few
+                questions and does it all, password included.
+              </li>
+              <li>
+                Change your own password: <code>passwd</code> (no sudo).
+              </li>
+              <li>
+                Mac: these commands don’t exist on macOS. Use Ubuntu (WSL).
+              </li>
+            </ul>
+          </Callout>
+        </Step>
+
+        <Step n={2}>
+          <h3 className="sub">2 · A new group lives in /etc/group</h3>
+          <TermWin
+            lines={[
+              "$ sudo groupadd design",
+              "$ grep design /etc/group",
+              "design:x:1004:",
+            ]}
+          />
+          <ul className="l6-forms l6-acc-forms">
             {[
-              ['-u 1006', 'pick the UID yourself'],
-              ['-d /home/newuser', 'where the home folder goes'],
-              ['-m', 'actually make that home folder'],
-              ['-s /bin/bash', 'which shell the user gets'],
+              ["design", "the group’s name"],
+              ["x", "an old password field, not used"],
+              ["1004", "the GID: the group’s ID number"],
+              ["(empty)", "the members. Nobody yet!"],
             ].map(([o, t]) => (
               <li key={o}>
                 <code>{o}</code>
@@ -264,56 +437,28 @@ export default function Accounts() {
               </li>
             ))}
           </ul>
-                  </div>
-</Step>
-        <Step n={2}>
-          <p className="l6-main">Two easier commands: adduser and passwd.</p>
-          <Callout label="Good to know">
-            On Ubuntu, sudo adduser john is a friendlier version that asks questions and creates the home folder and password for you. To change your own
-            password, just type passwd (no sudo). Mac: these commands don’t exist on macOS; use an Ubuntu VM or watch.
+        </Step>
+
+        <Step n={3}>
+          <h3 className="sub">3 · Add people with -aG, never -G alone</h3>
+          <ul className="l6-umask-what l6-ex600">
+            <li>
+              <code>-a</code> means append: add this group, keep the others.
+            </li>
+            <li>
+              <code>-G</code> alone replaces the whole list. The person can lose
+              sudo!
+            </li>
+          </ul>
+          <GTrap />
+          <Callout label="After joining a group">
+            Log out and back in (on WSL: close and reopen Ubuntu) before the new
+            group works for you.
           </Callout>
         </Step>
       </Section>
 
       <InTerminal part={7} />
-
-      <Section
-        id="groups"
-        eyebrow="Part 13 · Groups"
-        title="Give access to a team, not one person at a time"
-        intro="You met groups in Part 2. Now make one and add people to it. (Giving the group a folder comes in Part 14.)"
-        steps={1}
-      >
-        <p className="l6-main">Make a group, then read its line in /etc/group.</p>
-        <Reveal className="l6-two">
-          <TermWin lines={['$ sudo groupadd new_group', '$ cat /etc/group | grep new_group', 'new_group:x:1004:']} />
-          <ul className="l6-forms">
-            <li>
-              <code>new_group</code>
-              <span>the group’s name</span>
-            </li>
-            <li>
-              <code>x</code>
-              <span>an old password field, not used</span>
-            </li>
-            <li>
-              <code>1004</code>
-              <span>the GID: the group’s ID number</span>
-            </li>
-            <li>
-              <code>(empty)</code>
-              <span>the members. Nobody yet!</span>
-            </li>
-          </ul>
-        </Reveal>
-        <Step n={1}>
-          <p className="l6-main">Add a user to a group with -aG. Switch to -G and see what goes wrong.</p>
-          <GTrap />
-          <Callout label="After joining a group">Log out and back in (on WSL: close and reopen Ubuntu) before the new group takes effect for you.</Callout>
-        </Step>
-      </Section>
-
-      <InTerminal part={8} />
     </>
-  )
+  );
 }

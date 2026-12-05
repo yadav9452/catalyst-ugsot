@@ -14,7 +14,6 @@ export const goals = [
   ['Read permissions', 'Decode -rwxr-x--- at a glance, for files and for folders'],
   ['chmod & umask', 'Change permissions in letters (u+x) and numbers (755), and set the defaults'],
   ['Admin work', 'sudo, su, useradd, usermod -aG, groupadd, chown and chgrp'],
-  ['Team folders', 'Set up a shared folder with a group, chown, chmod 2775 and umask 0002'],
 ]
 
 // Top-bar links. Each id must match a <Section id="..."> in the lecture.
@@ -29,18 +28,16 @@ export const chapters = [
   { id: 'umask', label: 'umask' },
   { id: 'sudo', label: 'sudo' },
   { id: 'su', label: 'su' },
-  { id: 'accounts', label: 'Accounts' },
-  { id: 'groups', label: 'Groups' },
+  { id: 'accounts', label: 'Accounts & groups' },
   { id: 'chown', label: 'chown' },
-  { id: 'lab', label: 'Team lab' },
   { id: 'dev', label: 'Real errors' },
 ]
 
 export const why = [
-  ['🛡', 'Every website you deploy runs on a Linux server, and permissions limit the damage when something goes wrong'],
-  ['🔐', 'Secrets like .env files and SSH keys must be 600: SSH even refuses keys that are too open'],
-  ['▶️', '“Permission denied” on ./deploy.sh is just a missing x: now you can fix it in seconds'],
-  ['👥', 'Teams share folders through a group and setgid (2775) instead of making everything 777'],
+  ['🛡', 'Your websites will run on Linux servers. Good permissions mean one mistake or one hacked app can’t break everything.'],
+  ['🔐', 'Keep secrets secret: .env files and SSH keys should be 600 (only you). SSH even refuses a key others can read.'],
+  ['▶️', '“Permission denied” on ./deploy.sh? It’s just missing x. One chmod +x and it runs.'],
+  ['👥', 'Share work through a group, never 777: your team gets in, everyone else stays out.'],
 ]
 
 export const recap = [
@@ -104,7 +101,7 @@ export const recap = [
     note: 'On Ubuntu, su - fails because root has no password. Use sudo only when a command needs it.',
   },
   {
-    title: 'Users, groups and owners (Parts 12–14)',
+    title: 'Users, groups and owners (Parts 12–13)',
     rows: [
       ['useradd -m riya', 'New user with a home folder'],
       ['groupadd devs', 'New group'],
@@ -113,17 +110,6 @@ export const recap = [
       ['-R', 'Do it to a folder and everything inside'],
     ],
     note: 'These need sudo. A new group only counts after the user logs in again.',
-  },
-  {
-    title: 'The team folder (Part 15)',
-    rows: [
-      ['groupadd webdev', 'A group for the team'],
-      ['usermod -aG webdev demo', 'Put each teammate in it'],
-      ['chown :webdev site', 'Give the folder to the group'],
-      ['chmod 2775 site', 'Group may write; the 2 makes new files join webdev'],
-      ['umask 0002', 'New files stay writable for the group'],
-    ],
-    note: 'Never use 777 for a shared folder: a group gives access to exactly the right people.',
   },
 ]
 
@@ -168,13 +154,13 @@ export const quiz = [
     q: 'On Ubuntu, su - says “Authentication failure”. How do you get a root shell?',
     options: ['Try su - again more slowly', 'sudo -i', 'chmod 777 /root', 'su student'],
     a: 1,
-    why: 'Ubuntu locks root’s password, so su - can’t log in as root. sudo -i (or sudo su -) asks for your own password instead.',
+    why: 'Ubuntu locks root’s password, so su - can never log in as root. sudo -i asks for your own password instead. su student only switches to student, not root.',
   },
   {
-    q: 'A team folder uses chmod 2775. What does the 2 in front do?',
-    options: ['Makes the folder faster', 'New files inside join the folder’s group', 'Lets everyone write', 'Hides the folder'],
+    q: 'You copy notes.txt into demo’s home with sudo. ls -l shows root root. What hands it to demo?',
+    options: ['chmod 777 notes.txt', 'sudo chown demo: notes.txt', 'chgrp demo notes.txt', 'Nothing: demo can already edit it'],
     a: 1,
-    why: 'The 2 turns on setgid: every new file gets the folder’s group, so the whole team can work on it. 775 is the usual rwxrwxr-x.',
+    why: 'sudo made root the owner. sudo chown demo: sets owner demo and group demo. chmod 777 would let everyone write, and chgrp alone leaves root as owner.',
   },
 ]
 

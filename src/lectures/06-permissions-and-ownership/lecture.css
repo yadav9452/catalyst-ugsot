@@ -26,7 +26,7 @@
 .l6-dots i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
 .l6-dots i:nth-child(2) { background: #febc2e; }
 .l6-dots i:nth-child(3) { background: #28c840; }
-.l6-tty-body { padding: 14px 18px; font-family: var(--mono); font-size: 14px; line-height: 1.65; height: 360px; overflow-y: auto; cursor: text; }
+.l6-tty-body { padding: 14px 18px; font-family: var(--mono); font-size: clamp(16px, 1.8vw, 21px); /* 1.5x (was 14px), smaller on phones */ line-height: 1.65; height: 360px; overflow-y: auto; cursor: text; }
 .l6-tty-body.is-static { height: auto; max-height: 340px; cursor: default; }
 .l6-tty-body p { margin: 0; white-space: pre-wrap; word-break: break-word; }
 .l6k-cmd { color: #f1f1f3; font-weight: 600; }
@@ -284,12 +284,6 @@
 .l6-sudo-steps p { font-size: 14px; color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; }
 
 /* ---------- Accounts & groups ---------- */
-.l6-admin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; }
-@media (max-width: 900px) { .l6-admin { grid-template-columns: minmax(0, 1fr); } }
-.l6-admin-cmds { display: grid; gap: 10px; align-content: start; }
-.l6-admin-cmd { display: grid; gap: 4px; }
-.l6-admin-cmd .l6-check { padding-left: 8px; }
-.l6-admin-state { display: grid; gap: 14px; align-content: start; }
 .l6-admin-box { background: light-dark(#fff, #1c1c1c); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); }
 .l6-admin-user { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px dashed var(--line); }
 .l6-admin-user:first-of-type { border-top: 0; }
@@ -309,14 +303,10 @@
 .l6-trap-groups code.is-sudo { background: light-dark(#fff4dc, #322a18); color: light-dark(#8a5300, #f1d6ad); }
 
 /* ---------- chown ---------- */
-.l6-own { background: light-dark(#fff, #1c1c1c); border: 1px solid var(--line); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); display: grid; gap: 16px; justify-items: start; }
 .l6-own-file { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 18px; }
 .l6-own-badge { display: inline-flex; flex-direction: column; align-items: center; padding: 4px 14px; border-radius: 12px; background: var(--solid); color: #fff; perspective: 400px; min-width: 90px; }
 .l6-own-badge small { font-size: 11px; color: #bbb; text-transform: uppercase; letter-spacing: 0.08em; }
 .l6-own-badge b { display: inline-block; font-family: var(--mono); color: #ffd479; }
-.l6-own-pick { display: flex; flex-wrap: wrap; gap: 16px; }
-.l6-own-pick label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
-.l6-own-pick select { font-family: var(--mono); font-size: 16px; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--line); background: light-dark(#fff, #1c1c1c); }
 .l6-rec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 @media (max-width: 760px) { .l6-rec { grid-template-columns: minmax(0, 1fr); } }
 .l6-rec-left { display: grid; gap: 12px; }
@@ -362,12 +352,12 @@
 /* ---------- Rebuild 29 Nov 2026: Ubuntu-style terminal windows (same look as Lecture 5) ---------- */
 .l6-tw { background: #15151a; color: #f1f1f3; border: 1px solid #2a2a31; border-radius: 16px; overflow: hidden; text-align: left; min-width: 0; }
 .l6-tw-bar { margin: 0; display: flex; align-items: center; gap: 12px; padding: 9px 14px; background: #26262d; color: #b5b5c0; font-family: var(--mono); font-size: 14px; }
-.l6-tw-body { padding: 14px 16px; font-family: var(--mono); font-size: 16px; line-height: 1.6; overflow-x: auto; }
+.l6-tw-body { padding: 14px 16px; font-family: var(--mono); font-size: clamp(16px, 1.9vw, 24px); line-height: 1.6; overflow-x: auto; }
 .l6-tw-body p { margin: 0; white-space: pre; }
 .l6-tw.is-compact { border-radius: 12px; }
 .l6-tw.is-compact .l6-tw-bar { padding: 6px 10px; font-size: 12px; gap: 8px; }
 .l6-tw.is-compact .l6-dots i { width: 9px; height: 9px; }
-.l6-tw.is-compact .l6-tw-body { padding: 10px 12px; font-size: 15px; }
+.l6-tw.is-compact .l6-tw-body { padding: 10px 12px; font-size: clamp(15px, 1.8vw, 22px); }
 .l6-tw-prompt { font-weight: 700; color: #f1f1f3; }
 .l6-tw-prompt .u { color: #8ae234; }
 .l6-tw-prompt .d { color: #729fcf; }
@@ -391,10 +381,10 @@
 .l6-types-term { margin-top: 18px; }
 
 /* Parts 2–3: chmod examples */
-.l6-bookspec, .l6-cforms { display: grid; gap: 14px; }
+.l6-bookspec, .l6-bookspec-run, .l6-cforms { display: grid; gap: 14px; }
 .l6-bookspec-btns { display: flex; flex-wrap: wrap; }
 .l6-bookspec-say { margin: 0; font-size: 18px; }
-.l6-digits { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.l6-digits { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 24px 0 8px; } /* space below the “Letters or numbers?” callout */
 .l6-digit { display: grid; gap: 4px; justify-items: center; padding: 14px 10px; border: 1px solid var(--line); border-radius: 14px; background: light-dark(#fff, #1c1c1c); }
 .l6-digit b { font-family: var(--mono); font-size: 34px; color: var(--red); line-height: 1; }
 .l6-digit code { font-size: 18px; font-weight: 700; }
@@ -450,7 +440,7 @@
 .l6-dec-tap { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
 
 /* Part 2: the eight book examples as a clickable ls -l */
-.l6-lsx-term .l6-tw-body { font-size: 15px; }
+.l6-lsx-term .l6-tw-body { font-size: clamp(15px, 1.8vw, 22px); }
 .l6-lsline { display: block; width: 100%; margin: 1px 0; padding: 2px 8px; border: 0; border-radius: 6px; background: transparent; color: #e6e6ea; font: inherit; text-align: left; white-space: pre; cursor: pointer; transition: background 0.15s; }
 .l6-lsline:hover { background: #2a2a31; }
 .l6-lsline.is-on { background: #3a1d20; box-shadow: inset 3px 0 0 #ff6b72; }
@@ -769,7 +759,7 @@
 
 /* Part 8: 9 letters ⇄ 3 digits (ShrinkTree in Chmod.jsx). Terminal stays dark in both modes. */
 .l6-shr { display: grid; gap: 14px; margin-bottom: 20px; padding: 20px; border-radius: 18px; background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow); }
-.l6-shr-term { background: #15151a; border: 1px solid #2a2a31; border-radius: 12px; padding: 12px 16px; font-family: var(--mono); font-size: 16px; color: #e6e6ea; display: grid; gap: 4px; overflow-x: auto; }
+.l6-shr-term { background: #15151a; border: 1px solid #2a2a31; border-radius: 12px; padding: 12px 16px; font-family: var(--mono); font-size: clamp(16px, 1.9vw, 24px); color: #e6e6ea; display: grid; gap: 4px; overflow-x: auto; }
 .l6-shr-term p { margin: 0; white-space: pre; }
 .l6-shr-set { padding: 1px 2px; border-radius: 4px; font-weight: 700; transition: background 0.3s, color 0.3s; }
 .l6-shr-set.l6c-u { color: #ff8a92; } .l6-shr-set.l6c-g { color: #8ab4ff; } .l6-shr-set.l6c-o { color: #c9c9d1; }
@@ -814,7 +804,7 @@ span.is-off { color: var(--muted) !important; font-weight: 400 !important; }
 
 /* Part 7 (#chmod): bigger terminals and permission strings */
 #chmod .l6-tw-bar { font-size: 15px; padding: 11px 16px; }
-#chmod .l6-tw-body { font-size: 20px; line-height: 1.65; padding: 18px 20px; }
+#chmod .l6-tw-body { font-size: clamp(16px, 1.75vw, 22px); line-height: 1.65; padding: 18px 20px; }
 #chmod .l6-bookspec .l6-chip { font-family: var(--mono); font-size: 20px; font-weight: 700; padding: 10px 18px; }
 #chmod .l6-bookspec-say { font-size: 20px; }
 #chmod .l6-tw-body p { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -874,3 +864,168 @@ span.is-off { color: var(--muted) !important; font-weight: 400 !important; }
 .l6-sym-done .l6-ps-who.l6c-u { color: light-dark(#a3000b, #ff6b72); }
 .l6-sym-done .l6-ps-who.l6c-g { color: light-dark(#1a47a3, #8ab4ff); }
 .l6-sym-done .l6-ps-who.l6c-o { color: light-dark(#34343c, #c9c9d1); }
+
+/* Part 7: press a button, the command runs in the terminal (ButtonTerm) */
+.l6-bt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 20px; align-items: stretch; }
+@media (max-width: 900px) { .l6-bt { grid-template-columns: minmax(0, 1fr); } }
+.l6-bt-side { display: flex; flex-direction: column; gap: 14px; }
+.l6-bt-btns { display: grid; gap: 10px; }
+.l6-bt-btn { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; border: 2px solid var(--line); background: var(--white); color: var(--ink); text-align: left; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.15s; }
+.l6-bt-btn:disabled { cursor: default; opacity: 0.55; }
+.l6-bt-btn.is-ready { border-color: var(--red); box-shadow: 0 4px 0 var(--rose-2); opacity: 1; }
+.l6-bt-btn.is-ready:hover { transform: translateY(-2px); }
+.l6-bt-btn.is-done { opacity: 1; border-color: light-dark(#a8dfbf, #2f5a41); background: light-dark(#e7f7ee, #1d2b23); }
+.l6-bt-n { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--alt); border: 1px solid var(--line); font-weight: 800; }
+.l6-bt-btn.is-ready .l6-bt-n { background: var(--red); border-color: var(--red); color: #fff; }
+.l6-bt-btn.is-done .l6-bt-n { background: #1f9d55; border-color: #1f9d55; color: #fff; }
+.l6-bt-txt { display: grid; gap: 2px; min-width: 0; }
+.l6-bt-txt code { background: none; padding: 0; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.l6-bt-txt small { font-size: 14px; color: var(--muted); }
+.l6-bt-notes { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 17px; line-height: 1.45; }
+.l6-bt-notes li::marker { color: var(--red); }
+.l6-bt-notes li.is-hint { list-style: none; margin-left: -20px; color: var(--muted); font-style: italic; }
+.l6-bt-reset { align-self: flex-start; }
+.l6-bt-term { display: flex; flex-direction: column; }
+.l6-bt-term .l6-tw-body { flex: 1; min-height: 240px; }
+.l6-bt-cursor { display: inline-block; width: 0.6em; height: 1.1em; vertical-align: text-bottom; background: #e6e6ea; animation: l6-blink 1s steps(1) infinite; }
+@keyframes l6-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .l6-bt-cursor { animation: none; } }
+
+/* Part 7: the three parts of a letters command (SymbolicParts) */
+.l6-sp { display: grid; gap: 16px; margin-bottom: 28px; }
+.l6-sp-cmd { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; justify-content: center; padding: 18px; border-radius: 16px; background: #15151a; font-family: var(--mono); font-size: 34px; font-weight: 800; color: #e6e6ea; }
+.l6-sp-cmd span { display: grid; justify-items: center; gap: 4px; padding: 4px 12px; border-radius: 10px; }
+.l6-sp-cmd small { font-family: var(--font); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #9a9aa6; }
+.l6-sp-cmd .is-who { background: #3a1d20; color: #ff8a92; } .l6-sp-cmd .is-who small { color: #ff8a92; }
+.l6-sp-cmd .is-sign { background: #3a3016; color: #ffd479; } .l6-sp-cmd .is-sign small { color: #ffd479; }
+.l6-sp-cmd .is-what { background: #1d2b23; color: #8fe0b0; } .l6-sp-cmd .is-what small { color: #8fe0b0; }
+.l6-sp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .l6-sp-cards { grid-template-columns: minmax(0, 1fr); } .l6-sp-cmd { font-size: 24px; } }
+.l6-sp-card { padding: 16px 18px; border-radius: 16px; background: var(--white); border: 1px solid var(--line); border-top: 5px solid var(--k); box-shadow: var(--shadow); }
+.l6-sp-card.is-who { --k: light-dark(#d01420, #ff8a92); }
+.l6-sp-card.is-sign { --k: light-dark(#b07800, #ffd479); }
+.l6-sp-card.is-what { --k: light-dark(#13803f, #8fe0b0); }
+.l6-sp-title { margin: 0 0 10px; font-family: var(--display); font-size: 20px; font-weight: 700; color: var(--k); }
+.l6-sp-card dl { margin: 0; display: grid; gap: 8px; }
+.l6-sp-card dl > div { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.l6-sp-card dt { font-family: var(--mono); font-size: 24px; font-weight: 800; color: var(--k); text-align: center; }
+.l6-sp-card dd { margin: 0; font-size: 17px; line-height: 1.4; }
+/* SymbolicParts cards: bigger text */
+.l6-sp-card { padding: 20px 22px; }
+.l6-sp-title { font-size: 26px; margin-bottom: 14px; }
+.l6-sp-card dl { gap: 12px; }
+.l6-sp-card dl > div { grid-template-columns: 52px minmax(0, 1fr); gap: 12px; }
+.l6-sp-card dt { font-size: 32px; line-height: 1.1; }
+.l6-sp-card dd { font-size: 21px; line-height: 1.4; }
+/* ButtonTerm notes: bigger */
+.l6-bt-notes { font-size: 21px; gap: 12px; line-height: 1.45; }
+.l6-bt-notes code { font-size: 19px; }
+#chmod .l6-bookspec { margin-bottom: 32px; }
+#chmod .l6-bookspec .l6-tw-body { font-size: clamp(16px, 1.75vw, 22px); }
+
+/* Part 8 · Why "octal" */
+.l6-ow { background: var(--white); border: 1px solid var(--line); border-left: 5px solid var(--red); border-radius: 16px; padding: 22px 24px; display: grid; gap: 18px; }
+.l6-ow-title { margin: 0; font-size: 24px; }
+.l6-ow-row { display: grid; gap: 10px; }
+.l6-ow-step { margin: 0; font-weight: 700; font-size: 19px; display: flex; align-items: center; gap: 10px; }
+.l6-ow-step b { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-size: 16px; }
+.l6-ow-count { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; align-items: center; }
+.l6-ow-lbl { font-size: 16px; color: var(--muted); }
+.l6-ow-digits { display: flex; flex-wrap: wrap; gap: 6px; }
+.l6-ow-digits span { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 8px; background: var(--alt); border: 1px solid var(--line); font-family: var(--mono); font-size: 20px; font-weight: 700; }
+.l6-ow-digits span.is-on { background: var(--rose); border-color: var(--red); color: var(--red-dark); }
+.l6-ow-digits span.is-off { opacity: 0.35; text-decoration: line-through; }
+.l6-ow-note { margin: 0; font-size: 17px; color: var(--muted); }
+.l6-ow-mixes { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+.l6-ow-mix { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border-radius: 10px; background: var(--alt); border: 1px solid var(--line); }
+.l6-ow-mix code { font-size: 20px; font-weight: 700; background: none; padding: 0; }
+.l6-ow-mix code .is-dash { color: var(--muted); }
+.l6-ow-mix > b { font-family: var(--mono); font-size: 26px; color: var(--red); }
+.l6-ow-755 { display: flex; flex-wrap: wrap; gap: 10px; }
+.l6-ow-cls { display: grid; justify-items: center; gap: 2px; min-width: 96px; padding: 10px 16px; border-radius: 12px; background: var(--c-bg); border: 2px solid var(--c); }
+.l6-ow-cls b { font-family: var(--mono); font-size: 34px; color: var(--c); line-height: 1.1; }
+.l6-ow-cls small { font-size: 15px; font-weight: 700; color: var(--c); }
+.l6-ow-cls code { font-size: 18px; background: none; padding: 0; }
+.l6-ow-abs { margin: 0; font-size: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
+@media (max-width: 640px) {
+  .l6-ow { padding: 18px 16px; }
+  .l6-ow-count { grid-template-columns: 1fr; }
+  .l6-ow-mixes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.l6-ex600 { font-size: 19px; margin: 18px 0 12px; }
+/* Part 9 · What is umask (card styles shared with .l6-ow) */
+.l6-um-grid { display: grid; grid-template-columns: max-content max-content max-content; gap: 10px 16px; align-items: center; }
+.l6-um-lbl { font-size: 16px; color: var(--muted); font-weight: 600; }
+.l6-um-str { display: inline-flex; gap: 4px; background: none; padding: 0; font-size: 24px; font-weight: 700; }
+.l6-um-str span { width: 32px; height: 40px; display: grid; place-items: center; border-radius: 6px; background: var(--c-bg, transparent); color: var(--c, var(--ink)); }
+.l6-um-str span:nth-child(3n):not(:last-child) { margin-right: 10px; }
+.l6-um-str span.is-hit { outline: 2px dashed var(--c); outline-offset: -2px; }
+.l6-um-str span.is-tape { background: light-dark(#f6d77a, #6b5a1f); color: light-dark(#5a4300, #fff1c2); transform: rotate(-4deg); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15); }
+.l6-um-str span.is-gap { background: transparent; }
+.l6-um-str span.is-gone { opacity: 0.45; }
+.l6-um-val { font-family: var(--mono); font-size: 20px; font-weight: 800; color: var(--red); }
+.l6-um-rules { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.l6-um-rules li { padding: 8px 14px; border-radius: 999px; background: var(--alt); border: 1px solid var(--line); font-size: 17px; }
+@media (max-width: 640px) {
+  .l6-um-grid { grid-template-columns: max-content max-content; }
+  .l6-um-lbl { grid-column: 1 / -1; }
+  .l6-um-str { font-size: 18px; }
+  .l6-um-str span { width: 24px; height: 32px; }
+  .l6-um-str span:nth-child(3n):not(:last-child) { margin-right: 6px; }
+}
+.l6-um-digits { display: flex; flex-wrap: wrap; gap: 8px; }
+.l6-um-d { display: grid; justify-items: center; gap: 2px; min-width: 84px; padding: 10px 14px; border-radius: 12px; background: var(--c-bg, var(--alt)); border: 2px solid var(--c, var(--line)); }
+.l6-um-d b { font-family: var(--mono); font-size: 32px; line-height: 1.1; color: var(--c, var(--muted)); }
+.l6-um-d small { font-size: 14px; font-weight: 700; color: var(--c, var(--muted)); text-align: center; }
+.l6-um-d.is-skip { border-style: dashed; opacity: 0.75; max-width: 130px; }
+/* Part 12 · Accounts and groups cheat cards */
+.l6-acc-cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; margin-bottom: 8px; }
+.l6-acc-card { background: light-dark(#fff, #1c1c1f); border: 1px solid var(--line); border-top: 4px solid var(--red); border-radius: 16px; padding: 18px 20px; }
+.l6-acc-card h4 { margin: 0 0 12px; font-size: 22px; }
+.l6-acc-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.l6-acc-card li { display: grid; gap: 4px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.l6-acc-card li:first-child { padding-top: 0; border-top: 0; }
+.l6-acc-card code { font-size: 17px; font-weight: 700; justify-self: start; overflow-wrap: anywhere; }
+.l6-acc-card span { font-size: 17px; color: var(--muted); }
+.l6-acc-forms { margin-top: 14px; }
+.l6-tw.l6-admin-log .l6-tw-body { font-size: 17px; }
+.l6-admin-log .l6-tw-body p { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Part 12 · account lifecycle flow */
+.l6-flow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .l6-flow { grid-template-columns: minmax(0, 1fr); } }
+.l6-flow-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.l6-flow-step { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; position: relative; padding-bottom: 18px; }
+.l6-flow-step::before { content: ""; position: absolute; left: 19px; top: 40px; bottom: 0; width: 2px; background: var(--line); }
+.l6-flow-step.is-done::before { background: light-dark(#16a34a, #4ade80); }
+.l6-flow-num { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 18px; background: var(--alt); border: 2px solid var(--line); color: var(--muted); }
+.l6-flow-step.is-now .l6-flow-num { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 0 0 6px light-dark(rgba(224, 12, 22, 0.15), rgba(255, 107, 114, 0.2)); }
+.l6-flow-step.is-done .l6-flow-num { background: light-dark(#16a34a, #4ade80); border-color: transparent; color: light-dark(#fff, #0b2414); }
+.l6-flow-body { display: grid; gap: 8px; min-width: 0; padding-top: 6px; }
+.l6-flow-label { margin: 0; font-weight: 700; font-size: 19px; }
+.l6-flow-step.is-later .l6-flow-label { color: var(--muted); }
+.l6-flow-step .l6-cmdbtn { font-size: 16px; }
+.l6-flow-step .l6-cmdbtn:disabled { cursor: default; transform: none; box-shadow: none; }
+.l6-flow-step.is-later .l6-cmdbtn { opacity: 0.4; }
+.l6-flow-step.is-done .l6-cmdbtn { background: light-dark(#2a2a31, #26262d); opacity: 0.75; }
+.l6-flow-step.is-now .l6-cmdbtn { box-shadow: 0 0 0 3px var(--red); }
+.l6-flow-note { margin: 0; font-size: 16px; padding: 8px 12px; border-radius: 10px; background: light-dark(#e3f6ea, #17301f); color: light-dark(#14532d, #bff0cf); }
+.l6-flow-end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-left: 54px; font-size: 17px; }
+.l6-flow-sys { display: grid; gap: 14px; }
+.l6-flow-groups { display: flex; flex-wrap: wrap; gap: 8px; }
+.l6-flow-group { display: grid; gap: 2px; padding: 6px 12px; border-radius: 10px; background: var(--alt); border: 1px solid var(--line); }
+.l6-flow-group.is-new { border-color: var(--red); background: var(--rose); }
+.l6-flow-group small { color: var(--muted); font-size: 13px; }
+.l6-admin-groups .small { margin-right: 2px; }
+/* Part 13 · which ls -l part each command changes */
+.l6-cw-line { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: start; padding: 14px 16px; border-radius: 12px; background: #15151a; }
+.l6-cw-part { display: grid; justify-items: center; gap: 6px; }
+.l6-cw-part code { background: none; padding: 2px 6px; border-radius: 6px; font-size: 22px; color: #e6e6ea; }
+.l6-cw-part small { font-family: var(--mono); font-weight: 700; font-size: 15px; padding: 2px 10px; border-radius: 999px; }
+.l6-cw-part.is-perm code { color: #c9c9d1; outline: 2px dashed #6b6b76; }
+.l6-cw-part.is-perm small { background: #3a3a43; color: #e6e6ea; }
+.l6-cw-part.is-own code { color: #ff8a92; outline: 2px solid #ff6b72; }
+.l6-cw-part.is-own small { background: #ff6b72; color: #1a0b0c; }
+.l6-cw-part.is-grp code { color: #8ab4ff; outline: 2px solid #8ab4ff; }
+.l6-cw-part.is-grp small { background: #8ab4ff; color: #0b1626; }
+@media (max-width: 640px) { .l6-cw-part code { font-size: 16px; } }
+@media (max-width: 640px) { .l6-ow-digits { gap: 4px; } .l6-ow-digits span { width: 30px; height: 34px; font-size: 17px; } }

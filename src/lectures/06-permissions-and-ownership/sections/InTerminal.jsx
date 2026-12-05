@@ -3,7 +3,7 @@ import { PARTS } from './questions'
 import Terminal from './Terminal'
 
 /*
- * “Practice · Parts …” after each topic (Parts 1–14), so the whole lecture can be taught from this page (same pattern as Lecture 5):
+ * “Practice · Parts …” after each topic (Parts 1–13), so the whole lecture can be taught from this page (same pattern as Lecture 5):
  * 1. Run every command: click a command and it is typed and run in a live terminal.
  * 2. Practice in class: two questions per part, each with its own terminal, so they can be taken in any order.
  *    Each question has a use case, steps, visible tests that tick themselves, and the answer step by step behind a button.

@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
-import { Callout, OsKeys, Reveal, Section, Step } from '../../../design-system'
+import { Callout, Reveal, Section, Step } from '../../../design-system'
 import { modeToString, octal } from './permSim'
 import TermWin, { Prompt } from './TermWin'
 
@@ -86,11 +86,109 @@ function UmaskCalc() {
   )
 }
 
-const umaskRows = [
-  ['See your umask', 'umask (Ubuntu usually prints 0002, WSL often 0022)', 'umask (usually 0022)'],
-  ['New file you create', '664 rw-rw-r-- (with 002) or 644 (with 022)', '644 rw-r--r--'],
-  ['Change it for this terminal only', 'umask 077', 'umask 077'],
-]
+/* Part 9 opener: umask as masking tape over the permissions of every new file */
+const START = 'rw-rw-rw-'
+const COVER = '----w--w-' // umask 022 covers w for group and others
+function UmaskWhat() {
+  const cls = ['l6c-u', 'l6c-u', 'l6c-u', 'l6c-g', 'l6c-g', 'l6c-g', 'l6c-o', 'l6c-o', 'l6c-o']
+  return (
+    <div className="l6-ow">
+      <h4 className="l6-ow-title">What is umask?</h4>
+
+      <div className="l6-ow-row">
+        <p className="l6-ow-step">
+          <b>1</b> The name: “user mask”
+        </p>
+        <p className="l6-ow-note">
+          Like masking tape when you paint a wall: the tape covers the parts that must not get paint. umask covers permissions so new files
+          don’t get them.
+        </p>
+      </div>
+
+      <div className="l6-ow-row">
+        <p className="l6-ow-step">
+          <b>2</b> Every new file passes under the tape
+        </p>
+        <div className="l6-um-grid" aria-label="rw-rw-rw- with umask 022 becomes rw-r--r--">
+          <span className="l6-um-lbl">New file starts</span>
+          <code className="l6-um-str">
+            {[...START].map((ch, k) => (
+              <span key={k} className={`${cls[k]} ${COVER[k] !== '-' ? 'is-hit' : ''}`}>
+                {ch}
+              </span>
+            ))}
+          </code>
+          <span className="l6-um-val">666</span>
+          <span className="l6-um-lbl">umask covers</span>
+          <code className="l6-um-str">
+            {[...COVER].map((ch, k) => (
+              <span key={k} className={ch !== '-' ? 'is-tape' : 'is-gap'}>
+                {ch !== '-' ? ch : ''}
+              </span>
+            ))}
+          </code>
+          <span className="l6-um-val">022</span>
+          <span className="l6-um-lbl">File you get</span>
+          <code className="l6-um-str">
+            {[...START].map((ch, k) => (
+              <span key={k} className={`${cls[k]} ${COVER[k] !== '-' ? 'is-gone' : ''}`}>
+                {COVER[k] !== '-' ? '-' : ch}
+              </span>
+            ))}
+          </code>
+          <span className="l6-um-val">644</span>
+        </div>
+        <p className="l6-ow-note">Group and others lose w. Only you can change the file.</p>
+      </div>
+
+      <div className="l6-ow-row">
+        <p className="l6-ow-step">
+          <b>3</b> Three rules
+        </p>
+        <ul className="l6-um-rules">
+          <li>✓ It only switches permissions off. It never adds any.</li>
+          <li>✓ It only affects new files and folders.</li>
+          <li>✗ It never changes files that already exist.</li>
+        </ul>
+      </div>
+
+      <div className="l6-ow-row">
+        <p className="l6-ow-step">
+          <b>4</b> 0022 or 022? They mean the same
+        </p>
+        <div className="l6-um-digits" aria-label="0022: the first 0 is special settings, then user 0, group 2, others 2">
+          <span className="l6-um-d is-skip">
+            <b>0</b>
+            <small>special settings (ignore)</small>
+          </span>
+          <span className="l6-um-d l6c-u">
+            <b>0</b>
+            <small>user</small>
+          </span>
+          <span className="l6-um-d l6c-g">
+            <b>2</b>
+            <small>group</small>
+          </span>
+          <span className="l6-um-d l6c-o">
+            <b>2</b>
+            <small>others</small>
+          </span>
+        </div>
+        <ul className="l6-umask-what">
+          <li>
+            Typing <code>umask</code> prints four digits, like <code>0022</code> or <code>0002</code>.
+          </li>
+          <li>The first digit is for rarely used special settings. It’s almost always 0.</li>
+          <li>
+            The last three are the ones that matter: user, group, others. So <code>0022</code> = <code>022</code> and <code>0002</code> ={' '}
+            <code>002</code>.
+          </li>
+          <li>On this page we write three digits; the terminal shows four.</li>
+        </ul>
+      </div>
+    </div>
+  )
+}
 
 export default function Umask() {
   return (
@@ -99,19 +197,9 @@ export default function Umask() {
       eyebrow="Part 9 · umask"
       title="Where do a new file’s permissions come from?"
       intro="They aren’t random. Linux starts from a base value, then your umask switches some permissions off."
-      steps={3}
+      steps={2}
     >
-      <Callout label="What is umask?">
-        <ul className="l6-umask-what">
-          <li>umask is short for “user mask”.</li>
-          <li>It’s a setting in your terminal: a list of permissions to switch off.</li>
-          <li>Every new file or folder you create passes through it.</li>
-          <li>It never changes files that already exist.</li>
-          <li>
-            Type <code>umask</code> to see yours, for example <code>0022</code>.
-          </li>
-        </ul>
-      </Callout>
+      <UmaskWhat />
       <p className="l6-main">A new file gets its permissions in two steps: a starting value, then the umask filter.</p>
       <div className="card-grid two">
         <Reveal className="card">
@@ -123,7 +211,7 @@ export default function Umask() {
         </Reveal>
         <Reveal className="card" delay={0.08}>
           <h4>Step 2 · umask, the filter</h4>
-          <p>umask only removes permissions. It never adds any. Type umask to see yours.</p>
+          <p>umask only removes permissions. It never adds any.</p>
         </Reveal>
       </div>
       <Step n={1}>
@@ -140,35 +228,29 @@ export default function Umask() {
       </Step>
       <Step n={2}>
         <p className="l6-main">Example: what umask 0000 does to a new file.</p>
-        <div className="l6-two l6-two-top">
-          <TermWin
-            lines={[
-              '$ umask',
-              '0002',
-              '$ > foo.txt',
-              '$ ls -l foo.txt',
-              '-rw-rw-r-- 1 student student 0 Nov 29 14:53 foo.txt',
-              '$ rm foo.txt',
-              '$ umask 0000',
-              '$ > foo.txt',
-              '$ ls -l foo.txt',
-              '-rw-rw-rw- 1 student student 0 Nov 29 14:58 foo.txt',
-            ]}
-          />
-          <ol className="l6-steps-list">
-            <li>
-              With umask <code>0002</code>, others lose w: <code>rw-rw-r--</code>.
-            </li>
-            <li>
-              With <code>0000</code> nothing is switched off: others can write to the file too (<code>rw-rw-rw-</code>). Not safe!
-            </li>
-            <li>The first 0 of a four-digit umask is for rarely used special settings. You can ignore it.</li>
-          </ol>
-        </div>
-      </Step>
-      <Step n={3}>
-        <p className="l6-main">umask on Windows (Ubuntu on WSL) and on Mac.</p>
-        <OsKeys rows={umaskRows} title="umask on your computer" />
+        <ol className="l6-steps-list l6-ex600">
+          <li>
+            With umask <code>0002</code>, others lose w: <code>rw-rw-r--</code>.
+          </li>
+          <li>
+            With <code>0000</code> nothing is switched off: others can write to the file too (<code>rw-rw-rw-</code>). Not safe!
+          </li>
+          <li>The first 0 of a four-digit umask is for rarely used special settings. You can ignore it.</li>
+        </ol>
+        <TermWin
+          lines={[
+            '$ umask',
+            '0002',
+            '$ > foo.txt',
+            '$ ls -l foo.txt',
+            '-rw-rw-r-- 1 student student 0 Nov 29 14:53 foo.txt',
+            '$ rm foo.txt',
+            '$ umask 0000',
+            '$ > foo.txt',
+            '$ ls -l foo.txt',
+            '-rw-rw-rw- 1 student student 0 Nov 29 14:58 foo.txt',
+          ]}
+        />
       </Step>
     </Section>
   )

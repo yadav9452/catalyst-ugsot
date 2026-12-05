@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { Callout, Reveal, Section, Step } from "../../../design-system";
 import { applyChmod, modeToString, octal } from "./permSim";
-import TermWin, { Cmd } from "./TermWin";
+import TermWin, { Cmd, Prompt } from "./TermWin";
 import InTerminal from "./InTerminal";
 
 /* ---------- Symbolic mode builder ---------- */
@@ -29,7 +29,15 @@ function StringDiff({ before, after }) {
           {b.split("").map((ch, i) => (
             <motion.span
               key={i + ch}
-              className={ch !== a[i] ? (ch === "-" ? "is-off" : "is-new") : ch === "-" ? "is-dash" : ""}
+              className={
+                ch !== a[i]
+                  ? ch === "-"
+                    ? "is-off"
+                    : "is-new"
+                  : ch === "-"
+                    ? "is-dash"
+                    : ""
+              }
               initial={{ y: ch !== a[i] ? -10 : 0 }}
               animate={{ y: 0 }}
             >
@@ -41,6 +49,246 @@ function StringDiff({ before, after }) {
     </div>
   );
 }
+
+/* ---------- The three parts of a letters command, explained before the builder ---------- */
+
+const SYM_PARTS = [
+  {
+    k: "who",
+    title: "1 · Who",
+    items: [
+      ["u", "user: the file’s owner"],
+      ["g", "group: the file’s group"],
+      ["o", "others: everyone else"],
+      ["a", "all: u, g and o together"],
+    ],
+  },
+  {
+    k: "sign",
+    title: "2 · Sign",
+    items: [
+      ["+", "add these letters, keep the rest"],
+      ["-", "remove these letters, keep the rest"],
+      ["=", "set exactly these, clear the rest (for that who)"],
+    ],
+  },
+  {
+    k: "what",
+    title: "3 · Which letters",
+    items: [
+      ["r", "read: open and look"],
+      ["w", "write: change it"],
+      ["x", "execute: run it (enter, for a folder)"],
+    ],
+  },
+];
+
+function SymbolicParts() {
+  return (
+    <div className="l6-sp">
+      <p
+        className="l6-sp-cmd"
+        aria-label="chmod u+x deploy.sh: who u, sign plus, letters x, then the file"
+      >
+        <span>
+          chmod<small>command</small>
+        </span>
+        <span className="is-who">
+          u<small>who</small>
+        </span>
+        <span className="is-sign">
+          +<small>sign</small>
+        </span>
+        <span className="is-what">
+          x<small>letters</small>
+        </span>
+        <span>
+          deploy.sh<small>file</small>
+        </span>
+      </p>
+      <div className="l6-sp-cards">
+        {SYM_PARTS.map((part) => (
+          <div key={part.k} className={`l6-sp-card is-${part.k}`}>
+            <p className="l6-sp-title">{part.title}</p>
+            <dl>
+              {part.items.map(([sym, say]) => (
+                <div key={sym}>
+                  <dt>{sym}</dt>
+                  <dd>{say}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Press a button, the command runs in the terminal ---------- */
+
+/** steps: [{ btn, cmds: [{ c, out: [] }], note }]. ordered: buttons must be pressed in turn. */
+function ButtonTerm({ steps, ordered = false, label }) {
+  const [ran, setRan] = useState([]);
+  return (
+    <div className="l6-bt">
+      <div className="l6-bt-side">
+        <div className="l6-bt-btns" role="group" aria-label={label}>
+          {steps.map((st, k) => {
+            const done = ran.includes(k);
+            const ready = !done && (!ordered || k === ran.length);
+            return (
+              <button
+                key={k}
+                type="button"
+                className={`l6-bt-btn ${done ? "is-done" : ""} ${ready ? "is-ready" : ""}`}
+                disabled={!ready}
+                onClick={() => setRan([...ran, k])}
+              >
+                <span className="l6-bt-n">{done ? "✓" : k + 1}</span>
+                <span className="l6-bt-txt">
+                  <code>{st.cmds[0].c}</code>
+                  <small>{st.btn}</small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <ul className="l6-bt-notes" aria-live="polite">
+          {ran.length === 0 && (
+            <li className="is-hint">
+              {ordered
+                ? "Press the buttons in order, starting with 1."
+                : "Press a button to run it."}
+            </li>
+          )}
+          {ran.map((k) => (
+            <motion.li
+              key={k}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              {steps[k].note}
+            </motion.li>
+          ))}
+        </ul>
+        {ran.length > 0 && (
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm l6-bt-reset"
+            onClick={() => setRan([])}
+          >
+            ↺ Start again
+          </button>
+        )}
+      </div>
+      <TermWin className="l6-bt-term">
+        {ran.flatMap((k) =>
+          steps[k].cmds.map((c, i) => (
+            <motion.div
+              key={`${k}-${i}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: i * 0.6 }}
+            >
+              <Cmd>{c.c}</Cmd>
+              {c.out?.map((o) => (
+                <motion.p
+                  key={o}
+                  className="l6-tw-out is-out"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: i * 0.6 + 0.3 }}
+                >
+                  {o}
+                </motion.p>
+              ))}
+            </motion.div>
+          )),
+        )}
+        <p className="l6-tw-cmd">
+          <Prompt /> <span className="l6-bt-cursor" aria-hidden="true" />
+        </p>
+      </TermWin>
+    </div>
+  );
+}
+
+const realRun = [
+  {
+    btn: "Look first",
+    cmds: [
+      {
+        c: "ls -l backup.sh",
+        out: ["-rw-rw-r-- 1 student student 0 Nov 29 09:31 backup.sh"],
+      },
+    ],
+    note: (
+      <>
+        The owner’s three letters are <code>rw-</code>: no x yet.
+      </>
+    ),
+  },
+  {
+    btn: "Add x for the owner",
+    cmds: [{ c: "chmod u+x backup.sh" }],
+    note: (
+      <>
+        <code>u</code> picks the owner, <code>+x</code> switches x on there.
+        chmod prints nothing when it works.
+      </>
+    ),
+  },
+  {
+    btn: "Look again",
+    cmds: [
+      {
+        c: "ls -l backup.sh",
+        out: ["-rwxrw-r-- 1 student student 0 Nov 29 09:31 backup.sh"],
+      },
+    ],
+    note: (
+      <>
+        Owner is now <code>rwx</code>. Group <code>rw-</code> and others{" "}
+        <code>r--</code> didn’t change.
+      </>
+    ),
+  },
+];
+
+const shortcutRun = [
+  {
+    btn: "No who = everyone",
+    cmds: [
+      { c: "chmod +x deploy.sh" },
+      {
+        c: "ls -l deploy.sh",
+        out: ["-rwxr-xr-x 1 student student 53 Nov 29 10:00 deploy.sh"],
+      },
+    ],
+    note: (
+      <>
+        <code>+x</code> with no letter in front is the same as <code>a+x</code>:
+        owner, group and others all get x.
+      </>
+    ),
+  },
+  {
+    btn: "A comma = two changes",
+    cmds: [
+      { c: "chmod g+w,o-r notes.txt" },
+      {
+        c: "ls -l notes.txt",
+        out: ["-rw-rw---- 1 student student 25 Nov 29 10:00 notes.txt"],
+      },
+    ],
+    note: (
+      <>
+        Group gets w, others lose r, in one command. No space after the comma.
+      </>
+    ),
+  },
+];
 
 /** What a chmod changed, per class: [{ k, name, gained: ["x (run)"], lost: [...] }] (only classes that changed). */
 const CLASS_NAMES = ["owner", "group", "others"];
@@ -54,7 +302,8 @@ function changes(from, to) {
     const lost = [];
     for (let i = k * 3; i < k * 3 + 3; i++) {
       const l = "rwx"[i % 3];
-      if (a[i] === "-" && b[i] !== "-") gained.push(`${l} (${LETTER_NAMES[l]})`);
+      if (a[i] === "-" && b[i] !== "-")
+        gained.push(`${l} (${LETTER_NAMES[l]})`);
       if (a[i] !== "-" && b[i] === "-") lost.push(`${l} (${LETTER_NAMES[l]})`);
     }
     return { k, name, gained, lost };
@@ -68,7 +317,10 @@ function PermStr({ mode, from }) {
   return (
     <code className="l6-ps">
       {b.split("").map((ch, i) => (
-        <span key={i} className={`${CLASS_CSS[Math.floor(i / 3)]} ${ch === a[i] ? "" : ch === "-" ? "is-lose" : "is-gain"}`}>
+        <span
+          key={i}
+          className={`${CLASS_CSS[Math.floor(i / 3)]} ${ch === a[i] ? "" : ch === "-" ? "is-lose" : "is-gain"}`}
+        >
           {ch}
         </span>
       ))}
@@ -275,18 +527,44 @@ function BookSpecs() {
           </button>
         ))}
       </div>
-      <p className="l6-bookspec-say">
-        <strong>{spec}</strong> · {meaning}
-      </p>
-      <TermWin
-        lines={[
-          "$ ls -l foo.txt",
-          `-${modeToString(start)} 1 student student 0 Nov 29 10:00 foo.txt`,
-          `$ chmod ${spec} foo.txt`,
-          "$ ls -l foo.txt",
-          `-${modeToString(after)} 1 student student 0 Nov 29 10:00 foo.txt`,
-        ]}
-      />
+      {/* key = spec on one plain wrapper: every tap starts fresh and types the lines again, one by one */}
+      <div key={spec} className="l6-bookspec-run">
+        <motion.p
+          className="l6-bookspec-say"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <strong>{spec}</strong> · {meaning}
+        </motion.p>
+        <TermWin>
+          {[
+            ["cmd", "ls -l foo.txt"],
+            [
+              "out",
+              `-${modeToString(start)} 1 student student 0 Nov 29 10:00 foo.txt`,
+            ],
+            ["cmd", `chmod ${spec} foo.txt`],
+            ["cmd", "ls -l foo.txt"],
+            [
+              "out",
+              `-${modeToString(after)} 1 student student 0 Nov 29 10:00 foo.txt`,
+            ],
+          ].map(([kind, text], k) => (
+            <motion.div
+              key={k}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 + k * 0.4 }}
+            >
+              {kind === "cmd" ? (
+                <Cmd>{text}</Cmd>
+              ) : (
+                <p className="l6-tw-out is-out">{text}</p>
+              )}
+            </motion.div>
+          ))}
+        </TermWin>
+      </div>
     </div>
   );
 }
@@ -371,7 +649,102 @@ const BITS = [
   ["x", "execute", 1],
 ];
 
-const WORDS = ["nothing", "run only", "write only", "write + run", "read only", "read + run", "read + write", "read, write + run"];
+const WORDS = [
+  "nothing",
+  "run only",
+  "write only",
+  "write + run",
+  "read only",
+  "read + run",
+  "read + write",
+  "read, write + run",
+];
+
+const MIXES = ["---", "--x", "-w-", "-wx", "r--", "r-x", "rw-", "rwx"];
+
+/* Part 8 opener: why the numbers are "octal" — decimal vs octal, 8 mixes, 755 split */
+function OctalWhy() {
+  return (
+    <div className="l6-ow">
+      <h4 className="l6-ow-title">Why is it called “octal”?</h4>
+
+      <div className="l6-ow-row">
+        <p className="l6-ow-step">
+          <b>1</b> Two ways to count
+        </p>
+        <div className="l6-ow-count">
+          <span className="l6-ow-lbl">Decimal (everyday)</span>
+          <span className="l6-ow-digits">
+            {[...Array(10)].map((_, n) => (
+              <span key={n}>{n}</span>
+            ))}
+          </span>
+          <span className="l6-ow-lbl">Octal (“oct” = eight 🐙)</span>
+          <span className="l6-ow-digits">
+            {[...Array(10)].map((_, n) => (
+              <span key={n} className={n > 7 ? "is-off" : "is-on"}>
+                {n}
+              </span>
+            ))}
+          </span>
+        </div>
+        <p className="l6-ow-note">
+          Octal has only 8 digits: 0 to 7. There is no 8 or 9.
+        </p>
+      </div>
+
+      <div className="l6-ow-row">
+        <p className="l6-ow-step">
+          <b>2</b> Why eight? 3 switches, each on or off: 2 × 2 × 2 = 8 mixes
+        </p>
+        <div className="l6-ow-mixes">
+          {MIXES.map((m, n) => (
+            <span key={m} className="l6-ow-mix">
+              <code>
+                {[...m].map((ch, k) => (
+                  <span
+                    key={k}
+                    className={ch === "-" ? "is-dash" : `l6-k-${ch}`}
+                  >
+                    {ch}
+                  </span>
+                ))}
+              </code>
+              <b>{n}</b>
+            </span>
+          ))}
+        </div>
+        <p className="l6-ow-note">
+          8 mixes, 8 digits: one digit says exactly what one class can do.
+        </p>
+      </div>
+
+      <div className="l6-ow-row">
+        <p className="l6-ow-step">
+          <b>3</b> Three classes, so three digits
+        </p>
+        <div className="l6-ow-755">
+          {[
+            ["7", "user", "rwx", "l6c-u"],
+            ["5", "group", "r-x", "l6c-g"],
+            ["5", "others", "r-x", "l6c-o"],
+          ].map(([d, who, letters, c], k) => (
+            <span key={k} className={`l6-ow-cls ${c}`}>
+              <b>{d}</b>
+              <small>{who}</small>
+              <code>{letters}</code>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <p className="l6-ow-abs">
+        Also called <strong>absolute mode</strong>: <code>chmod 755</code> sets
+        all nine permissions exactly. <code>u+x</code> only adds one.
+      </p>
+    </div>
+  );
+}
 
 function WhyNumbers() {
   const [n, setN] = useState(5);
@@ -383,17 +756,31 @@ function WhyNumbers() {
         <ul>
           <li>Each letter is a switch: on or off.</li>
           <li>Three switches, so three places, like digits in a number.</li>
-          <li>Each place is worth double the one on its right: 1, then 2, then 4.</li>
+          <li>
+            Each place is worth double the one on its right: 1, then 2, then 4.
+          </li>
           <li>Add up the places that are on: r-x = 4 + 0 + 1 = 5.</li>
           <li>All three on (rwx): 4 + 2 + 1 = 7, the biggest digit.</li>
           <li>All three off (---): 0 + 0 + 0 = 0, the smallest.</li>
-          <li>Every mix in between gives its own number, so one digit is enough.</li>
+          <li>
+            Every mix in between gives its own number, so one digit is enough.
+          </li>
         </ul>
       </div>
       <div className="l6-w421-play">
-        <div className="l6-w421-switches" role="group" aria-label="Turn r, w and x on or off">
+        <div
+          className="l6-w421-switches"
+          role="group"
+          aria-label="Turn r, w and x on or off"
+        >
           {BITS.map(([l, name, v]) => (
-            <button key={l} type="button" className={`l6-w421-sw l6-k-${l} ${on(v) ? "is-on" : ""}`} aria-pressed={on(v)} onClick={() => setN(n ^ v)}>
+            <button
+              key={l}
+              type="button"
+              className={`l6-w421-sw l6-k-${l} ${on(v) ? "is-on" : ""}`}
+              aria-pressed={on(v)}
+              onClick={() => setN(n ^ v)}
+            >
               <b>{on(v) ? l : "-"}</b>
               <small>{name}</small>
               <span>{on(v) ? v : 0}</span>
@@ -414,7 +801,9 @@ function WhyNumbers() {
           {BITS.map(([l, , v], i) => (
             <span key={l}>
               {i > 0 && " + "}
-              <span className={`l6-k-${l} ${on(v) ? "" : "is-off"}`}>{on(v) ? v : 0}</span>
+              <span className={`l6-k-${l} ${on(v) ? "" : "is-off"}`}>
+                {on(v) ? v : 0}
+              </span>
             </span>
           ))}{" "}
           = <b>{n}</b>{" "}
@@ -429,13 +818,26 @@ function WhyNumbers() {
         <p className="l6-w421-words">
           {n} means: <strong>{WORDS[n]}</strong>
         </p>
-        <div className="l6-w421-all" role="group" aria-label="All eight combinations">
+        <div
+          className="l6-w421-all"
+          role="group"
+          aria-label="All eight combinations"
+        >
           {Array.from({ length: 8 }, (_, k) => (
-            <button key={k} type="button" className={k === n ? "is-on" : ""} aria-pressed={k === n} onClick={() => setN(k)}>
+            <button
+              key={k}
+              type="button"
+              className={k === n ? "is-on" : ""}
+              aria-pressed={k === n}
+              onClick={() => setN(k)}
+            >
               <b>{k}</b>
               <code>
                 {BITS.map(([l, , v]) => (
-                  <span key={l} className={`l6-k-${l} ${k & v ? "" : "is-off"}`}>
+                  <span
+                    key={l}
+                    className={`l6-k-${l} ${k & v ? "" : "is-off"}`}
+                  >
                     {k & v ? l : "-"}
                   </span>
                 ))}
@@ -463,17 +865,28 @@ function ShrinkTree() {
   const [open, setOpen] = useState([true, true, true]);
   const str = modeToString(mode);
   const all = (v) => setOpen([v, v, v]);
-  const fold = { initial: { opacity: 0, y: 30, scale: 0.6 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 30, scale: 0.6 } };
+  const fold = {
+    initial: { opacity: 0, y: 30, scale: 0.6 },
+    animate: { opacity: 1, y: 0, scale: 1 },
+    exit: { opacity: 0, y: 30, scale: 0.6 },
+  };
   return (
     <div className="l6-shr">
-      <div className="l6-shr-term" aria-label={`ls -l shows -${str}, chmod uses ${octal(mode)}`}>
+      <div
+        className="l6-shr-term"
+        aria-label={`ls -l shows -${str}, chmod uses ${octal(mode)}`}
+      >
         <p>
-          <span className="l6-gs-prompt">student@laptop:~$</span> ls -l deploy.sh
+          <span className="l6-gs-prompt">student@laptop:~$</span> ls -l
+          deploy.sh
         </p>
         <p>
           -
           {CLASS3.map(([, c], k) => (
-            <span key={c} className={`l6-shr-set ${c} ${open[k] ? "is-lit" : ""}`}>
+            <span
+              key={c}
+              className={`l6-shr-set ${c} ${open[k] ? "is-lit" : ""}`}
+            >
               {str.slice(k * 3, k * 3 + 3)}
             </span>
           ))}{" "}
@@ -482,7 +895,10 @@ function ShrinkTree() {
         <p>
           <span className="l6-gs-prompt">student@laptop:~$</span> chmod{" "}
           {CLASS3.map(([, c], k) => (
-            <span key={c} className={`l6-shr-set ${c} ${open[k] ? "" : "is-lit"}`}>
+            <span
+              key={c}
+              className={`l6-shr-set ${c} ${open[k] ? "" : "is-lit"}`}
+            >
               {octal(mode)[k]}
             </span>
           ))}{" "}
@@ -492,15 +908,31 @@ function ShrinkTree() {
       <div className="l6-shr-bar">
         <div className="l6-seg" role="group" aria-label="Example permissions">
           {SHRINK_EXAMPLES.map((m) => (
-            <button key={m} type="button" className={m === mode ? "is-on" : ""} aria-pressed={m === mode} onClick={() => setMode(m)}>
+            <button
+              key={m}
+              type="button"
+              className={m === mode ? "is-on" : ""}
+              aria-pressed={m === mode}
+              onClick={() => setMode(m)}
+            >
               {octal(m)}
             </button>
           ))}
         </div>
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => all(false)} disabled={!open.some(Boolean)}>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          onClick={() => all(false)}
+          disabled={!open.some(Boolean)}
+        >
           Shrink all ↓
         </button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => all(true)} disabled={open.every(Boolean)}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => all(true)}
+          disabled={open.every(Boolean)}
+        >
           Expand all ↑
         </button>
       </div>
@@ -516,7 +948,10 @@ function ShrinkTree() {
                   <motion.div key="open" className="l6-shr-open" {...fold}>
                     <div className="l6-shr-row">
                       {letters.map((l, i) => (
-                        <span key={i} className={`l6-shr-letter ${l === "-" ? "is-off" : ""}`}>
+                        <span
+                          key={i}
+                          className={`l6-shr-letter ${l === "-" ? "is-off" : ""}`}
+                        >
                           {l}
                         </span>
                       ))}
@@ -527,7 +962,10 @@ function ShrinkTree() {
                       ))}
                     </div>
                     <p className="l6-shr-sum">
-                      {letters.map((l, i) => (l === "-" ? 0 : [4, 2, 1][i])).join(" + ")} =
+                      {letters
+                        .map((l, i) => (l === "-" ? 0 : [4, 2, 1][i]))
+                        .join(" + ")}{" "}
+                      =
                     </p>
                   </motion.div>
                 )}
@@ -657,7 +1095,6 @@ function Challenge3() {
   );
 }
 
-
 export default function Chmod() {
   return (
     <>
@@ -669,6 +1106,13 @@ export default function Chmod() {
         steps={3}
       >
         <p className="l6-main">
+          A letters command has three parts, always in this order: who, sign,
+          letters.
+        </p>
+        <Reveal>
+          <SymbolicParts />
+        </Reveal>
+        <p className="l6-main">
           Build a chmod command in three clicks: who → add or remove → which
           letter. Run it and watch the string change.
         </p>
@@ -677,64 +1121,28 @@ export default function Chmod() {
         </Reveal>
         <Step n={1}>
           <p className="l6-main">
-            Run it for real: chmod u+x switches on x for the owner, and nothing
-            else changes.
+            Run it for real: press the buttons and watch the terminal.
           </p>
-          <div className="l6-two l6-two-top">
-            <TermWin
-              lines={[
-                "$ ls -l backup.sh",
-                "-rw-rw-r-- 1 student student 0 Nov 29 09:31 backup.sh",
-                "$ chmod u+x backup.sh",
-                "$ ls -l backup.sh",
-                "-rwxrw-r-- 1 student student 0 Nov 29 09:31 backup.sh",
-              ]}
-            />
-            <ol className="l6-steps-list">
-              <li>
-                <code>u</code> picks the owner’s three letters: <code>rw-</code>
-                .
-              </li>
-              <li>
-                <code>+x</code> switches x on there: <code>rwx</code>.
-              </li>
-              <li>The group and others letters don’t change at all.</li>
-            </ol>
-          </div>
+          <ButtonTerm
+            steps={realRun}
+            ordered
+            label="Run chmod u+x on backup.sh, step by step"
+          />
         </Step>
         <Step n={2}>
           <p className="l6-main">
             Two shortcuts: leave out who to mean everyone, and use a comma to
             make several changes at once.
           </p>
-          <div className="l6-two l6-two-top">
-            <div>
-              <TermWin
-                compact
-                lines={[
-                  "$ chmod +x deploy.sh",
-                  "# same as chmod a+x: owner, group and others all get x",
-                ]}
-              />
-            </div>
-            <div>
-              <TermWin
-                compact
-                lines={[
-                  "$ chmod g+w,o-r notes.txt",
-                  "# group gets w, others lose r (no space after the comma)",
-                ]}
-              />
-            </div>
-          </div>
+          <ButtonTerm steps={shortcutRun} label="Try the two chmod shortcuts" />
           <p className="small">
             Only the file’s owner (or root) can chmod a file.
           </p>
         </Step>
         <Step n={3}>
           <p className="l6-main">
-            Six more examples: tap one to see what it does to foo.txt,
-            before and after.
+            Six more examples: tap one to see what it does to foo.txt, before
+            and after.
           </p>
           <BookSpecs />
         </Step>
@@ -746,19 +1154,27 @@ export default function Chmod() {
         id="numeric"
         eyebrow="Part 8 · chmod with numbers"
         title="r = 4, w = 2, x = 1. Add them up."
-        intro="Numeric (also called octal or absolute) mode sets everything at once with three digits: one each for user, group and others. Click the cells."
+        intro="Numeric mode sets all nine permissions at once with three digits: one each for user, group and others."
         tone="alt"
         steps={3}
       >
-        <p className="l6-main">First, where do 4, 2 and 1 come from? Tap the switches.</p>
+        <OctalWhy />
+        <p className="l6-main">
+          First, where do 4, 2 and 1 come from? Tap the switches.
+        </p>
         <Reveal>
           <WhyNumbers />
         </Reveal>
-        <p className="l6-main">Nine letters shrink into three digits, one per class. Tap a digit to open or shrink it.</p>
+        <p className="l6-main">
+          Nine letters shrink into three digits, one per class. Tap a digit to
+          open or shrink it.
+        </p>
         <Reveal>
           <ShrinkTree />
         </Reveal>
-        <p className="l6-main">Now tap the cells: each class adds up to one digit.</p>
+        <p className="l6-main">
+          Now tap the cells: each class adds up to one digit.
+        </p>
         <Reveal>
           <NumericPlay />
         </Reveal>
@@ -772,7 +1188,8 @@ export default function Chmod() {
             setting, so 644 turns any x off.
           </Callout>
           <Callout label="Letters or numbers?">
-            Letters (u+x) change one permission and leave the rest alone. Numbers (755) replace all nine at once. Use letters for a quick fix,
+            Letters (u+x) change one permission and leave the rest alone.
+            Numbers (755) replace all nine at once. Use letters for a quick fix,
             numbers when you want an exact result.
           </Callout>
           <div className="l6-digits">
@@ -790,23 +1207,25 @@ export default function Chmod() {
               </div>
             ))}
           </div>
-          <div className="l6-two">
-            <TermWin
-              lines={[
-                "$ > foo.txt",
-                "$ ls -l foo.txt",
-                "-rw-rw-r-- 1 student student 0 Nov 29 14:52 foo.txt",
-                "$ chmod 600 foo.txt",
-                "$ ls -l foo.txt",
-                "-rw------- 1 student student 0 Nov 29 14:52 foo.txt",
-              ]}
-            />
-            <p className="l6-lead">
-              Example: <code>&gt; foo.txt</code> makes an empty file.{" "}
+          <ul className="l6-umask-what l6-ex600">
+            <li>
+              Example: <code>&gt; foo.txt</code> makes an empty file.
+            </li>
+            <li>
               <code>chmod 600</code> means 6 (rw-) for the owner, 0 (---) for
               the group, 0 for others.
-            </p>
-          </div>
+            </li>
+          </ul>
+          <TermWin
+            lines={[
+              "$ > foo.txt",
+              "$ ls -l foo.txt",
+              "-rw-rw-r-- 1 student student 0 Nov 29 14:52 foo.txt",
+              "$ chmod 600 foo.txt",
+              "$ ls -l foo.txt",
+              "-rw------- 1 student student 0 Nov 29 14:52 foo.txt",
+            ]}
+          />
         </Step>
         <Step n={2}>
           <p className="l6-main">

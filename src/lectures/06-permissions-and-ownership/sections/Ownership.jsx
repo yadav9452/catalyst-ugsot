@@ -1,12 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { Callout, Reveal, Section, Step } from '../../../design-system'
+import { Callout, Section, Step } from '../../../design-system'
 import TermWin, { Cmd } from './TermWin'
 
-/* ---------- chown / chgrp builder ---------- */
+/* ---------- Owner / group badge ---------- */
 
-const users = ['student', 'demo']
-const groups = ['student', 'demo', 'devs']
 
 function Badge({ label, value }) {
   return (
@@ -24,86 +22,6 @@ function Badge({ label, value }) {
         </motion.b>
       </AnimatePresence>
     </span>
-  )
-}
-
-function ChownBuilder() {
-  const [file, setFile] = useState({ owner: 'student', group: 'student' })
-  const [tool, setTool] = useState('both')
-  const [u, setU] = useState('demo')
-  const [g, setG] = useState('demo')
-  const cmd =
-    { user: `sudo chown ${u}`, group: `sudo chown :${g}`, both: `sudo chown ${u}:${g}`, chgrp: `sudo chgrp ${g}` }[tool] + ' report.txt'
-  const run = () =>
-    setFile((f) => ({
-      owner: tool === 'user' || tool === 'both' ? u : f.owner,
-      group: tool === 'user' ? f.group : g,
-    }))
-  return (
-    <div className="l6-own">
-      <div className="l6-own-file">
-        <span aria-hidden="true">📄</span>
-        <code>-rw-r--r-- 1</code>
-        <Badge label="owner" value={file.owner} />
-        <Badge label="group" value={file.group} />
-        <code>report.txt</code>
-      </div>
-      <div className="l6-seg l6-own-tools" role="group" aria-label="What do you want to change?">
-        {[
-          ['user', 'Owner only'],
-          ['group', 'Group only'],
-          ['both', 'Both'],
-          ['chgrp', 'chgrp'],
-        ].map(([k, t]) => (
-          <button key={k} type="button" className={tool === k ? 'is-on' : ''} onClick={() => setTool(k)} aria-pressed={tool === k}>
-            {t}
-          </button>
-        ))}
-      </div>
-      <div className="l6-own-pick">
-        {tool !== 'group' && tool !== 'chgrp' && (
-          <label>
-            New owner
-            <select value={u} onChange={(e) => setU(e.target.value)}>
-              {users.map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-        )}
-        {tool !== 'user' && (
-          <label>
-            New group
-            <select value={g} onChange={(e) => setG(e.target.value)}>
-              {groups.map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
-      <TermWin compact className="l6-cmdwin">
-        <Cmd>{cmd}</Cmd>
-      </TermWin>
-      <div className="l6-sym-btns">
-        <button type="button" className="btn btn-primary btn-sm" onClick={run}>
-          Run it
-        </button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setFile({ owner: 'student', group: 'student' })}>
-          ↺ Reset
-        </button>
-      </div>
-      <p className="small">
-        {
-          {
-            user: 'user only: the group stays the same.',
-            group: 'A colon in front means “group only”.',
-            both: 'user:group changes both in one go.',
-            chgrp: 'chgrp does the same as chown :group.',
-          }[tool]
-        }
-      </p>
-    </div>
   )
 }
 
@@ -203,74 +121,135 @@ function ChownForms() {
   )
 }
 
+/* Part 13 opener: which part of ls -l each command changes */
+function ChownWhat() {
+  const parts = [
+    ['-rw-r--r--', 'perm', 'chmod'],
+    ['1', '', ''],
+    ['student', 'own', 'chown'],
+    ['devs', 'grp', 'chgrp'],
+    ['120 Nov 29 10:00', '', ''],
+    ['report.txt', '', ''],
+  ]
+  return (
+    <div className="l6-ow">
+      <h4 className="l6-ow-title">What do chown and chgrp change?</h4>
+
+      <div className="l6-ow-row">
+        <p className="l6-ow-step">
+          <b>1</b> The names say it
+        </p>
+        <ul className="l6-umask-what">
+          <li>
+            <code>chown</code> = <strong>ch</strong>ange <strong>own</strong>er. It can change the group too.
+          </li>
+          <li>
+            <code>chgrp</code> = <strong>ch</strong>ange <strong>gr</strong>ou<strong>p</strong>. Only the group.
+          </li>
+        </ul>
+      </div>
+
+      <div className="l6-ow-row">
+        <p className="l6-ow-step">
+          <b>2</b> Each command changes one part of ls -l
+        </p>
+        <div className="l6-cw-line" aria-label="ls -l line: chmod changes the permissions, chown the owner, chgrp the group">
+          {parts.map(([t, k, cmd], i) => (
+            <span key={i} className={`l6-cw-part ${k ? `is-${k}` : ''}`}>
+              <code>{t}</code>
+              {cmd && <small>{cmd}</small>}
+            </span>
+          ))}
+        </div>
+        <p className="l6-ow-note">chmod changes what each class may do. chown and chgrp change who the owner and group are.</p>
+      </div>
+
+      <div className="l6-ow-row">
+        <p className="l6-ow-step">
+          <b>3</b> Rules to remember
+        </p>
+        <ul className="l6-um-rules">
+          <li>🔒 Giving a file to another user needs sudo.</li>
+          <li>✓ chgrp works without sudo if you own the file and are in that group.</li>
+          <li>📁 Add -R to change a whole folder.</li>
+        </ul>
+      </div>
+
+      <p className="l6-ow-abs">
+        On a real server: <code>sudo chown -R www-data: /var/www/site</code> hands your website to the web server’s user, so it can read
+        the files.
+      </p>
+    </div>
+  )
+}
+
 export default function Ownership() {
   return (
     <Section
       id="chown"
-      eyebrow="Part 14 · chown and chgrp"
-      title="chown and chgrp: who owns it, which group"
-      intro="chmod changes what each class may do. chown changes who the owner and group are. Giving a file away needs sudo."
+      eyebrow="Part 13 · chown and chgrp"
+      title="Who owns this file? Change it with chown and chgrp"
+      intro="Every file has an owner and a group. These two commands change them."
       tone="alt"
       steps={4}
     >
-      <p className="l6-main">Pick what to change, run the command, and watch the owner and group flip.</p>
-      <Reveal>
-        <ChownBuilder />
-      </Reveal>
+      <ChownWhat />
       <Step n={1}>
         <p className="l6-main">Four ways to write the owner: tap each one to see the result.</p>
         <ChownForms />
       </Step>
       <Step n={2}>
         <p className="l6-main">chgrp changes only the group.</p>
-        <div className="l6-two">
-          <TermWin
-            lines={[
-              '$ ls -l error.log',
-              '-rw-rw-r-- 1 student student 120 Nov 29 10:00 error.log',
-              '$ chgrp devs error.log',
-              '$ ls -l error.log',
-              '-rw-rw-r-- 1 student devs    120 Nov 29 10:00 error.log',
-            ]}
-          />
-          <p className="l6-lead">
-            <code>chgrp</code> (change group) changes only the group: <code>chgrp devs error.log</code> does the same as{' '}
-            <code>chown :devs error.log</code>. No sudo needed here: you own error.log and you’re in devs.
-          </p>
-        </div>
+        <ul className="l6-umask-what l6-ex600">
+          <li>
+            <code>chgrp devs error.log</code> does the same as <code>chown :devs error.log</code>.
+          </li>
+          <li>No sudo needed here: you own error.log and you’re in devs.</li>
+        </ul>
+        <TermWin
+          lines={[
+            '$ ls -l error.log',
+            '-rw-rw-r-- 1 student student 120 Nov 29 10:00 error.log',
+            '$ chgrp devs error.log',
+            '$ ls -l error.log',
+            '-rw-rw-r-- 1 student devs    120 Nov 29 10:00 error.log',
+          ]}
+        />
       </Step>
       <Step n={3}>
         <p className="l6-main">For folders, add -R to change everything inside too.</p>
         <Recursive />
-        <Callout label="Careful">
-          Double-check the path before any -R command: sudo chown -R on the wrong folder can change thousands of files. chgrp -R works the
-          same way. Be extra careful with chmod -R: it gives files and folders the same mode, so chmod -R 644 site/ takes x off every folder
-          and nobody can open them.
+        <Callout label="Careful with -R">
+          <ul className="l6-umask-what">
+            <li>Double-check the path first: -R on the wrong folder can change thousands of files.</li>
+            <li>chown -R and chgrp -R are safe on the right folder.</li>
+            <li>
+              chmod -R is risky: <code>chmod -R 644 site/</code> takes x off every folder, so nobody can open them.
+            </li>
+          </ul>
         </Callout>
       </Step>
       <Step n={4}>
         <p className="l6-main">Why you need chown: a file you copy for a teammate belongs to root until you hand it over.</p>
-        <div className="l6-two l6-two-top">
-          <TermWin
-            lines={[
-              '$ sudo cp notes.txt ~demo',
-              '$ sudo ls -l ~demo/notes.txt',
-              '-rw-r--r-- 1 root root 25 Nov 29 10:00 /home/demo/notes.txt',
-              '$ sudo chown demo: ~demo/notes.txt',
-              '$ sudo ls -l ~demo/notes.txt',
-              '-rw-r--r-- 1 demo demo 25 Nov 29 10:00 /home/demo/notes.txt',
-            ]}
-          />
-          <ol className="l6-steps-list">
-            <li>
-              You need sudo to put a file in demo’s home (<code>~demo</code>), so <strong>root</strong> makes the copy, and root owns it.
-            </li>
-            <li>demo can read it but can’t change it.</li>
-            <li>
-              <code>chown demo:</code> hands it over: owner demo, group demo. Now it’s really demo’s file.
-            </li>
-          </ol>
-        </div>
+        <ol className="l6-steps-list l6-ex600">
+          <li>
+            You need sudo to put a file in demo’s home (<code>~demo</code>), so <strong>root</strong> makes the copy, and root owns it.
+          </li>
+          <li>demo can read it but can’t change it.</li>
+          <li>
+            <code>chown demo:</code> hands it over: owner demo, group demo. Now it’s really demo’s file.
+          </li>
+        </ol>
+        <TermWin
+          lines={[
+            '$ sudo cp notes.txt ~demo',
+            '$ sudo ls -l ~demo/notes.txt',
+            '-rw-r--r-- 1 root root 25 Nov 29 10:00 /home/demo/notes.txt',
+            '$ sudo chown demo: ~demo/notes.txt',
+            '$ sudo ls -l ~demo/notes.txt',
+            '-rw-r--r-- 1 demo demo 25 Nov 29 10:00 /home/demo/notes.txt',
+          ]}
+        />
       </Step>
     </Section>
   )

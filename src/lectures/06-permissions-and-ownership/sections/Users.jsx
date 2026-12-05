@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import { Callout, OsKeys, Reveal, Section, Step } from '../../../design-system'
+import { Callout, Reveal, Section, Step } from '../../../design-system'
 import TermWin, { Cmd, Out } from './TermWin'
 import GroupStory from './GroupStory'
 import { GroupBoard, KindCards, UidExplain } from './UserKinds'
@@ -274,14 +274,6 @@ function SudoFlow() {
   )
 }
 
-const sudoRows = [
-  ['Run one command as admin', 'sudo <command>', 'sudo <command>'],
-  ['Which password?', 'Your Linux (Ubuntu) password', 'Your Mac login password'],
-  ['Asks again next time?', 'Not for about 15 minutes', 'Not for about 5 minutes'],
-  ['Who may use sudo?', 'Users in the sudo group (your WSL user already is)', 'Admin accounts'],
-  ['Become root for a while (rarely needed)', 'sudo -i, then exit', 'sudo -i, then exit'],
-]
-
 /* A numbered heading that opens each concept inside a part: number, title, then one line or a few pointers. */
 function Concept({ n, title, sub, children }) {
   return (
@@ -477,32 +469,31 @@ export function SudoPart() {
       eyebrow="Part 10 · sudo"
       title="sudo: superuser do"
       intro="Creating users, changing owners and installing software need root. sudo runs one command as root, after checking it’s really you."
-      steps={2}
+      steps={1}
     >
       <p className="l6-main">Step through what happens when you type sudo, with and without the sudo group.</p>
       <Reveal>
         <SudoFlow />
       </Reveal>
       <Step n={1}>
-        <p className="l6-main">sudo on Windows (Ubuntu on WSL) and on Mac.</p>
-        <OsKeys rows={sudoRows} title="sudo on your computer" />
-      </Step>
-      <Step n={2}>
         <p className="l6-main">sudo -l shows what you are allowed to run as root.</p>
-        <div className="l6-two">
-          <TermWin
-            lines={[
-              '$ sudo -l',
-              '[sudo] password for student:',
-              'User student may run the following commands on laptop:',
-              '    (ALL : ALL) ALL',
-            ]}
-          />
-          <p className="l6-lead">
-            <code>sudo -l</code> lists what you may run with sudo. <code>(ALL : ALL) ALL</code> means: any command, as any user. That’s what
-            being in the sudo group gives you.
-          </p>
-        </div>
+        <ul className="l6-umask-what l6-ex600">
+          <li>
+            <code>sudo -l</code> lists what you may run with sudo.
+          </li>
+          <li>
+            <code>(ALL : ALL) ALL</code> means: any command, as any user.
+          </li>
+          <li>That’s what being in the sudo group gives you.</li>
+        </ul>
+        <TermWin
+          lines={[
+            '$ sudo -l',
+            '[sudo] password for student:',
+            'User student may run the following commands on laptop:',
+            '    (ALL : ALL) ALL',
+          ]}
+        />
       </Step>
       <Callout label="Good habit">Use sudo only when a command needs it. Root can delete or break anything, and there is no undo.</Callout>
     </Section>
