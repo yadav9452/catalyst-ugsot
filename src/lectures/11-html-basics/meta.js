@@ -1,129 +1,103 @@
+/* Lecture details used by the shared LectureLayout (hero, chapters, wrap-up, quiz). */
 import HeroHtml from './sections/HeroHtml'
 
 export const hero = {
-  title: 'HTML Basics: The Skeleton of the',
-  accent: 'Web',
-  subtitle:
-    'Every website on earth is built on HTML. Learn how browsers turn raw text and tags into text, images, forms and buttons on your screen.',
+  title: 'HTML Basics: the skeleton of every',
+  accent: 'web page',
+  subtitle: 'Every website starts as an HTML file. Learn what HTML is, write your first page, and see how the browser turns tags into what you see.',
   visual: HeroHtml,
 }
 
 export const goals = [
-  ['What HTML is', 'Understand tags, elements, attributes and what HTML actually does'],
-  ['Browser parsing', 'How browsers read raw markup and build the DOM tree'],
-  ['Document anatomy', 'The standard structure: <!DOCTYPE>, <html>, <head>, and <body>'],
-  ['Block vs Inline', 'How elements layout by default and how they behave on the page'],
+  ['What HTML is', 'What HTML does, and what it leaves to CSS and JavaScript'],
+  ['How the browser reads it', 'How the browser turns your HTML text into a DOM tree, and how to see it with Inspect'],
+  ['A page’s skeleton', 'Write a full page: DOCTYPE, html, head, meta charset, title and body'],
+  ['Tags and elements', 'Paired and empty tags, attributes, nesting, block vs inline, and comments'],
 ]
 
 // Top-bar links. Each id must match a <Section id="..."> in the lecture.
 export const chapters = [
-  { id: 'opener', label: 'Opener' },
-  { id: 'what-is-html', label: 'What is HTML?' },
-  { id: 'anatomy', label: 'Tag anatomy' },
-  { id: 'dom-parsing', label: 'Browser & DOM' },
-  { id: 'doc-structure', label: 'Doc structure' },
-  { id: 'block-inline', label: 'Block vs Inline' },
-  { id: 'sandbox', label: 'HTML Lab' },
-  { id: 'dev-life', label: 'Developer life' },
+  { id: 'warmup', label: 'Warm-up' },
+  { id: 'what', label: 'What is HTML?' },
+  { id: 'not', label: 'What it isn’t' },
+  { id: 'parse', label: 'Browser & DOM' },
+  { id: 'first', label: 'First page' },
+  { id: 'structure', label: 'Structure' },
+  { id: 'elements', label: 'Elements' },
+  { id: 'attributes', label: 'Attributes' },
+  { id: 'nesting', label: 'Nesting' },
+  { id: 'block-inline', label: 'Block & inline' },
+  { id: 'comments', label: 'Comments' },
+  { id: 'dev', label: 'Real bugs' },
 ]
 
 export const why = [
-  ['🏗️', 'HTML is the skeleton of every website and web application ever created'],
-  ['📱', 'Correct HTML ensures your site works on phones, screen readers, and slow connections'],
-  ['🔍', 'Search engines like Google read your HTML tags to understand and rank your content'],
-  ['🎨', 'CSS and JavaScript both rely on a clean HTML structure to style and add interaction'],
+  ['🏗️', 'Every website and web app, including every React app, starts as an HTML file'],
+  ['♿', 'Good HTML (alt text, lang, real headings) lets screen readers explain your page to blind users'],
+  ['🔍', 'Search engines read your HTML to understand what your page is about'],
+  ['🎨', 'CSS and JavaScript both work on the DOM the browser builds from your HTML'],
 ]
 
 export const recap = [
-  'HTML stands for HyperText Markup Language: it describes structure and content, not design or styling.',
-  'An HTML element consists of an opening tag (<p>), attributes (class="lead"), content, and a closing tag (</p>).',
-  'Void tags (like <img>, <input>, <br>, <meta>) do not have closing tags or inner text.',
-  'Browsers read raw HTML text and parse it into an internal tree structure called the Document Object Model (DOM).',
-  'Every valid HTML document needs <!DOCTYPE html>, <html>, <head> (metadata, title), and <body> (visible content).',
-  'Block elements (<div>, <p>, <h1>, <ul>) start on a new line and take 100% available width by default.',
-  'Inline elements (<span>, <a>, <strong>, <em>) stay in the text flow and only take as much width as their content.',
-  'Attributes provide extra information or configuration to tags (e.g. href on <a>, src and alt on <img>).',
+  'HTML describes what content is. CSS styles it and JavaScript makes it react.',
+  'The browser reads your HTML text and builds a DOM tree. Inspect shows that tree.',
+  'Every page has the same skeleton: DOCTYPE, html, head and body. <title> names the tab; <meta charset="UTF-8"> keeps text readable.',
+  'An element is an opening tag, content and a closing tag. Empty tags like <img> have no closing tag.',
+  'Attributes go in the opening tag as name="value", like src and alt.',
+  'Close nested tags in reverse order: the tag opened last closes first.',
+  'Block elements start a new line; inline elements stay in the line.',
+  '<!-- comments --> are hidden on the page but visible in View source.',
 ]
 
 export const quiz = [
   {
-    q: 'What does HTML stand for?',
-    options: [
-      'HyperText Markup Language',
-      'HighTech Modern Language',
-      'Hyperlink Text Master Language',
-      'Home Tool Markup Language',
-    ],
-    a: 0,
-    why: 'HTML stands for HyperText Markup Language. It uses tags to mark up text and define page structure.',
+    q: 'You want the price on a shop page to be shown in red. Which language does that?',
+    options: ['HTML', 'CSS', 'JavaScript', 'None: HTML does it automatically'],
+    a: 1,
+    why: 'Colour is about looks, and looks are CSS’s job. HTML only says what the content is.',
   },
   {
-    q: 'Which of the following is a void (self-closing / contentless) element?',
-    options: ['<p>', '<div>', '<img>', '<span>'],
+    q: 'You open Inspect on a page. What are you looking at?',
+    options: ['Your HTML file, exactly as you typed it', 'The DOM: the tree the browser built from your HTML', 'The CSS file', 'A copy of the server'],
+    a: 1,
+    why: 'The browser reads your file and builds a tree of nodes, the DOM. Inspect shows that tree; View source shows the file you wrote.',
+  },
+  {
+    q: 'Your page shows “cafÃ©” instead of “café”. What is most likely missing?',
+    options: ['<!DOCTYPE html>', '<meta charset="UTF-8">', '<html lang="en">', '<title>'],
+    a: 1,
+    why: 'Without the UTF-8 charset, the browser can read the letters the wrong way and show gibberish.',
+  },
+  {
+    q: 'Which of these is an empty (void) tag with no closing tag?',
+    options: ['<p>', '<title>', '<br>', '<a>'],
     a: 2,
-    why: '<img> cannot contain text or other elements, so it has no closing </img> tag.',
+    why: '<br> is a line break with nothing to wrap, so it has no </br>. The others all wrap content.',
   },
   {
-    q: 'What is the DOM in browser terminology?',
-    options: [
-      'Domain Object Model: the web domain server',
-      'Document Object Model: the tree representation of parsed HTML in memory',
-      'Data Output Mode: how CSS renders text',
-      'Direct Operating Module: the browser engine',
-    ],
+    q: 'Which line is written correctly?',
+    options: ['<img src=cat.jpg alt=A cat>', '<img src="cat.jpg" alt="A cat">', '<img src="cat.jpg"></img alt="A cat">', '<img "cat.jpg" "A cat">'],
     a: 1,
-    why: 'The DOM is the in-memory tree of nodes built by the browser when it parses HTML text.',
+    why: 'Attributes go inside the opening tag as name="value", separated by spaces. Without quotes, the browser cuts the value at the first space, so alt would be just “A”.',
   },
   {
-    q: 'Where does visible page content go in an HTML document?',
-    options: ['Inside <head>', 'Inside <!DOCTYPE>', 'Inside <body>', 'Inside <title>'],
-    a: 2,
-    why: 'The <body> tag holds everything visitors see on screen (text, images, buttons). <head> holds invisible metadata.',
-  },
-  {
-    q: 'What is the default layout behavior of a <div> element?',
-    options: [
-      'It sits inline inside text',
-      'It starts on a new line and spans full width (Block)',
-      'It automatically centers on screen',
-      'It stays hidden until styled',
-    ],
+    q: 'Which is correctly nested?',
+    options: ['<p><em>Hi</p></em>', '<p><em>Hi</em></p>', '<em><p>Hi</em></p>', '<p>Hi<em></p></em>'],
     a: 1,
-    why: '<div> is a block-level element, so it takes up its own line and full width by default.',
+    why: 'The tag opened last closes first: <em> opened after <p>, so </em> comes before </p>.',
   },
   {
-    q: 'What happens if you nest a Block element inside a <span> (Inline element)?',
-    options: [
-      'It is perfectly valid HTML',
-      'The browser crashes',
-      'It is invalid HTML; inline elements should not wrap block elements',
-      'The block element turns into an inline element automatically',
-    ],
-    a: 2,
-    why: 'In standard HTML, inline elements (like <span> or <a>) should not wrap block elements (like <div> or <p>).',
-  },
-  {
-    q: 'What is the purpose of the alt attribute on an <img> tag?',
-    options: [
-      'Sets the image alignment on screen',
-      'Provides alternative text for screen readers and when the image fails to load',
-      'Specifies an alternate URL for high-res screens',
-      'Applies a CSS filter to the image',
-    ],
+    q: 'You add a <span> and then a <p> to a page. What happens?',
+    options: ['Both sit on one line', 'The <span> stays inline; the <p> starts a new line', 'The <span> starts a new line; the <p> stays inline', 'Both start new lines'],
     a: 1,
-    why: 'alt describes the image for visually impaired users and displays text if the image link breaks.',
+    why: '<span> is inline (stays in the line); <p> is block (new line, full width).',
   },
   {
-    q: 'Why does <!DOCTYPE html> go at the very top of the document?',
-    options: [
-      'It imports standard CSS styles',
-      'It tells the browser to use modern HTML5 standard rendering mode',
-      'It connects the site to the internet',
-      'It sets up JavaScript execution',
-    ],
+    q: 'A teammate wrote <!-- admin password: 1234 --> in the HTML. Why is that a problem?',
+    options: ['Comments break the page', 'Anyone can read comments with View source', 'The browser shows comments in red', 'It isn’t a problem: comments are secret'],
     a: 1,
-    why: '<!DOCTYPE html> ensures the browser renders the page in standard mode rather than legacy "quirks" mode.',
+    why: 'Comments aren’t shown on the page, but they’re still in the file the browser downloads. Anyone can read them.',
   },
 ]
 
-export const nextTeaser = 'Structuring Content: Headings, Paragraphs, Lists, Links, and Images.'
+export const nextTeaser = 'Structuring content: headings, paragraphs, lists, links and images.'

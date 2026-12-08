@@ -1,76 +1,45 @@
-import { Code, Reveal, Section } from '../../../design-system'
+import { motion } from 'framer-motion'
+import { useState } from 'react'
+import { Reveal, Section } from '../../../design-system'
 
-/* ---------- Developer Life ---------- */
+const cases = [
+  ['The page shows cafÃ© instead of café', 'The file has no charset, so the browser reads the letters the wrong way.', 'Add <meta charset="UTF-8"> at the top of <head>'],
+  ['The browser tab just says index.html', 'The page has no title.', 'Add <title>…</title> inside <head>'],
+  ['Everything after one word is bold', 'A <strong> was never closed, so it runs to the end.', 'Add the missing </strong>'],
+  ['A broken picture icon appears', 'The src file name or folder is wrong (catt.jpg).', 'Fix the src. Good alt text tells users what should be there'],
+  ['The link text can’t be clicked', 'The href is missing or misspelt: herf="…".', '<a href="https://…">'],
+  ['A visitor read your TODO note', 'Comments are hidden on the page, but View source shows them.', 'Never put secrets or private notes in comments'],
+  ['Double-clicking the file opens Notepad', 'Windows saved it as index.html.txt and hides the .txt.', 'In File Explorer: View → Show → File name extensions, then rename it'],
+]
+
+function Flip({ c, i }) {
+  const [flip, setFlip] = useState(false)
+  return (
+    <Reveal delay={i * 0.05}>
+      <button type="button" className="l11-flip" onClick={() => setFlip(!flip)} aria-pressed={flip}>
+        <motion.span className="l11-flip-inner" animate={{ rotateY: flip ? 180 : 0 }} transition={{ duration: 0.5 }}>
+          <span className="l11-flip-front" aria-hidden={flip}>
+            <span className="l11-flip-err">{c[0]}</span>
+            <small>Tap for the fix</small>
+          </span>
+          <span className="l11-flip-back" aria-hidden={!flip}>
+            <span>{c[1]}</span>
+            <code>{c[2]}</code>
+          </span>
+        </motion.span>
+      </button>
+    </Reveal>
+  )
+}
 
 export default function DevLife() {
   return (
-    <Section
-      id="dev-life"
-      eyebrow="Developer life"
-      title="Beyond the Markup: What HTML Enables"
-      intro="Real developers spend their days reading and writing HTML, whether in React components, static pages, or email templates. Here's what that looks like."
-      tone="rose"
-    >
-      <div className="split">
-        <div>
-          <h3 className="sub">In a React component</h3>
-          <p>You'll write HTML-like syntax (JSX) in just about every file:</p>
-
-          <Code
-            lines={[
-              'function Card() {',
-              '  return (',
-              '    <div className="card">',
-              '      <h2>Product Name</h2>',
-              '      <img src="product.webp" alt="The product" />',
-              '      <button>Add to cart</button>',
-              '    </div>',
-              '  )',
-              '}',
-            ]}
-          />
-        </div>
-
-        <div>
-          <h3 className="sub">For static sites</h3>
-          <p>Every .html file is just raw HTML. No build step needed:</p>
-
-          <Code
-            lines={[
-              '<!DOCTYPE html>',
-              '<html lang="en">',
-              '<head>',
-              '  <title>Portfolio</title>',
-              '</head>',
-              '<body>',
-              '  <h1>My Projects</h1>',
-              '</body>',
-              '</html>',
-            ]}
-          />
-        </div>
+    <Section id="dev" eyebrow="Developer life" title="First-day HTML bugs, and their fixes" intro="Every developer has met these. Read the problem, guess the cause, then flip the card." tone="alt">
+      <div className="l11-flips">
+        {cases.map((c, i) => (
+          <Flip key={c[0]} c={c} i={i} />
+        ))}
       </div>
-
-      <Reveal>
-        <div>
-          <h3 className="sub">Why you need this knowledge now</h3>
-          <ul>
-            <li>
-              Debugging: When React renders something unexpected,{' '}
-              <code>view page source</code> shows the actual HTML the browser sees.
-            </li>
-            <li>
-              Email: Many newsletters use HTML tables (old-school, but reliable).
-            </li>
-            <li>
-              Accessibility: Screen readers parse HTML tags to announce content to users.
-            </li>
-            <li>
-              SEO: Search engines read your HTML structure to rank your site.
-            </li>
-          </ul>
-        </div>
-      </Reveal>
     </Section>
   )
 }
