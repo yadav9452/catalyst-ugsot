@@ -340,7 +340,7 @@ export const Cpu = (p) => (
     ))}
     <rect x="26" y="26" width="68" height="68" rx="8" fill={INK} />
     <rect x="38" y="38" width="44" height="44" rx="4" fill={RED} stroke="none" />
-    <text x="60" y="66" textAnchor="middle" fontFamily="Space Grotesk, Arial, sans-serif" fontWeight="700" fontSize="16" fill={WHITE} stroke="none">
+    <text x="60" y="66" textAnchor="middle" fontFamily="Bricolage Grotesque, Arial, sans-serif" fontWeight="700" fontSize="16" fill={WHITE} stroke="none">
       CPU
     </text>
   </Svg>
@@ -363,7 +363,7 @@ export const Ssd = (p) => (
   <Svg {...p}>
     <rect x="14" y="26" width="92" height="68" rx="6" fill={INK} />
     <rect x="24" y="36" width="52" height="24" rx="3" fill={RED} stroke="none" />
-    <text x="50" y="53" textAnchor="middle" fontFamily="Space Grotesk, Arial, sans-serif" fontWeight="700" fontSize="13" fill={WHITE} stroke="none">
+    <text x="50" y="53" textAnchor="middle" fontFamily="Bricolage Grotesque, Arial, sans-serif" fontWeight="700" fontSize="13" fill={WHITE} stroke="none">
       SSD
     </text>
     <path d="M24 74h44M24 82h30" stroke={GREY} />
@@ -448,7 +448,7 @@ export const Instructions = (p) => (
     {[26, 46, 66, 86].map((y, i) => (
       <g key={y}>
         <circle cx="34" cy={y + 4} r="7" fill={RED} stroke="none" />
-        <text x="34" y={y + 8.5} textAnchor="middle" fontFamily="Space Grotesk, Arial, sans-serif" fontWeight="700" fontSize="11" fill={WHITE} stroke="none">
+        <text x="34" y={y + 8.5} textAnchor="middle" fontFamily="Bricolage Grotesque, Arial, sans-serif" fontWeight="700" fontSize="11" fill={WHITE} stroke="none">
           {i + 1}
         </text>
         <path d={`M48 ${y + 4}h40`} />

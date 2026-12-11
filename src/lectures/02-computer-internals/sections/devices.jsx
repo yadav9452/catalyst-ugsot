@@ -111,7 +111,7 @@ export const SdCard = (p) => (
     <path d="M32 10h44l16 16v84H32z" fill={INK} />
     <path d="M44 14v16M54 14v16M64 14v16M74 18v12" stroke={AMBER} strokeWidth="4" />
     <rect x="40" y="52" width="44" height="40" rx="4" fill={WHITE} stroke="none" />
-    <text x="62" y="78" textAnchor="middle" fontFamily="Space Grotesk, Arial, sans-serif" fontWeight="700" fontSize="14" fill={RED} stroke="none">
+    <text x="62" y="78" textAnchor="middle" fontFamily="Bricolage Grotesque, Arial, sans-serif" fontWeight="700" fontSize="14" fill={RED} stroke="none">
       SD
     </text>
   </Svg>
@@ -143,7 +143,7 @@ export const RomChip = (p) => (
         <path d={`M18 ${y}h10M92 ${y}h10`} stroke={GREY} strokeWidth="4" />
       </g>
     ))}
-    <text x="60" y="66" textAnchor="middle" fontFamily="Space Grotesk, Arial, sans-serif" fontWeight="700" fontSize="16" fill={WHITE} stroke="none">
+    <text x="60" y="66" textAnchor="middle" fontFamily="Bricolage Grotesque, Arial, sans-serif" fontWeight="700" fontSize="16" fill={WHITE} stroke="none">
       ROM
     </text>
     <circle cx="38" cy="36" r="3" fill={RED} stroke="none" />
@@ -157,7 +157,7 @@ export const CpuInsideMemory = ({ focus, ...p }) => (
     <rect x="14" y="14" width="92" height="92" rx="10" fill={INK} />
     <g opacity={focus === 'registers' ? 0.3 : 1}>
       <rect x="24" y="24" width="72" height="30" rx="4" fill={AMBER} stroke="none" />
-      <text x="60" y="44" textAnchor="middle" fontFamily="Space Grotesk, Arial, sans-serif" fontWeight="700" fontSize="12" fill={INK} stroke="none">
+      <text x="60" y="44" textAnchor="middle" fontFamily="Bricolage Grotesque, Arial, sans-serif" fontWeight="700" fontSize="12" fill={INK} stroke="none">
         CACHE
       </text>
     </g>
@@ -165,7 +165,7 @@ export const CpuInsideMemory = ({ focus, ...p }) => (
       {[26, 44, 62, 80].map((x) => (
         <rect key={x} x={x} y="66" width="14" height="14" rx="2" fill={RED} stroke="none" />
       ))}
-      <text x="60" y="96" textAnchor="middle" fontFamily="Space Grotesk, Arial, sans-serif" fontWeight="700" fontSize="9" fill={WHITE} stroke="none">
+      <text x="60" y="96" textAnchor="middle" fontFamily="Bricolage Grotesque, Arial, sans-serif" fontWeight="700" fontSize="9" fill={WHITE} stroke="none">
         REGISTERS
       </text>
     </g>
